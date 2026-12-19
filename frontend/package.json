@@ -5,6 +5,10 @@
   "scripts": {
     "dev": "pnpm --filter @vaxe/web dev",
     "build": "pnpm --filter @vaxe/web build",
-    "typecheck": "pnpm --filter @vaxe/web typecheck"
+    "typecheck": "pnpm --filter @vaxe/web typecheck",
+    "lint": "pnpm --filter @vaxe/web lint",
+    "test": "pnpm --filter @vaxe/web test",
+    "e2e": "pnpm --filter @vaxe/web e2e",
+    "format": "pnpm --filter @vaxe/web format"
   }
 }

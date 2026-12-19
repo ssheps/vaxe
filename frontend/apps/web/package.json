@@ -5,17 +5,32 @@
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app features i18n tests next.config.ts --max-warnings=0",
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "node --test tests/*.browser.mjs",
+    "format": "prettier --check app features i18n tests next.config.ts eslint.config.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "lucide-react": "^1.94.0",
     "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "16.5.2",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "^5.9"
-  }
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9",
+    "typescript-eslint": "^8.76.0"
+  },
+  "type": "module"
 }

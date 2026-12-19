@@ -1,11 +1,39 @@
+import "@fontsource-variable/manrope";
+import "./globals.css";
 import type { ReactNode } from "react";
+import localFont from "next/font/local";
+import { cookies } from "next/headers";
+import { LanguageProvider } from "../i18n/language";
+import { cookieName, messages, parseLocale } from "../i18n/messages";
 
-export const metadata = { title: "vaxe" };
+const vaxeRound = localFont({
+  src: "./fonts/VaxeRound-ExtraBold.woff2",
+  variable: "--font-vaxe",
+  weight: "800",
+  display: "swap",
+  adjustFontFallback: false,
+});
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+async function requestLocale() {
+  return parseLocale((await cookies()).get(cookieName)?.value);
+}
+
+export async function generateMetadata() {
+  const locale = await requestLocale();
+  return { title: messages[locale].city + " · vaxe" };
+}
+
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const locale = await requestLocale();
   return (
-    <html lang="ru">
-      <body>{children}</body>
+    <html lang={locale}>
+      <body className={vaxeRound.variable}>
+        <LanguageProvider initial={locale}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }
