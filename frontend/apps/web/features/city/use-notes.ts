@@ -27,6 +27,10 @@ export function useNotes(
     locale,
   });
   const [attempt, setAttempt] = useState(0);
+  // What the city is known to hold. It survives a language change, and a failure never means empty.
+  const [content, setContent] = useState<"unknown" | "empty" | "notes">(
+    "unknown",
+  );
   useEffect(() => {
     const controller = new AbortController();
     const signal = AbortSignal.any([
@@ -38,10 +42,12 @@ export function useNotes(
         if (controller.signal.aborted) return;
         if (notes === null) return unavailable();
         setFeed({ locale, status: "ready", notes });
+        setContent(notes.length ? "notes" : "empty");
       })
       .catch(() => {
-        if (!controller.signal.aborted)
-          setFeed({ locale, status: "error", notes: [] });
+        if (controller.signal.aborted) return;
+        setFeed({ locale, status: "error", notes: [] });
+        setContent((known) => (known === "unknown" ? "notes" : known));
       });
     return () => controller.abort();
   }, [attempt, locale, slug, unavailable]);
@@ -49,5 +55,5 @@ export function useNotes(
     setFeed({ ...loading, locale });
     setAttempt((n) => n + 1);
   }
-  return { ...(feed.locale === locale ? feed : loading), retry };
+  return { ...(feed.locale === locale ? feed : loading), content, retry };
 }

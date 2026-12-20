@@ -23,6 +23,11 @@
     opacity: 0;
   }
 }
+@keyframes city-glow {
+  to {
+    background-position: 150% 0;
+  }
+}
 :where(.city-preview) {
   .wrap {
     width: min(1184px, 90%);
@@ -982,8 +987,6 @@
 
 .city-preview {
   .geo-actions,
-  .place-heading,
-  .geo-clock,
   .picker {
     display: flex;
     align-items: center;
@@ -997,9 +1000,9 @@
     margin-left: auto;
   }
   .geo-entry {
-    padding: clamp(26px, 5vw, 72px) 0;
+    padding: clamp(16px, 3vw, 40px) 0;
     display: grid;
-    gap: 32px;
+    gap: clamp(16px, 2.4vw, 28px);
   }
   .geo-entry h1 {
     font-size: clamp(28px, 4vw, 48px);
@@ -1065,7 +1068,8 @@
     margin: 0;
     max-width: 420px;
   }
-  .geo-plan .intro h2 {
+  .geo-plan .intro :is(h1, h2) {
+    max-width: none;
     font-size: clamp(30px, 4vw, 52px);
     line-height: 1.02;
     overflow-wrap: anywhere;
@@ -1087,13 +1091,241 @@
     border-radius: 16px;
     padding: 14px;
   }
-  .place-heading {
-    justify-content: space-between;
+  .daylight {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    width: fit-content;
+    font-size: 14px;
+  }
+  .daylight strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .daylight small {
+    color: inherit;
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .daylight-bar {
+    display: block;
+    height: 4px;
+    margin: 5px 0 4px;
+    border-radius: 4px;
+    background: linear-gradient(#c4400f 0 0) 0 / var(--at) 100% no-repeat
+      #164b4d33;
+  }
+  .geo-plan[data-light] .panorama:not([data-photo]) {
+    mask-image: none;
+  }
+  .geo-plan[data-light] {
+    background: linear-gradient(
+      var(--to, 100deg),
+      var(--a),
+      var(--b) 55%,
+      var(--c)
+    );
+  }
+  [data-light="day"] {
+    --a: #fdefc6;
+    --b: #fbf0d0;
+    --c: #d8ece5;
+  }
+  [data-light="late"] {
+    --a: #fdefc6;
+    --b: #fce3bb;
+    --c: #f7c79f;
+  }
+  [data-light="golden"] {
+    --a: #ffdc9c;
+    --b: #fbbf85;
+    --c: #f0917a;
+  }
+  [data-light="sunrise"] {
+    --a: #fde6bd;
+    --b: #fbd3b4;
+    --c: #f3b9b4;
+  }
+  [data-light="predawn"] {
+    --a: #3f4474;
+    --b: #64587f;
+    --c: #eda98f;
+  }
+  [data-light="evening"] {
+    --a: #33386a;
+    --b: #56497a;
+    --c: #a56a80;
+  }
+  [data-light="night"] {
+    --a: #12303a;
+    --b: #22385a;
+    --c: #3a4575;
+  }
+  :is([data-light="predawn"], [data-light="evening"], [data-light="night"])
+    .intro {
+    &,
+    p {
+      color: #fff9e5;
+    }
+    .primary {
+      background: #fff9e5;
+      color: var(--ink);
+    }
+    .soft {
+      background: transparent;
+      border-color: #fff9e580;
+      color: #fff9e5;
+    }
+    .soft[aria-pressed="true"] {
+      background: #fff9e5;
+      border-color: #fff9e5;
+      color: var(--ink);
+    }
+  }
+  .sky {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 48px;
+    height: 48px;
+  }
+  .sky svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sun .happy,
+  .sun:is([data-smiling] *, [data-light="golden"] *, [data-light="sunrise"] *)
+    .calm {
+    opacity: 0;
+  }
+  .sun:is([data-smiling] *, [data-light="golden"] *, [data-light="sunrise"] *)
+    .happy {
+    opacity: 1;
+  }
+  .moon .face {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+  .moon svg {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+  .moon svg:last-child {
+    transform: rotateY(180deg);
+  }
+  [data-smiling] .moon .face {
+    transform: rotateY(180deg);
+  }
+  .geo-plan::after,
+  .picker[aria-busy="true"],
+  .brand-intro > span {
+    background: linear-gradient(
+        90deg,
+        #f7e0cf,
+        #fdefc6,
+        #d8ece5,
+        #e5e0f7,
+        #f7e0cf
+      )
+      0 0 / 300% 100%;
+  }
+  .geo-plan::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .geo-plan.waiting::after {
+    opacity: 1;
+  }
+  .geo-plan.waiting > * {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .moon .face,
+    .sun-rays {
+      transition: transform 0.65s cubic-bezier(0.25, 1.4, 0.4, 1);
+    }
+    [data-smiling] .sun-rays {
+      transform: rotate(135deg);
+    }
+    .geo-plan::after {
+      transition: opacity 0.45s;
+    }
+    .geo-plan.waiting::after,
+    .picker[aria-busy="true"],
+    .brand-intro > span {
+      animation: city-glow 2.4s linear infinite;
+    }
+  }
+  .city-request {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 480px);
+    align-items: center;
+    gap: 20px 40px;
+    padding: 28px clamp(32px, 3.7vw, 50px);
+    border-radius: 28px;
+    background: #d8ece5;
+  }
+  .city-request h2 {
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .city-request h2:lang(vi) {
+    line-height: 1.35;
+  }
+  .city-request p {
+    text-wrap: pretty;
+    margin-top: 10px;
+    line-height: 1.5;
+    color: #37463f;
+  }
+  .city-request form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .city-request input {
+    flex: 1 1 200px;
+    min-width: 0;
+    height: 48px;
+    padding: 0 20px;
+    font-size: 16px;
+    background: white;
+    border: 1px solid #7d8f88;
+    border-radius: 28px;
+  }
+  .city-request .primary {
+    min-height: 48px;
+    padding-inline: 22px;
+  }
+  .city-request [role="alert"] {
+    flex-basis: 100%;
+    margin: 0 0 0 20px;
+    color: #a3271b;
+    font-weight: 650;
+  }
+  .city-request [role="alert"]:empty {
+    display: none;
   }
   @media (max-width: 760px) {
     .geo-plan .intro {
       width: 100%;
-      padding: 24px 16px 180px;
+      gap: 14px;
+      padding: 22px 16px 0;
     }
     .geo-plan .panorama {
       inset: auto 0 0 auto;
@@ -1107,8 +1339,17 @@
       font-size: 14px;
       padding: 10px 12px;
     }
-    .geo-plan .intro h2 {
-      max-width: 100%;
+    .geo-plan {
+      --to: 180deg;
+      min-height: 480px;
+    }
+    .city-request {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 22px 16px;
+      border-radius: 22px;
+    }
+    .city-request .primary {
+      flex: 1 1 100%;
     }
   }
 }

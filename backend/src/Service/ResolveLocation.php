@@ -11,7 +11,7 @@ use Symfony\Component\Clock\ClockInterface;
 
 final readonly class ResolveLocation
 {
-    public function __construct(private LocationDirectory $directory, private ClockInterface $clock)
+    public function __construct(private LocationDirectory $directory, private ClockInterface $clock, private SunTimes $sun)
     {
     }
 
@@ -34,6 +34,12 @@ final readonly class ResolveLocation
             return LocationDecision::decline($input->source, 'ambiguous_location');
         }
 
-        return LocationDecision::approve($input->source, $rows[0]);
+        $city = $rows[0];
+        // The point belongs to the city area, never to the guest.
+        $sun = $city->latitude !== null && $city->longitude !== null
+            ? $this->sun->today($city->latitude, $city->longitude, $city->timeZone, $this->clock->now())
+            : null;
+
+        return LocationDecision::approve($input->source, $city, $sun);
     }
 }

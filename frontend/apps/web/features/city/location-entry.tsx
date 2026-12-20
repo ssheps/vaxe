@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { LocateFixed, MapPin, ChevronDown, Clock3 } from "lucide-react";
+import { useState, useSyncExternalStore } from "react";
+import { LocateFixed, MapPin, ChevronDown } from "lucide-react";
 import { useLanguage, CityContext } from "../../i18n/language";
 import {
   LanguagePicker,
@@ -10,33 +10,13 @@ import {
 } from "./city-header";
 import { CityPreview } from "./city-preview";
 import type { City } from "./locations";
-import { useLocation } from "./use-location";
+import { hasStoredCity, useLocation } from "./use-location";
 import { WalkPlan } from "./walk-plan";
+import { CityRequest } from "./city-request";
 import { useNotes } from "./use-notes";
 
-function LocalTime({ zone }: { zone: string }) {
-  const [now, set] = useState<Date | null>(null);
-  const { locale } = useLanguage();
-  useEffect(() => {
-    const tick = () => set(new Date());
-    const start = setTimeout(tick, 0);
-    const timer = setInterval(tick, 15000);
-    return () => {
-      clearTimeout(start);
-      clearInterval(timer);
-    };
-  }, []);
-  return now ? (
-    <span className="geo-clock">
-      <Clock3 size={16} />
-      {new Intl.DateTimeFormat(locale, {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: zone,
-      }).format(now)}
-    </span>
-  ) : null;
-}
+const never = () => () => {};
+
 export function LocationEntry() {
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   return (
@@ -56,6 +36,8 @@ export function LocationEntry() {
 function LocationBody() {
   const { t } = useLanguage();
   const { city, reset, state, options, choose, locate, retry } = useLocation();
+  const returning = useSyncExternalStore(never, hasStoredCity, () => false);
+  const pending = state === "loading" || state === "busy";
   if (city)
     return (
       <CityContext.Provider value={{ city, reset }}>
@@ -68,51 +50,65 @@ function LocationBody() {
         <LanguagePicker />
       </HeaderControls>
       <main className="wrap geo-entry">
-        <section className="place-choice">
-          <h1>{t.place.choose}</h1>
-          <div className="geo-actions">
-            <label className="picker">
-              <MapPin />
-              <select
-                aria-label={t.place.choose}
-                value=""
-                disabled={!options.length}
-                onChange={(e) => choose(Number(e.target.value))}
+        {returning && state === "loading" ? (
+          <>
+            <p className="visually-hidden" role="status">
+              {t.loading}
+            </p>
+            <WalkPlan main waiting />
+          </>
+        ) : (
+          <>
+            <section className="place-choice">
+              <h1>{t.place.choose}</h1>
+              <div className="geo-actions">
+                <label className="picker" aria-busy={pending}>
+                  <MapPin />
+                  <select
+                    aria-label={t.place.choose}
+                    value=""
+                    disabled={!options.length}
+                    onChange={(e) => choose(Number(e.target.value))}
+                  >
+                    <option value="" disabled>
+                      {t.place.choose}
+                    </option>
+                    {options.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} · {c.country}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown />
+                </label>
+                <button
+                  className="primary"
+                  onClick={locate}
+                  disabled={state === "busy"}
+                >
+                  <LocateFixed />
+                  {t.place.locate}
+                </button>
+              </div>
+              <div
+                role="status"
+                className={pending ? "visually-hidden" : undefined}
               >
-                <option value="" disabled>
-                  {t.place.choose}
-                </option>
-                {options.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} · {c.country}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown />
-            </label>
-            <button
-              className="primary"
-              onClick={locate}
-              disabled={state === "busy"}
-            >
-              <LocateFixed />
-              {t.place.locate}
-            </button>
-          </div>
-          <div role="status">
-            {state === "busy"
-              ? t.place.loading
-              : state === "choose"
-                ? ""
-                : t.place[state]}
-          </div>
-          {state === "failure" && (
-            <button className="soft" onClick={retry}>
-              {t.retry}
-            </button>
-          )}
-        </section>
-        <WalkPlan />
+                {pending
+                  ? t.place.loading
+                  : state === "choose"
+                    ? ""
+                    : t.place[state]}
+              </div>
+              {state === "failure" && (
+                <button className="soft" onClick={retry}>
+                  {t.retry}
+                </button>
+              )}
+            </section>
+            <WalkPlan />
+          </>
+        )}
       </main>
     </>
   );
@@ -121,26 +117,25 @@ function LocationBody() {
 function ActiveCity({ city, reset }: { city: City; reset: () => void }) {
   const { t, locale } = useLanguage();
   const feed = useNotes(locale, city.slug, reset);
-  if (feed.status === "ready" && feed.notes.length === 0)
-    return (
-      <>
-        <HeaderControls>
-          <button className="location" onClick={reset}>
-            <MapPin />
-            {city.name}
-            <ChevronDown />
-          </button>
-          <LanguagePicker />
-        </HeaderControls>
-        <main className="wrap geo-entry">
-          <div className="place-heading">
-            <h1>{city.name}</h1>
-            <LocalTime zone={city.timeZone} />
-          </div>
-          <WalkPlan asset={city.asset} />
-          <p role="status">{t.empty}</p>
-        </main>
-      </>
-    );
-  return <CityPreview city={city} feed={feed} />;
+  const waiting = feed.content === "unknown";
+  if (feed.content === "notes") return <CityPreview city={city} feed={feed} />;
+  return (
+    <>
+      <HeaderControls>
+        <button className="location" onClick={reset}>
+          <MapPin />
+          {city.name}
+          <ChevronDown />
+        </button>
+        <LanguagePicker />
+      </HeaderControls>
+      <main className="wrap geo-entry">
+        <p className="visually-hidden" role="status">
+          {waiting ? t.loading : ""}
+        </p>
+        <WalkPlan city={city} main waiting={waiting} />
+        {!waiting && <CityRequest slug={city.slug} />}
+      </main>
+    </>
+  );
 }

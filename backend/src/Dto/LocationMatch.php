@@ -17,6 +17,8 @@ final readonly class LocationMatch
         public string $template,
         public ?string $asset,
         public bool $ambiguous,
+        public ?float $latitude = null,
+        public ?float $longitude = null,
     ) {
     }
 }

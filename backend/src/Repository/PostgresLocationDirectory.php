@@ -42,11 +42,14 @@ final readonly class PostgresLocationDirectory implements LocationDirectory
                 SQL;
         }
         $limit = $query ? 2 : 101;
+        $point = $query ? ', ST_Y(p.point) AS latitude, ST_X(p.point) AS longitude' : '';
+        $inside = $query ? 'LEFT JOIN LATERAL (SELECT ST_PointOnSurface(a.shape) AS point) p ON true' : '';
         $sql = <<<SQL
             SELECT l.id, l.slug, l.$field AS city, l.time_zone, c.code, c.$field AS country,
-                l.cover_template, l.cover_hash, a.active, ($uncertain) AS ambiguous
+                l.cover_template, l.cover_hash, a.active, ($uncertain) AS ambiguous$point
             FROM localities l JOIN countries c ON c.code=l.country_code
             LEFT JOIN locality_areas a ON a.locality_id=l.id AND a.active
+            $inside
             $join
             WHERE l.is_supported AND c.is_supported AND l.is_listed $where
             ORDER BY c.code, l.slug, l.id LIMIT $limit
@@ -63,6 +66,8 @@ final readonly class PostgresLocationDirectory implements LocationDirectory
             $result[] = new LocationMatch(
                 $row['id'], $row['slug'], $row['city'], $row['time_zone'], $row['code'], $row['country'],
                 (bool) $row['active'], $row['cover_template'], $asset, (bool) $row['ambiguous'],
+                isset($row['latitude']) ? (float) $row['latitude'] : null,
+                isset($row['longitude']) ? (float) $row['longitude'] : null,
             );
         }
 

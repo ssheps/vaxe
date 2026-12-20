@@ -168,7 +168,7 @@ test("empty feed is distinct from an HTTP error", async (t) => {
   await page.getByRole("main").getByRole("alert").waitFor();
   await page.route(endpoint, (r) => r.fulfill({ json: { items: [] } }));
   await page.getByText("Попробовать снова").click();
-  await page.getByText("Подходящих заметок пока нет.").waitFor();
+  await page.getByRole("button", { name: "Позвать меня" }).waitFor();
   assert.equal(await page.getByRole("main").getByRole("alert").count(), 0);
 });
 for (const width of [320, 768, 1440]) {
@@ -328,9 +328,12 @@ test("city directory, empty city and browser coordinates", async (t) => {
   await page
     .locator(".picker select")
     .selectOption({ label: "Дананг · Вьетнам" });
-  await page.getByRole("heading", { name: "Дананг", exact: true }).waitFor();
-  await page.getByRole("button", { name: "15 мин" }).click();
-  await page.getByText("Три кадра", { exact: true }).waitFor();
+  // The plan depends on the hour in the city, so only its controls are checked here.
+  await page.locator(".geo-plan[data-light] h1").waitFor();
+  await page.getByRole("button", { name: "2 часа" }).click();
+  await page
+    .getByRole("heading", { level: 1, name: "Свой маршрут без спешки" })
+    .waitFor();
   await page.locator(".location").click();
   await page.context().grantPermissions(["geolocation"], { origin });
   await page
@@ -339,4 +342,156 @@ test("city directory, empty city and browser coordinates", async (t) => {
   await page.getByRole("button", { name: "Определить город" }).click();
   await page.locator(".story").first().waitFor();
   assert.equal(await page.locator(".story").count(), 3);
+});
+
+test("a quiet city takes an address instead of promising company", async (t) => {
+  const page = await open(t, 390);
+  // Hold the first answer: the unknown city must not flash the empty-feed promises.
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route("**/cities/da-nang/notes", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(origin);
+  await page
+    .locator(".picker select")
+    .selectOption({ label: "Дананг · Вьетнам" });
+  await page.getByRole("status").filter({ hasText: "Загружаем" }).waitFor();
+  assert.equal(await page.getByText("Основатель района").count(), 0);
+  release();
+
+  const email = page.getByRole("textbox", { name: "Почта" });
+  const send = page.getByRole("button", { name: "Позвать меня" });
+  await email.waitFor();
+  await page.unrouteAll();
+  for (const width of [320, 768, 1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await scan(page);
+  }
+
+  await email.fill("nope");
+  await email.press("Enter");
+  await page.getByRole("alert").filter({ hasText: "Проверь адрес" }).waitFor();
+  assert.equal(await email.getAttribute("aria-invalid"), "true");
+
+  const address = "guest-" + Date.now() + "@example.com";
+  await email.fill(address);
+  for (const [status, text] of [
+    [503, "Не удалось сохранить"],
+    [429, "Слишком много"],
+  ]) {
+    await page.route("**/requests", (r) => r.fulfill({ status }));
+    await send.click();
+    await page.getByRole("alert").filter({ hasText: text }).waitFor();
+    assert.equal(await email.inputValue(), address);
+    await page.unrouteAll();
+  }
+
+  await send.click();
+  await page.getByRole("heading", { name: "Договорились!" }).waitFor();
+  await scan(page);
+  await page.reload();
+  await page.getByRole("heading", { name: "Договорились!" }).waitFor();
+  assert.equal(await email.count(), 0);
+  const stored = await page.evaluate(() => JSON.stringify(localStorage));
+  assert.equal(stored.includes("@"), false);
+
+  // A failed reload in another language keeps the plan on screen.
+  await page.route("**/cities/da-nang/notes", (r) =>
+    r.fulfill({ status: 503 }),
+  );
+  await page.locator(".language select").selectOption("en");
+  await page.getByRole("heading", { name: "Deal!" }).waitFor();
+  assert.equal(await page.getByText("District founder").count(), 0);
+});
+
+test("the plan follows the daylight of the city", async (t) => {
+  const page = await open(t, 390);
+  const sun = {
+    date: "2026-12-20",
+    status: "normal",
+    sunrise: "2026-12-20T06:09:18+07:00",
+    sunset: "2026-12-20T17:19:45+07:00",
+    dawn: "2026-12-20T05:45:30+07:00",
+    dusk: "2026-12-20T17:43:30+07:00",
+  };
+  let answer = sun;
+  // Many reloads would hit the request limit, so each real answer is asked for once.
+  const seen = new Map();
+  await page.route("**/locations/*", async (route) => {
+    // Node does not use the browser's host mapping.
+    const url = route.request().url().replace("localhost:8080", "nginx");
+    if (!seen.has(url))
+      seen.set(url, await (await route.fetch({ url })).json());
+    const body = seen.get(url);
+    await route.fulfill({
+      json: body.city ? { ...body, city: { ...body.city, sun: answer } } : body,
+    });
+  });
+  const at = (time) =>
+    page.clock.setFixedTime(new Date("2026-12-20T" + time + ":00+07:00"));
+  const heading = (name) => page.getByRole("heading", { name, level: 1 });
+  const strip = page.locator(".daylight");
+  await at("16:00");
+  await page.goto(origin);
+  await page
+    .locator(".picker select")
+    .selectOption({ label: "Дананг · Вьетнам" });
+
+  await heading("Прогулка до заката").waitFor();
+  await strip.getByText("Света осталось 1 ч 19 мин").waitFor();
+  await strip.getByText("Начнёшь сейчас, закончишь засветло").waitFor();
+  await page.getByRole("button", { name: "2 часа" }).click();
+  await strip.getByText("Начнёшь сейчас, закончишь в темноте").waitFor();
+
+  const opacity = (el) => window.getComputedStyle(el).opacity;
+  const smile = strip.locator(".happy").first();
+  assert.equal(await smile.evaluate(opacity), "0");
+  await strip.hover();
+  assert.equal(await smile.evaluate(opacity), "1");
+
+  for (const [time, title, line] of [
+    ["03:00", "Встретить рассвет", "Рассвет в 06:09"],
+    ["05:50", "Успеть на рассвет", "До восхода 19 мин"],
+    ["06:20", "Три кадра на рассвете", "Золотой свет ещё 20 мин"],
+    ["11:00", "Прогулка за 45 минут", "Светло до 17:19"],
+    ["17:00", "Выйти на закат", "Золотой свет ещё 19 мин"],
+    ["17:30", "Вечерний город", "Сумерки до 17:43"],
+    ["19:30", "Вечерний город", "Рассвет в 06:09"],
+  ]) {
+    await at(time);
+    await page.reload();
+    await heading(title).waitFor();
+    await strip.getByText(line).waitFor();
+    await page.locator(".brand-intro").waitFor({ state: "hidden" });
+    await scan(page);
+  }
+  const face = strip.locator(".face");
+  const turned = (el) => window.getComputedStyle(el).transform !== "none";
+  await page.mouse.move(0, 0);
+  assert.equal(await face.evaluate(turned), false);
+  await strip.hover();
+  assert.equal(await face.evaluate(turned), true);
+
+  await at("16:00");
+  await page.reload();
+  await heading("Прогулка до заката").waitFor();
+  for (const locale of ["vi", "en", "ru"]) {
+    await page.locator(".language select").selectOption(locale);
+    await page.locator('html[lang="' + locale + '"]').waitFor();
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await scan(page);
+    }
+  }
+
+  answer = { ...sun, status: "polar_night", sunrise: null, sunset: null };
+  await page.reload();
+  await strip.getByText("Сегодня солнце не восходит").waitFor();
+  answer = null;
+  await page.reload();
+  await heading("Прогулка за 45 минут").waitFor();
+  await strip.getByText("В городе 16:00").waitFor();
+  assert.equal(await strip.locator(".sky").count(), 0);
 });

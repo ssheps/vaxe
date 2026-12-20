@@ -1,4 +1,5 @@
 import type { Locale } from "../../i18n/messages";
+import { parseSun, type SunDay } from "./sun-model.ts";
 export type City = {
   id: number;
   slug: string;
@@ -7,6 +8,7 @@ export type City = {
   country: string;
   asset: string | null;
   template: string;
+  sun: SunDay | null;
 };
 export type Option = {
   id: number;
@@ -104,7 +106,7 @@ export function parseDecision(
         )))
   )
     throw new TypeError("Invalid cover");
-  return { ...city, asset, template };
+  return { ...city, asset, template, sun: parseSun(object(v.city).sun) };
 }
 export function measurement(position: GeolocationPosition) {
   const round = (n: number) => Math.round(n * 1000) / 1000;

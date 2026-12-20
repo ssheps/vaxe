@@ -216,7 +216,12 @@ final class CityNotesApiTest extends KernelTestCase
         self::assertSame(['Дананг','Нячанг'], array_column($catalog['countries'][0]['cities'], 'name'));
         $id = $catalog['countries'][0]['cities'][1]['id'];
         $manual = json_encode(['source' => 'manual', 'cityId' => $id], JSON_THROW_ON_ERROR);
-        self::assertSame('Nha Trang', $this->resolve($manual)['city']['name']);
+        $city = $this->resolve($manual)['city'];
+        self::assertSame('Nha Trang', $city['name']);
+        self::assertSame(['date', 'status', 'sunrise', 'sunset', 'dawn', 'dusk'], array_keys($city['sun']));
+        self::assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT05:|^\d{4}-\d\d-\d\dT06:/', $city['sun']['sunrise']);
+        self::assertArrayNotHasKey('latitude', $city);
+        self::assertStringNotContainsString('sun', json_encode($catalog, JSON_THROW_ON_ERROR));
         $geo = static fn (float $lng): string => json_encode([
             'source' => 'browser', 'latitude' => 12.245, 'longitude' => $lng, 'accuracyMeters' => 105,
             'capturedAt' => gmdate('Y-m-d\TH:i:s.000\Z'),
@@ -226,6 +231,9 @@ final class CityNotesApiTest extends KernelTestCase
         self::assertSame('outside_coverage', $this->resolve($geo(110))['reason']);
         $db = $this->em->getConnection();
         $db->executeStatement("SET LOCAL vaxe.reason = 'integration'");
+        $db->executeStatement('UPDATE locality_areas SET active=false WHERE locality_id=?', [$id]);
+        self::assertNull($this->resolve($manual)['city']['sun']);
+        $db->executeStatement('UPDATE locality_areas SET active=true WHERE locality_id=?', [$id]);
         $db->executeStatement("UPDATE countries SET is_supported=false WHERE code='VN'");
         self::assertSame('city_unavailable', $this->resolve($manual)['reason']);
         self::assertSame('outside_coverage', $this->resolve($geo(109.194))['reason']);
@@ -314,5 +322,53 @@ final class CityNotesApiTest extends KernelTestCase
         $handler(new \App\Dto\GenerationJob($job));
         self::assertSame('cancelled', $db->fetchOne('SELECT status FROM generation_jobs'));
         self::assertSame(2, $cmd->execute(['--city'=>['Nha Trang']]));
+    }
+
+    private function ask(string $city, string $body, int $status = 200): string
+    {
+        $request = Request::create("/api/v2/ru/cities/$city/requests", 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: $body);
+        $response = $this->app->handle($request);
+        self::assertSame($status, $response->getStatusCode(), (string) $response->getContent());
+
+        return (string) $response->getContent();
+    }
+
+    public function testCityRequestsKeepAddressesAndPrepareTheCityOnce(): void
+    {
+        $db = $this->em->getConnection();
+        $count = static fn (string $table): int => (int) $db->fetchOne("SELECT COUNT(*) FROM $table");
+
+        // Generation is off by default: the address is kept and nothing is scheduled.
+        $first = $this->ask('da-nang', '{"email":" Guest@Example.com "}');
+        self::assertSame('{"status":"accepted"}', $first);
+        self::assertSame($first, $this->ask('da-nang', '{"email":"guest@example.com"}'));
+        self::assertSame(['guest@example.com'], $db->fetchFirstColumn('SELECT email FROM city_requests'));
+        self::assertSame(0, $count('generation_batches') + $count('city_preparations'));
+
+        // Approved facts appear later: the next address starts the work, the following one does not.
+        $db->executeStatement("UPDATE locales SET generation_enabled=true WHERE code='ru'");
+        $db->executeStatement(<<<'SQL'
+            INSERT INTO generation_briefs(locality_id,revision,slot,locale,payload,reviewer,expires_at)
+            SELECT id,1,'solo','ru','{"facts":{"F1":"An editorial test"}}','test',now()+interval '1 hour'
+            FROM localities WHERE slug='da-nang'
+            SQL);
+        $this->ask('da-nang', '{"email":"second@example.com"}');
+        $this->ask('da-nang', '{"email":"third@example.com"}');
+        self::assertSame(3, $count('city_requests'));
+        self::assertSame([1, 1, 1], [$count('city_preparations'), $count('generation_batches'), $count('generation_jobs')]);
+    }
+
+    public function testCityRequestsRejectBadInputAndHiddenCities(): void
+    {
+        foreach (['{"email":"nope"}', '{"email":""}', '{}', '{"email":7}', '{"email":"'.str_repeat('a', 250).'@example.com"}'] as $body) {
+            self::assertSame('{"code":"http_422"}', $this->ask('da-nang', $body, 422));
+        }
+        self::assertSame('{"code":"http_400"}', $this->ask('da-nang', '{', 400));
+        self::assertSame('{"code":"city_not_found"}', $this->ask('unknown', '{"email":"a@example.com"}', 404));
+        $db = $this->em->getConnection();
+        $db->executeStatement("SET LOCAL vaxe.reason='integration'");
+        $db->executeStatement("UPDATE localities SET is_supported=false WHERE slug='da-nang'");
+        $this->ask('da-nang', '{"email":"a@example.com"}', 404);
+        self::assertSame(0, (int) $db->fetchOne('SELECT COUNT(*) FROM city_requests'));
     }
 }

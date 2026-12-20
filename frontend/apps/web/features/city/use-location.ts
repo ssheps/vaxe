@@ -17,6 +17,13 @@ function remember(id: number | null) {
     /* selection still works in memory */
   }
 }
+export function hasStoredCity() {
+  try {
+    return sessionStorage.getItem(storedId) !== null;
+  } catch {
+    return false;
+  }
+}
 export function useLocation() {
   const { locale } = useLanguage();
   const [selected, select] = useState<City | null>(null);
