@@ -30,6 +30,14 @@ async function open(t, width = 390) {
   return page;
 }
 
+async function openNhaTrang(page) {
+  await page.goto(origin);
+  await page
+    .locator(".picker select")
+    .selectOption({ label: "Нячанг · Вьетнам" });
+  await page.locator(".picker").waitFor({ state: "hidden" });
+}
+
 async function scan(page) {
   await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
   const issues = await page.evaluate(async () =>
@@ -50,7 +58,7 @@ async function scan(page) {
 test("the opening star lands on the logo and respects reduced motion", async (t) => {
   const page = await open(t);
   const intro = page.locator(".brand-intro");
-  await page.goto(origin);
+  await openNhaTrang(page);
   await page.locator(".story").first().waitFor();
   assert.equal(await intro.isVisible(), false);
 
@@ -88,7 +96,7 @@ test("the opening star lands on the logo and respects reduced motion", async (t)
 
 test("display type loads and English card titles fit at narrow widths", async (t) => {
   const page = await open(t, 320);
-  await page.goto(origin);
+  await openNhaTrang(page);
   await page.locator(".language select").selectOption("en");
   const titles = page.locator('.story-title[lang="en"]');
   await titles.first().waitFor();
@@ -123,7 +131,7 @@ test("broken storage cannot prevent reading the real feed", async (t) => {
   await page.addInitScript(() =>
     localStorage.setItem("vaxe.nhatrang.preview-v1", "{}"),
   );
-  await page.goto(origin);
+  await openNhaTrang(page);
   await page.locator(".story").first().waitFor();
   await page.getByRole("status").filter({ hasText: "повреждены" }).waitFor();
 });
@@ -146,7 +154,7 @@ test("malformed payload shows an error, retry loads real notes", async (t) => {
       },
     }),
   );
-  await page.goto(origin);
+  await openNhaTrang(page);
   await page.getByRole("main").getByRole("alert").waitFor();
   await page.unrouteAll();
   await page.getByText("Попробовать снова").click();
@@ -156,7 +164,7 @@ test("malformed payload shows an error, retry loads real notes", async (t) => {
 test("empty feed is distinct from an HTTP error", async (t) => {
   const page = await open(t);
   await page.route(endpoint, (r) => r.fulfill({ status: 503 }));
-  await page.goto(origin);
+  await openNhaTrang(page);
   await page.getByRole("main").getByRole("alert").waitFor();
   await page.route(endpoint, (r) => r.fulfill({ json: { items: [] } }));
   await page.getByText("Попробовать снова").click();
@@ -168,7 +176,7 @@ for (const width of [320, 768, 1440]) {
     const page = await open(t, width);
     const click = (name) =>
       page.getByRole("button", { name, exact: true }).click();
-    await page.goto(origin);
+    await openNhaTrang(page);
     await page.locator(".story").first().waitFor();
     assert.equal(await page.locator(".story").count(), 3);
     await scan(page);
@@ -211,7 +219,7 @@ test("blocked storage keeps changes for the tab session", async (t) => {
       },
     }),
   );
-  await page.goto(origin);
+  await openNhaTrang(page);
   await page.getByText(/Хранилище браузера недоступно/).waitFor();
   await page.getByRole("button", { name: "Сохранить заметку" }).first().click();
   await page.getByRole("button", { name: "Сохранённые" }).click();
@@ -238,7 +246,7 @@ test("unfamiliar art, long content and repeated paragraphs", async (t) => {
       },
     }),
   );
-  await page.goto(origin);
+  await openNhaTrang(page);
   await page.locator(".neutral .story").click();
   await page.getByRole("dialog").waitFor();
   assert.equal(await page.locator("dialog p").count(), 2);
@@ -256,7 +264,7 @@ for (const width of [320, 1440]) {
     "language persists without losing saved notes or plans " + width,
     async (t) => {
       const page = await open(t, width);
-      await page.goto(origin);
+      await openNhaTrang(page);
       const language = page.locator(".language select");
       const click = (name) =>
         page.getByRole("button", { name, exact: true }).click();
@@ -301,7 +309,7 @@ test("unknown cookie defaults to Russian and retry uses selected language", asyn
   await page
     .context()
     .addCookies([{ name: "vaxe-locale", value: "unsupported", url: origin }]);
-  await page.goto(origin);
+  await openNhaTrang(page);
   await page.getByText("В Нячанге пока тихо").waitFor();
   await page.route("**/api/v2/en/**", (r) => r.fulfill({ status: 503 }));
   await page.locator(".language select").selectOption("en");
@@ -310,4 +318,25 @@ test("unknown cookie defaults to Russian and retry uses selected language", asyn
   await page.getByText("Try again").click();
   await page.getByText("A day without the scooter").waitFor();
   await scan(page);
+});
+
+test("city directory, empty city and browser coordinates", async (t) => {
+  const page = await open(t, 390);
+  await page.goto(origin);
+  await page.locator(".picker select:not(:disabled)").waitFor();
+  await scan(page);
+  await page
+    .locator(".picker select")
+    .selectOption({ label: "Дананг · Вьетнам" });
+  await page.getByRole("heading", { name: "Дананг", exact: true }).waitFor();
+  await page.getByRole("button", { name: "15 мин" }).click();
+  await page.getByText("Три кадра", { exact: true }).waitFor();
+  await page.locator(".location").click();
+  await page.context().grantPermissions(["geolocation"], { origin });
+  await page
+    .context()
+    .setGeolocation({ latitude: 12.24507, longitude: 109.19432, accuracy: 25 });
+  await page.getByRole("button", { name: "Определить город" }).click();
+  await page.locator(".story").first().waitFor();
+  assert.equal(await page.locator(".story").count(), 3);
 });

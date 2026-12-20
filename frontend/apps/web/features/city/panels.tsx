@@ -1,42 +1,9 @@
 import { useLanguage } from "../../i18n/language";
-import { useRef, useLayoutEffect, type ReactNode } from "react";
-import { ArrowRight, Plus, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { Modal } from "./modal";
+import { ArrowRight, Plus } from "lucide-react";
 import { initial, radii, type Demo, type Note } from "./model";
 import { Compose, type Draft } from "./compose";
-function Modal({
-  children,
-  close,
-}: {
-  children: ReactNode;
-  close: () => void;
-}) {
-  const { t } = useLanguage();
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.showModal();
-    return () => el.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="modal-title"
-      onCancel={close}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <div className="sheet">
-        <button className="circle dismiss" aria-label={t.close} onClick={close}>
-          <X />
-        </button>
-        {children}
-      </div>
-    </dialog>
-  );
-}
-
 export type Panel = "location" | "profile" | "founder" | "pulse" | Draft | Note;
 type Props = {
   panel: Panel;
@@ -56,7 +23,7 @@ export function Panels({
   start,
   bookmark,
 }: Props) {
-  const { t, locale } = useLanguage();
+  const { t, locale, place } = useLanguage();
   const isDraft = typeof panel === "object" && "interest" in panel;
   return (
     <Modal key={isDraft ? "compose" : "detail"} close={() => setPanel(null)}>
@@ -65,6 +32,11 @@ export function Panels({
           <small>{t.location}</small>
           <h2 id="modal-title">{t.country}</h2>
           <p>{t.locationInfo}</p>
+          {place && (
+            <button className="primary" onClick={place.reset}>
+              {t.place.choose}
+            </button>
+          )}
           <h3>{t.radius}</h3>
           <div className="radii">
             {radii.map((r) => (

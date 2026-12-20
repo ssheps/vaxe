@@ -1,5 +1,11 @@
 framework:
     messenger:
+        failure_transport: failed
         transports:
             sync: 'sync://'
-            async: '%env(MESSENGER_TRANSPORT_DSN)%'
+            async:
+                dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+                retry_strategy: { max_retries: 2, delay: 10000, multiplier: 6 }
+            failed: 'doctrine://default?queue_name=failed&auto_setup=0'
+        routing:
+            App\Dto\GenerationJob: async

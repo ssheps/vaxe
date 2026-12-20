@@ -1,0 +1,490 @@
+@keyframes day-reveal {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+}
+.day-zero {
+  .zero-bar,
+  .city-name,
+  .city-time,
+  .choices,
+  .duration,
+  .between,
+  .disclosure,
+  .saved-plan {
+    display: flex;
+    align-items: center;
+  }
+  .zero-bar {
+    height: 82px;
+    gap: 24px;
+    font-size: 14px;
+    font-weight: 730;
+  }
+  .zero-bar .language {
+    order: 0;
+  }
+  .city-name {
+    gap: 6px;
+    white-space: nowrap;
+    margin-right: auto;
+  }
+  .city-time {
+    gap: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .city-time svg {
+    width: 17px;
+  }
+  .city-time time {
+    min-width: 4ch;
+  }
+  .my-plans {
+    min-height: 44px;
+  }
+  .my-plans b {
+    font-size: 12px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    color: #00564e;
+    background: #cfede4;
+    animation: city-pop 0.35s ease-out;
+  }
+  main {
+    padding: 26px 0 30px;
+  }
+  .welcome {
+    min-height: clamp(348px, 32vw, 395px);
+  }
+  .panorama {
+    width: 71%;
+    background-size: cover;
+    mask-image: linear-gradient(to right, transparent 12%, #0001 21%, #000 41%);
+  }
+  .intro {
+    padding-block: 34px;
+  }
+  .duration {
+    gap: 8px;
+    margin-bottom: 21px;
+  }
+  .duration button {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 0 17px;
+    border: 1px solid #191f1d1c;
+    border-radius: 24px;
+    background: #fff9e8;
+  }
+  .duration button[aria-pressed="true"] {
+    color: white;
+    background: #00786c;
+    border-color: transparent;
+  }
+  .saying,
+  .summary {
+    animation: day-reveal 0.25s ease-out;
+  }
+  h1 {
+    font-size: clamp(33px, 4vw, 50px);
+    max-width: 8.1em;
+    letter-spacing: -0.045em;
+    line-height: 1.09;
+    white-space: pre-line;
+  }
+  h1:lang(vi) {
+    line-height: 1.25;
+  }
+  .intro p {
+    max-width: min(370px, 39vw);
+    margin: 14px 0 23px;
+    text-wrap: pretty;
+  }
+  .choices {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .choices button {
+    min-height: 46px;
+    margin: 0;
+    font-size: 14px;
+    padding-inline: 20px;
+  }
+  .choices svg {
+    width: 18px;
+    height: 18px;
+  }
+  .invite {
+    background: #fff9e8;
+    border-color: #191f1d2b;
+  }
+  .sheet .invite {
+    background: var(--paper);
+  }
+  .between {
+    justify-content: space-between;
+    gap: 8px;
+    margin: 32px 0 16px;
+  }
+  .switch {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .switch svg {
+    color: #00786c;
+    width: 17px;
+  }
+  .switch b {
+    display: none;
+  }
+  .phrase {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: clamp(17px, 2vw, 25px);
+    gap: 15px;
+    min-height: clamp(214px, 21vw, 244px);
+    text-align: left;
+  }
+  .phrase > svg {
+    position: absolute;
+    top: 22px;
+    right: 21px;
+    width: 18px;
+    height: 18px;
+  }
+  .saying {
+    max-width: 68%;
+    font:
+      800 clamp(20px, 7.25cqw, 28px)/1.18 var(--font-vaxe),
+      "Manrope Variable",
+      sans-serif;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .saying:lang(vi) {
+    line-height: 1.28;
+  }
+  .translation {
+    max-width: 62%;
+    font-size: clamp(14px, 4.4cqw, 16px);
+    line-height: 1.45;
+    font-weight: 600;
+    margin-top: -6px;
+  }
+  .phrase.scooter .saying,
+  .phrase.scooter .translation {
+    max-width: 60%;
+  }
+  .phrase .art {
+    width: 38%;
+    height: 67%;
+    right: 1%;
+    bottom: 6%;
+    background-position: bottom right;
+  }
+  .phrase.scooter .art {
+    width: 41%;
+    height: 62%;
+  }
+  .disclosure {
+    gap: 10px;
+    margin-top: 25px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .disclosure svg {
+    color: #00786c;
+  }
+  dialog {
+    width: min(560px, 94vw);
+  }
+  .sheet > small {
+    display: block;
+    padding-right: 37px;
+  }
+  .sheet .explain,
+  .explain {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 12px 0;
+  }
+  .itinerary {
+    padding: 0;
+    margin: 0 0 23px;
+    list-style: none;
+  }
+  .itinerary li {
+    display: grid;
+    grid-template-columns: 66px 1fr;
+    border-top: 1px solid var(--line);
+    padding: 15px 0;
+    gap: 12px;
+  }
+  .itinerary h3 {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .itinerary p {
+    font-size: 15px;
+    margin: 6px 0 0;
+  }
+  .itinerary small {
+    margin-top: 3px;
+  }
+  .translation-card h2 {
+    font-size: clamp(32px, 6vw, 48px);
+    line-height: 1.28;
+  }
+  .translation-card p {
+    font-size: 21px;
+  }
+  textarea {
+    font: inherit;
+    color: inherit;
+    border: 1px solid #aaa9a5;
+    border-radius: 15px;
+    padding: 16px;
+    width: 100%;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .feedback:not(:empty) {
+    margin-top: 16px;
+    color: #007468;
+  }
+  .saved-plan {
+    border-top: 1px solid var(--line);
+    gap: 12px;
+  }
+  .saved-plan button:first-child {
+    justify-content: space-between;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    padding: 14px 0;
+  }
+  .saved-plan small {
+    display: block;
+    margin-top: 6px;
+  }
+  .sheet .choose {
+    margin-top: 18px;
+  }
+  :focus-visible {
+    outline-color: #006e65;
+  }
+  @media (hover: hover) {
+    .phrase:hover .art {
+      transform: translateY(-3px) rotate(5deg) scale(1.05);
+    }
+    .duration button[aria-pressed="false"]:hover,
+    .invite:hover {
+      background: white;
+    }
+    .switch:hover,
+    .my-plans:hover,
+    .saved-plan button:hover {
+      color: #007468;
+    }
+  }
+  @media (max-width: 1000px) {
+    .zero-bar {
+      height: 72px;
+      gap: 16px;
+    }
+    .intro {
+      padding: 29px 24px;
+    }
+    .panorama {
+      width: 63%;
+      background-position: 65% center;
+    }
+    .intro p {
+      max-width: 43vw;
+    }
+    .choices button {
+      padding-inline: 15px;
+    }
+    .phrase {
+      min-height: 225px;
+      gap: 12px;
+    }
+    .phrase .art,
+    .phrase.scooter .art {
+      height: 39%;
+      width: 38%;
+      bottom: 3%;
+    }
+    .phrase .saying,
+    .phrase.scooter .saying {
+      max-width: 100%;
+      font-size: 20px;
+    }
+    .phrase .translation {
+      font-size: 14px;
+    }
+    .phrase > svg {
+      top: 19px;
+      right: 16px;
+    }
+  }
+  @media (max-width: 700px) {
+    .zero-bar {
+      height: 65px;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .city-name {
+      gap: 4px;
+    }
+    .city-name svg {
+      width: 17px;
+    }
+    .city-time {
+      display: none;
+    }
+    .my-plans {
+      min-width: 40px;
+      gap: 4px;
+    }
+    .my-plans span {
+      display: none;
+    }
+    main {
+      padding-top: 16px;
+    }
+    .welcome {
+      min-height: 0;
+      padding-bottom: clamp(156px, 44vw, 245px);
+    }
+    .intro {
+      padding: 22px 20px 0;
+    }
+    .duration {
+      margin-bottom: 17px;
+    }
+    .duration button {
+      font-size: 13px;
+      padding: 0 15px;
+    }
+    h1 {
+      font-size: clamp(27px, 8vw, 36px);
+      max-width: 8.4em;
+    }
+    .intro p {
+      font-size: 15px;
+      margin: 12px 0 17px;
+      max-width: 430px;
+    }
+    .panorama {
+      width: 100%;
+      height: clamp(156px, 44vw, 245px);
+      background-position: right center;
+      mask-image: linear-gradient(transparent, #000 17%);
+    }
+    .choices {
+      gap: 7px;
+    }
+    .choices button {
+      font-size: 13px;
+      gap: 6px;
+      padding-inline: 13px;
+    }
+    .between {
+      margin: 20px 0 9px;
+    }
+    .between h2 {
+      font-size: 23px;
+      gap: 7px;
+    }
+    .switch {
+      gap: 5px;
+      font-size: 12px;
+    }
+    .phrase {
+      min-height: 170px;
+      padding: 19px;
+    }
+    .phrase .saying,
+    .phrase.scooter .saying {
+      max-width: 67%;
+      font-size: 22px;
+    }
+    .phrase .art,
+    .phrase.scooter .art {
+      height: 72%;
+      width: 34%;
+      right: 2%;
+      bottom: 6%;
+    }
+    .phrase > svg {
+      top: 15px;
+    }
+    .disclosure {
+      align-items: flex-start;
+      font-size: 13px;
+    }
+    .itinerary li {
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 12px 0;
+    }
+  }
+  @media (max-width: 425px) {
+    .zero-bar {
+      gap: 7px;
+    }
+    .zero-bar .language {
+      padding-inline: 7px;
+      font-size: 13px;
+    }
+    .intro {
+      padding: 20px 16px 0;
+    }
+    .switch b {
+      display: inline;
+    }
+    .switch span[lang] {
+      display: none;
+    }
+    .choices button {
+      padding-inline: 11px;
+    }
+  }
+  @media (max-width: 365px) {
+    .brand {
+      margin: 0;
+    }
+    .zero-bar {
+      gap: 5px;
+      font-size: 12px;
+    }
+    .city-name svg {
+      display: none;
+    }
+    .intro {
+      padding: 18px 13px 0;
+    }
+    .duration button {
+      padding-inline: 12px;
+    }
+    .intro .choices button {
+      font-size: 12px;
+      gap: 4px;
+    }
+    .intro .choices svg {
+      display: none;
+    }
+    .between h2 {
+      font-size: 20px;
+    }
+    .phrase .saying,
+    .phrase.scooter .saying {
+      font-size: 20px;
+    }
+  }
+}

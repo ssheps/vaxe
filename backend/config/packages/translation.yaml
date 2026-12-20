@@ -1,0 +1,6 @@
+framework:
+    default_locale: ru
+    enabled_locales: [ru, en, vi]
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+        fallbacks: [ru]

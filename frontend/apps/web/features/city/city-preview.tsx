@@ -8,11 +8,22 @@ import { Panels, type Panel } from "./panels";
 import { interests } from "./interests";
 import { clearFilters, filterFeed, type Note } from "./model";
 import { useDemo } from "./use-demo";
-import { useNotes } from "./use-notes";
-export function CityPreview() {
+import type { Feed as FeedState } from "./use-notes";
+import type { City } from "./locations";
+export function CityPreview({
+  city,
+  feed,
+}: {
+  city: City;
+  feed: FeedState & { retry: () => void };
+}) {
   const { locale, t, translate } = useLanguage();
-  const { notes, status, retry } = useNotes(locale);
-  const { demo, update, damaged, offline } = useDemo();
+  const { notes, status, retry } = feed;
+  const { demo, update, damaged, offline } = useDemo(
+    city.slug === "nha-trang"
+      ? "vaxe.nhatrang.preview-v1"
+      : "vaxe.city." + city.id + ".v1",
+  );
   const [panel, setPanel] = useState<Panel | null>(null);
   const [filters, setFilters] = useState(clearFilters);
   const { filter, onlySaved } = filters;
@@ -90,7 +101,14 @@ export function CityPreview() {
         )}
         {!plans.length && !onlySaved && !q && (
           <section className="welcome">
-            <div className="panorama" />
+            <div
+              className="panorama"
+              style={{
+                backgroundImage: city.asset
+                  ? "url(" + city.asset + "),url(/sketchbook.svg)"
+                  : "url(/sketchbook.svg)",
+              }}
+            />
             <div className="intro">
               <h1>
                 {demo.plans.length ? t.noTopic : t.quiet}

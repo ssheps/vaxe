@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 384" fill="none">
+<defs>
+ <filter id="paper"><feTurbulence baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/></filter>
+ <pattern id="lines" width="15" height="20" patternUnits="userSpaceOnUse"><path d="M0 1h15" stroke="#71a399" stroke-opacity=".35"/></pattern>
+</defs>
+<path fill="#fdefc6" d="M0 0h880v384H0z"/>
+<circle cx="738" cy="122" r="104" fill="#ffbd57"/>
+<path d="M382 384Q493 221 674 233T903 147V390" fill="#84c5ae"/>
+<path d="M485 384 874 220 895 411" fill="#217b78"/>
+<g transform="translate(460 150) rotate(-12)">
+ <path d="M-6 12H335V225H-6Z" fill="#164b4d"/>
+ <path d="M0 1Q95 -15 164 9Q232 -10 328 2V214Q245 202 164 221Q85 202 0 214" fill="#e0ba78"/>
+ <path d="M0 -6Q95 -22 164 2Q232 -17 328 -5V206Q245 194 164 213Q85 194 0 206" fill="#fff9e5"/>
+ <path d="M10 6H315V195H10Z" fill="url(#lines)"/>
+ <path d="M164 2V212" stroke="#d0af78" stroke-width="3"/>
+ <path d="M19 160C57 133 2 55 67 53S85 140 62 114 179 69 215 135 311 108 265 64" stroke="#216970" stroke-width="4" stroke-dasharray="7 7" stroke-linecap="round"/>
+ <path d="M261 34V80M242 45L280 69M242 69L280 45" stroke="#ed632f" stroke-width="10" stroke-linecap="round"/>
+ <g transform="translate(240 165) rotate(-46)">
+  <path d="M0 0 24 -11H193V11H24Z" fill="#ffaf42"/>
+  <path d="M24 1H193V11H24Z" fill="#ec602b"/>
+  <path d="M0 0 24 -11V11Z" fill="#e2bf89"/>
+  <path d="M0 0 9 -4V4Z" fill="#164b4d"/>
+  <path d="M178 -11H193V11H178Z" fill="#155358"/>
+ </g>
+</g>
+<path d="M0 0H880V384H0Z" filter="url(#paper)" opacity=".115"/>
+</svg>

@@ -2,21 +2,26 @@ import type { Locale } from "../../i18n/messages";
 import { useEffect, useState } from "react";
 import { parseNotes, type Note } from "./model";
 
-type Feed =
+export type Feed =
   | { status: "loading" | "error"; notes: [] }
   | { status: "ready"; notes: Note[] };
 const loading: Feed = { status: "loading", notes: [] };
 
-async function loadNotes(signal: AbortSignal, locale: Locale) {
-  const response = await fetch(`/api/v2/${locale}/cities/nha-trang/notes`, {
+async function loadNotes(signal: AbortSignal, locale: Locale, slug: string) {
+  const response = await fetch(`/api/v2/${locale}/cities/${slug}/notes`, {
     signal,
     cache: "no-store",
   });
+  if (response.status === 404) return null;
   if (!response.ok) throw new Error("HTTP " + response.status);
   return parseNotes(await response.json());
 }
 
-export function useNotes(locale: Locale) {
+export function useNotes(
+  locale: Locale,
+  slug: string,
+  unavailable: () => void,
+) {
   const [feed, setFeed] = useState<Feed & { locale: Locale }>({
     ...loading,
     locale,
@@ -28,17 +33,18 @@ export function useNotes(locale: Locale) {
       controller.signal,
       AbortSignal.timeout(15000),
     ]);
-    loadNotes(signal, locale)
+    loadNotes(signal, locale, slug)
       .then((notes) => {
-        if (!controller.signal.aborted)
-          setFeed({ locale, status: "ready", notes });
+        if (controller.signal.aborted) return;
+        if (notes === null) return unavailable();
+        setFeed({ locale, status: "ready", notes });
       })
       .catch(() => {
         if (!controller.signal.aborted)
           setFeed({ locale, status: "error", notes: [] });
       });
     return () => controller.abort();
-  }, [attempt, locale]);
+  }, [attempt, locale, slug, unavailable]);
   function retry() {
     setFeed({ ...loading, locale });
     setAttempt((n) => n + 1);

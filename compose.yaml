@@ -57,6 +57,8 @@ services:
 
   postgres:
     build: ./docker/postgres
+    ports:
+      - "127.0.0.1:5132:5432"
     environment:
       POSTGRES_DB: vaxe
       POSTGRES_USER: vaxe

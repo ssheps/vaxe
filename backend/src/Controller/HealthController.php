@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Dto\Health;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class HealthController
 {
     #[Route('/api/health', methods: ['GET'])]
-    public function __invoke(): JsonResponse
+    public function __invoke(): Health
     {
-        return new JsonResponse(['status' => 'ok']);
+        return new Health('ok');
     }
 }

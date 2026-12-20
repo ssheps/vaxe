@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { createContext, useContext, type ReactNode } from "react";
 import { languages, isLocale } from "../../i18n/messages";
 import { useLanguage } from "../../i18n/language";
 import Link from "next/link";
@@ -12,11 +14,35 @@ import {
 } from "lucide-react";
 import type { Demo, Filters } from "./model";
 
-function Logo() {
+export function LanguagePicker() {
+  const { t, locale, change } = useLanguage();
+  return (
+    <label className="language">
+      <span aria-hidden="true">{locale.toUpperCase()}</span>
+      <ChevronDown aria-hidden="true" />
+      <select
+        aria-label={t.language}
+        value={locale}
+        onChange={(e) => {
+          const next = e.currentTarget.value;
+          if (isLocale(next)) change(next);
+        }}
+      >
+        {Object.entries(languages).map(([code, name]) => (
+          <option key={code} value={code} lang={code}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function Logo({ href = "/" }: { href?: string }) {
   const { t } = useLanguage();
   const { target, intro } = useLogoIntro();
   return (
-    <Link className="brand" href="/" aria-label={t.home}>
+    <Link className="brand" href={href} aria-label={t.home}>
       <svg viewBox="0 0 442 110" aria-hidden="true">
         <use ref={target} className="asterisk" href="/vaxe.svg#asterisk" />
         <use href="/vaxe.svg#wordmark" />
@@ -31,6 +57,11 @@ function Logo() {
   );
 }
 
+export const HeaderTarget = createContext<HTMLDivElement | null>(null);
+export function HeaderControls({ children }: { children: ReactNode }) {
+  const target = useContext(HeaderTarget);
+  return target ? createPortal(children, target) : null;
+}
 type Props = {
   demo: Demo;
   filters: Filters;
@@ -47,71 +78,51 @@ export function CityHeader({
   show,
   start,
 }: Props) {
-  const { t, locale, change } = useLanguage();
+  const { t } = useLanguage();
   return (
-    <header>
-      <div className="wrap bar">
-        <Logo />
-        <button className="location" onClick={() => show("location")}>
-          <MapPin />
-          {t.city}{" "}
-          <span>
-            · {demo.radius} {t.km}
-          </span>
-          <ChevronDown />
-        </button>
-        <label className="search">
-          <Search />
-          <input
-            type="search"
-            aria-label={t.search}
-            placeholder={t.placeholder}
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
-          />
-        </label>
-        <label className="language">
-          <span aria-hidden="true">{locale.toUpperCase()}</span>
-          <ChevronDown aria-hidden="true" />
-          <select
-            aria-label={t.language}
-            value={locale}
-            onChange={(e) => {
-              const next = e.currentTarget.value;
-              if (isLocale(next)) change(next);
-            }}
-          >
-            {Object.entries(languages).map(([code, name]) => (
-              <option key={code} value={code} lang={code}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          className="saved circle"
-          aria-label={t.saved}
-          aria-pressed={onlySaved}
-          onClick={toggleSaved}
-        >
-          <Bookmark fill={onlySaved ? "currentColor" : "none"} />
-          {demo.saved.length > 0 && <i />}
-        </button>
-        <button
-          className="account"
-          aria-label={demo.member ? t.profile : t.login}
-          onClick={() => show("profile")}
-        >
-          {demo.member ? <UserRound /> : t.login}
-        </button>
-        <button
-          aria-label={t.gather}
-          className="primary top"
-          onClick={() => start()}
-        >
-          <Plus /> {t.gather}
-        </button>
-      </div>
-    </header>
+    <HeaderControls>
+      <button className="location" onClick={() => show("location")}>
+        <MapPin />
+        {t.city}{" "}
+        <span>
+          · {demo.radius} {t.km}
+        </span>
+        <ChevronDown />
+      </button>
+      <label className="search">
+        <Search />
+        <input
+          type="search"
+          aria-label={t.search}
+          placeholder={t.placeholder}
+          value={query}
+          onChange={(e) => onQuery(e.target.value)}
+        />
+      </label>
+      <LanguagePicker />
+      <button
+        className="saved circle"
+        aria-label={t.saved}
+        aria-pressed={onlySaved}
+        onClick={toggleSaved}
+      >
+        <Bookmark fill={onlySaved ? "currentColor" : "none"} />
+        {demo.saved.length > 0 && <i />}
+      </button>
+      <button
+        className="account"
+        aria-label={demo.member ? t.profile : t.login}
+        onClick={() => show("profile")}
+      >
+        {demo.member ? <UserRound /> : t.login}
+      </button>
+      <button
+        aria-label={t.gather}
+        className="primary top"
+        onClick={() => start()}
+      >
+        <Plus /> {t.gather}
+      </button>
+    </HeaderControls>
   );
 }

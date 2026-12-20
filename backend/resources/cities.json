@@ -1,0 +1,182 @@
+[
+  {
+    "country": "VN",
+    "slug": "nha-trang",
+    "geonameId": 1572151,
+    "nameRu": "Нячанг",
+    "nameEn": "Nha Trang",
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "sourceTimeZone": "Asia/Ho_Chi_Minh"
+  },
+  {
+    "country": "VN",
+    "slug": "da-nang",
+    "geonameId": 1583992,
+    "nameRu": "Дананг",
+    "nameEn": "Da Nang",
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "sourceTimeZone": "Asia/Ho_Chi_Minh"
+  },
+  {
+    "country": "GE",
+    "slug": "tbilisi",
+    "geonameId": 611717,
+    "nameRu": "Тбилиси",
+    "nameEn": "Tbilisi",
+    "timeZone": "Asia/Tbilisi",
+    "sourceTimeZone": "Asia/Tbilisi"
+  },
+  {
+    "country": "RS",
+    "slug": "belgrade",
+    "geonameId": 792680,
+    "nameRu": "Белград",
+    "nameEn": "Belgrade",
+    "timeZone": "Europe/Belgrade",
+    "sourceTimeZone": "Europe/Belgrade"
+  },
+  {
+    "country": "TH",
+    "slug": "chiang-mai",
+    "geonameId": 1153671,
+    "nameRu": "Чиангмай",
+    "nameEn": "Chiang Mai",
+    "timeZone": "Asia/Bangkok",
+    "sourceTimeZone": "Asia/Bangkok"
+  },
+  {
+    "country": "TH",
+    "slug": "pattaya",
+    "geonameId": 1614295,
+    "nameRu": "Паттайя",
+    "nameEn": "Pattaya",
+    "timeZone": "Asia/Bangkok",
+    "sourceTimeZone": "Asia/Bangkok"
+  },
+  {
+    "country": "TH",
+    "slug": "phuket-town",
+    "geonameId": 1151254,
+    "nameRu": "Пхукет-таун",
+    "nameEn": "Phuket Town",
+    "timeZone": "Asia/Bangkok",
+    "sourceTimeZone": "Asia/Bangkok"
+  },
+  {
+    "country": "MY",
+    "slug": "george-town-penang",
+    "geonameId": 1735106,
+    "nameRu": "Джорджтаун",
+    "nameEn": "George Town",
+    "timeZone": "Asia/Kuala_Lumpur",
+    "sourceTimeZone": "Asia/Kuala_Lumpur"
+  },
+  {
+    "country": "GE",
+    "slug": "batumi",
+    "geonameId": 615532,
+    "nameRu": "Батуми",
+    "nameEn": "Batumi",
+    "timeZone": "Asia/Tbilisi",
+    "sourceTimeZone": "Asia/Tbilisi"
+  },
+  {
+    "country": "AM",
+    "slug": "yerevan",
+    "geonameId": 616052,
+    "nameRu": "Ереван",
+    "nameEn": "Yerevan",
+    "timeZone": "Asia/Yerevan",
+    "sourceTimeZone": "Asia/Yerevan"
+  },
+  {
+    "country": "RS",
+    "slug": "novi-sad",
+    "geonameId": 3194360,
+    "nameRu": "Нови-Сад",
+    "nameEn": "Novi Sad",
+    "timeZone": "Europe/Belgrade",
+    "sourceTimeZone": "Europe/Belgrade"
+  },
+  {
+    "country": "TR",
+    "slug": "antalya",
+    "geonameId": 323777,
+    "nameRu": "Анталья",
+    "nameEn": "Antalya",
+    "timeZone": "Europe/Istanbul",
+    "sourceTimeZone": "Europe/Istanbul"
+  },
+  {
+    "country": "VN",
+    "slug": "ho-chi-minh-city",
+    "geonameId": 1566083,
+    "nameRu": "Хошимин",
+    "nameEn": "Ho Chi Minh City",
+    "timeZone": "Asia/Ho_Chi_Minh",
+    "sourceTimeZone": "Asia/Ho_Chi_Minh"
+  },
+  {
+    "country": "VN",
+    "slug": "hanoi",
+    "geonameId": 1581130,
+    "nameRu": "Ханой",
+    "nameEn": "Hanoi",
+    "timeZone": null,
+    "sourceTimeZone": "Asia/Bangkok"
+  },
+  {
+    "country": "TH",
+    "slug": "bangkok",
+    "geonameId": 1609350,
+    "nameRu": "Бангкок",
+    "nameEn": "Bangkok",
+    "timeZone": "Asia/Bangkok",
+    "sourceTimeZone": "Asia/Bangkok"
+  },
+  {
+    "country": "MY",
+    "slug": "kuala-lumpur",
+    "geonameId": 1735161,
+    "nameRu": "Куала-Лумпур",
+    "nameEn": "Kuala Lumpur",
+    "timeZone": "Asia/Kuala_Lumpur",
+    "sourceTimeZone": "Asia/Kuala_Lumpur"
+  },
+  {
+    "country": "KZ",
+    "slug": "almaty",
+    "geonameId": 1526384,
+    "nameRu": "Алматы",
+    "nameEn": "Almaty",
+    "timeZone": "Asia/Almaty",
+    "sourceTimeZone": "Asia/Almaty"
+  },
+  {
+    "country": "UZ",
+    "slug": "tashkent",
+    "geonameId": 1512569,
+    "nameRu": "Ташкент",
+    "nameEn": "Tashkent",
+    "timeZone": "Asia/Tashkent",
+    "sourceTimeZone": "Asia/Tashkent"
+  },
+  {
+    "country": "TR",
+    "slug": "istanbul",
+    "geonameId": 745044,
+    "nameRu": "Стамбул",
+    "nameEn": "Istanbul",
+    "timeZone": "Europe/Istanbul",
+    "sourceTimeZone": "Europe/Istanbul"
+  },
+  {
+    "country": "AE",
+    "slug": "dubai",
+    "geonameId": 292223,
+    "nameRu": "Дубай",
+    "nameEn": "Dubai",
+    "timeZone": "Asia/Dubai",
+    "sourceTimeZone": "Asia/Dubai"
+  }
+]

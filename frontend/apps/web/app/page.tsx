@@ -1,10 +1,10 @@
 import "../features/city/city.css";
-import { CityPreview } from "../features/city/city-preview";
+import { LocationEntry } from "../features/city/location-entry";
 
 export default function Home() {
   return (
     <div className="city-preview">
-      <CityPreview />
+      <LocationEntry />
     </div>
   );
 }
