@@ -20,8 +20,7 @@ final readonly class DoctrineDocumentStore implements DocumentStore
     public function write(callable $change): mixed
     {
         return $this->em->wrapInTransaction(function () use ($change): mixed {
-            // Held until commit. Two concurrent moves could otherwise close a cycle.
-            $this->em->getConnection()->executeStatement("SELECT pg_advisory_xact_lock(hashtext('vaxe_documents'))");
+            WriteLock::acquire($this->em->getConnection());
 
             return $change();
         });

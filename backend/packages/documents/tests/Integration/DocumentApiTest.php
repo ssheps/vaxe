@@ -201,6 +201,9 @@ final class DocumentApiTest extends KernelTestCase
             $problem = $this->call('POST', '/documents', [...$valid, ...$change], 422);
             self::assertSame(['code' => 'invalid_input', 'fields' => [$field]], $problem);
         }
+        foreach (['tags[0]' => [null], 'tags[1]' => ['php', 1], 'tags' => ['x' => 'php']] as $field => $tags) {
+            self::assertSame([$field], $this->call('POST', '/documents', [...$valid, 'tags' => $tags], 422)['fields']);
+        }
         self::assertSame('malformed_request', $this->call('POST', '/documents', '{', 400)['code']);
         self::assertSame('invalid_input', $this->call('GET', '/documents?limit=201', status: 422)['code']);
         self::assertSame(415, $this->send('POST', '/documents', '{}', ['Authorization' => 'Bearer test-only-key', 'Content-Type' => 'text/plain'])->getStatusCode());

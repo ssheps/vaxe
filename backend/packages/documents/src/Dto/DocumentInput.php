@@ -24,8 +24,8 @@ final readonly class DocumentInput
         public DocumentStatus $status = DocumentStatus::Draft,
         #[Assert\Range(min: 0, max: 1000000)]
         public int $position = 0,
-        #[Assert\Count(max: 20), Assert\Unique]
-        #[Assert\All([new Assert\Regex(self::SLUG), new Assert\Length(max: 40)])]
+        #[Assert\Type('list'), Assert\Count(max: 20), Assert\Unique]
+        #[Assert\All([new Assert\NotNull(), new Assert\Type('string'), new Assert\Regex(self::SLUG), new Assert\Length(max: 40)])]
         public array $tags = [],
     ) {
     }

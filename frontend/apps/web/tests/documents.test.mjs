@@ -9,6 +9,7 @@ import {
   parseTagInput,
   suggestSlug,
 } from "../features/documents/model.ts";
+import { externalAddress } from "../features/documents/address.ts";
 import { ApiError } from "../features/documents/api.ts";
 import { explain } from "../features/documents/text.ts";
 
@@ -85,4 +86,19 @@ test("errors name the fields to fix and never expose raw codes", () => {
   );
   assert.doesNotMatch(explain(new ApiError(500, "internal_error")), /internal/);
   assert.match(explain(new TypeError("fetch failed")), /Нет связи/);
+});
+
+test("an external knowledge base keeps links to documents", () => {
+  assert.equal(externalAddress("", "a"), null);
+  assert.equal(externalAddress(undefined, "a"), null);
+  assert.equal(
+    externalAddress("https://docs.test", "a&b"),
+    "https://docs.test/admin/docs?id=a%26b",
+  );
+  assert.equal(
+    externalAddress("https://docs.test/", ["a", "b"]),
+    "https://docs.test/admin/docs",
+  );
+  assert.throws(() => externalAddress("javascript:alert(1)", "a"));
+  assert.throws(() => externalAddress("docs", "a"));
 });

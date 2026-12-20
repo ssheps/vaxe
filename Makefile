@@ -1,4 +1,4 @@
-.PHONY: init docs-init docs-migrate migrate fixtures test backend-check frontend-check frontend-e2e up down logs ps check
+.PHONY: init docs-export docs-import docs-init docs-migrate migrate fixtures test backend-check frontend-check frontend-e2e up down logs ps check
 
 init:
 	docker compose up -d --build --wait
@@ -11,6 +11,13 @@ DOCS_MIGRATE = doctrine:migrations:migrate --configuration=packages/documents/mi
 
 docs-init: docs-migrate
 	docker compose exec -T backend php packages/documents/bin/init-key.php .env.local
+
+# Copies stay in backend/var, outside Git. Import needs an empty knowledge base: make docs-import FILE=var/docs/<name>.json
+docs-export:
+	docker compose exec -T backend sh -ec 'mkdir -p var/docs && php bin/console vaxe:documents:export "var/docs/$$(date -u +%Y-%m-%d-%H%M%S).json"'
+
+docs-import:
+	docker compose exec -T backend php bin/console vaxe:documents:import "$(FILE)"
 
 docs-migrate:
 	docker compose exec -T backend php bin/console doctrine:database:create --connection=docs --if-not-exists
