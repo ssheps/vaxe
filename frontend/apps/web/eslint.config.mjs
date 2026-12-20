@@ -33,4 +33,21 @@ export default defineConfig([
       "react-hooks/exhaustive-deps": "error",
     },
   },
+  {
+    // The knowledge base will move to its own repository.
+    files: ["features/documents/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["../*"],
+              message: "Keep the knowledge base independent of the product.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

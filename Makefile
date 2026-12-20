@@ -1,9 +1,20 @@
-.PHONY: init migrate fixtures test backend-check frontend-check frontend-e2e up down logs ps check
+.PHONY: init docs-init docs-migrate migrate fixtures test backend-check frontend-check frontend-e2e up down logs ps check
 
 init:
 	docker compose up -d --build --wait
 	$(MAKE) migrate
 	$(MAKE) fixtures
+	$(MAKE) docs-init
+
+# Knowledge base. Its database and migrations are independent of the product.
+DOCS_MIGRATE = doctrine:migrations:migrate --configuration=packages/documents/migrations.yaml --em=docs --no-interaction --allow-no-migration
+
+docs-init: docs-migrate
+	docker compose exec -T backend php packages/documents/bin/init-key.php .env.local
+
+docs-migrate:
+	docker compose exec -T backend php bin/console doctrine:database:create --connection=docs --if-not-exists
+	docker compose exec -T backend php bin/console $(DOCS_MIGRATE)
 
 migrate:
 	docker compose exec -T backend php bin/console doctrine:migrations:migrate --no-interaction
@@ -18,6 +29,9 @@ test:
 	$(TEST_CONSOLE) messenger:setup-transports async
 	$(TEST_CONSOLE) doctrine:migrations:migrate --no-interaction
 	$(TEST_CONSOLE) doctrine:schema:validate
+	$(TEST_CONSOLE) doctrine:database:create --connection=docs --if-not-exists
+	$(TEST_CONSOLE) $(DOCS_MIGRATE)
+	$(TEST_CONSOLE) doctrine:schema:validate --em=docs
 	docker compose exec -T -e APP_ENV=test backend php bin/phpunit
 
 backend-check: test

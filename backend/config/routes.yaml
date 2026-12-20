@@ -9,3 +9,7 @@
 
 controllers:
     resource: routing.controllers
+
+docs:
+    resource: '@VaxeDocumentsBundle/config/routes.php'
+    prefix: /api/docs/v1

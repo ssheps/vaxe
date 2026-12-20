@@ -1,0 +1,3 @@
+vaxe_documents:
+    entity_manager: docs
+    api_key: '%env(DOCS_API_KEY)%'

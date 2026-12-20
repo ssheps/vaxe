@@ -1,0 +1,27 @@
+{
+    "name": "vaxe/documents",
+    "description": "Reusable hierarchical documents with tags, revisions and an HTTP API",
+    "type": "symfony-bundle",
+    "license": "proprietary",
+    "version": "0.1.0",
+    "require": {
+        "php": "^8.5",
+        "doctrine/dbal": "^4.0",
+        "doctrine/orm": "^3.8",
+        "psr/clock": "^1.0",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/serializer": "7.4.*",
+        "symfony/uid": "7.4.*",
+        "symfony/validator": "7.4.*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Vaxe\\Documents\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Vaxe\\Documents\\Tests\\": "tests/"
+        }
+    }
+}

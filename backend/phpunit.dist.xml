@@ -20,6 +20,7 @@
     <testsuites>
         <testsuite name="Project Test Suite">
             <directory>tests</directory>
+            <directory>packages/documents/tests</directory>
         </testsuite>
     </testsuites>
 
@@ -30,6 +31,7 @@
     >
         <include>
             <directory>src</directory>
+            <directory>packages/documents/src</directory>
         </include>
 
         <deprecationTrigger>

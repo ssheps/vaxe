@@ -1,0 +1,3 @@
+# The documents database has its own history, independent of the host application.
+migrations_paths:
+    'Vaxe\Documents\Migrations': 'migrations'

@@ -50,6 +50,13 @@ Next.js читает cookie `vaxe-locale` при серверном рендер
   базе выполните `make migrate` и `make fixtures`. Повторная загрузка добавляет
   отсутствующие переводы, сохраняя ручные правки. В production тексты загружаются отдельно.
 
+## База знаний vaxe-doc
+
+[localhost:8080/admin/docs](http://localhost:8080/admin/docs) хранит документы в отдельной базе `vaxe_doc`.
+`make docs-init` создаёт базу и случайный ключ `DOCS_API_KEY` в `backend/.env.local`.
+Он нужен для входа. Без ключа API и интерфейс выключены, поэтому на других стендах модуль не работает.
+API и устройство описаны в [пакете documents](backend/packages/documents/README.md).
+
 ## Работа с окружением
 
 | Команда | Действие |
