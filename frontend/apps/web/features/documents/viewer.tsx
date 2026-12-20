@@ -3,6 +3,7 @@ import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { setArchived } from "./api";
 import { History } from "./history";
+import { DocumentLink } from "./link";
 import type { Details, Snapshot, Summary } from "./model";
 import { explain, formatTime, statusNames, typeNames } from "./text";
 
@@ -13,6 +14,12 @@ const components: Components = {
       <table>{children}</table>
     </div>
   ),
+  a: ({ href = "", children }) =>
+    href.startsWith("?id=") ? (
+      <DocumentLink id={href.slice(4)}>{children}</DocumentLink>
+    ) : (
+      <a href={href}>{children}</a>
+    ),
   pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
 };
 
@@ -41,7 +48,11 @@ export function Viewer({ document, path, edit, addChild, changed }: Props) {
   return (
     <article>
       <p className="docs-path">
-        {path.map((parent) => parent.title + " / ")}
+        {path.map(({ id, title }) => (
+          <span key={id}>
+            <DocumentLink id={id}>{title}</DocumentLink> /{" "}
+          </span>
+        ))}
         {document.slug}
       </p>
       <h1>{document.title}</h1>

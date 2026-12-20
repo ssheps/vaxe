@@ -229,6 +229,11 @@ for (const width of [320, 768, 1440]) {
       entry("c", { title: "Старое", status: "obsolete" }),
     ]);
     const page = await open(t, api, { width });
+    const menu = async () => {
+      if (width < 760) await button(page, "Меню").click();
+    };
+    await menu();
+    await button(page, "Вложенные: Раздел").click();
     await page.getByRole("link", { name: /^Очень/ }).press("Enter");
     await page.getByRole("table").waitFor();
     assert.equal(await page.locator("article img").count(), 0);
@@ -237,6 +242,7 @@ for (const width of [320, 768, 1440]) {
     await page.goBack();
     await page.getByText("Выберите документ").waitFor();
 
+    await menu();
     await page.getByLabel("Тег").selectOption("php");
     await page.getByRole("link", { name: "Старое" }).waitFor({
       state: "detached",
@@ -245,6 +251,63 @@ for (const width of [320, 768, 1440]) {
     await page.getByText("Ничего не найдено.").waitFor();
   });
 }
+
+test("branches fold, the menu hides and links open without a reload", async (t) => {
+  const api = fakeApi([
+    entry("a", { title: "Раздел", body: "[Дальше](?id=c) и --option" }),
+    entry("b", { title: "Вложенный", parentId: "a" }),
+    entry("c", { title: "Глубокий", parentId: "b" }),
+    entry("d", { title: "Другой" }),
+    entry("e", { title: "Чужой", parentId: "d" }),
+  ]);
+  const page = await open(t, api, { path: "?id=a" });
+  const link = (name) => page.getByRole("link", { name, exact: true });
+  const nav = page.getByRole("navigation");
+  await link("Вложенный").waitFor();
+  assert.equal(await link("Чужой").count(), 0);
+  const [hyphens, dash] = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return ["--", "–"].map((text) => {
+      const sample = document.createElement("span");
+      sample.textContent = text;
+      document.querySelector(".docs-body").append(sample);
+      const { width } = sample.getBoundingClientRect();
+      sample.remove();
+      return width;
+    });
+  });
+  assert.ok(hyphens > dash, "two hyphens must not look like a dash");
+  await page.evaluate(() => (window.sameDocument = true));
+  await link("Дальше").click();
+  await heading(page, "Глубокий").waitFor();
+  assert.equal(await page.evaluate(() => window.sameDocument), true);
+  assert.equal(await nav.locator("[aria-current]").textContent(), "Глубокий");
+
+  const fold = button(page, "Вложенные: Раздел");
+  assert.equal(await fold.getAttribute("aria-expanded"), "true");
+  await fold.press("Enter");
+  await nav.getByRole("link", { name: "Глубокий" }).waitFor({
+    state: "detached",
+  });
+  await heading(page, "Глубокий").waitFor();
+  await page.getByRole("searchbox").fill("чужой");
+  await link("Чужой").waitFor();
+  await page.getByRole("searchbox").fill("");
+
+  const menu = button(page, "Меню");
+  await menu.click();
+  await nav.waitFor({ state: "hidden" });
+  await scan(page);
+  await menu.press("Enter");
+  await nav.waitFor();
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await nav.waitFor({ state: "hidden" });
+  await menu.click();
+  await link("Раздел").last().click();
+  await heading(page, "Раздел").waitFor();
+  await nav.waitFor({ state: "hidden" });
+});
 
 test("failures are told apart and can be retried", async (t) => {
   const api = fakeApi([entry("a", { title: "Документ" })]);
