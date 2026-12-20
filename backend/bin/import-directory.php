@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Curated GeoNames candidates, CC BY 4.0. See docs/specs/zero-locations/geography.md.
+// Curated GeoNames candidates, CC BY 4.0. See "directory" in vaxe-doc.
 use App\Kernel;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\Intl\Countries;

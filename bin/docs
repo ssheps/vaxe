@@ -1,0 +1,86 @@
+#!/bin/sh
+# Reads vaxe-doc. Works from any worktree and never prints the access key.
+set -eu
+
+usage() {
+  cat >&2 <<'TEXT'
+bin/docs                         оглавление: адрес и название документа
+bin/docs find <слова>            поиск по смыслу слова и точному фрагменту
+bin/docs read <адрес или id>...  текст документов
+bin/docs api <метод> <путь> [файл JSON]
+                                 остальной API, например: api GET /documents?tag=php
+TEXT
+  exit 2
+}
+
+setting() { # <file> <name>
+  [ ! -f "$1" ] || sed -n "s/^$2=//p" "$1" | tail -n 1 | tr -d "\"'\r"
+}
+
+stored_key() { # The root file holds the key of a separate vaxe-doc.
+  value=$(setting "$root/.env" DOCS_API_KEY)
+  echo "${value:-$(setting "$root/backend/.env.local" DOCS_API_KEY)}"
+}
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+key=${DOCS_API_KEY:-}
+[ -n "$key" ] || key=$(stored_key)
+if [ -z "$key" ]; then
+  # A worktree has no local settings: use the main checkout.
+  common=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && root=$(dirname "$common")
+  key=$(stored_key)
+fi
+if [ -z "$key" ]; then
+  echo "Нет DOCS_API_KEY в $root/backend/.env.local. Выполните make docs-init." >&2
+  exit 1
+fi
+address=${VAXE_DOC_URL:-$(setting "$root/.env" VAXE_DOC_URL)}
+port=${HTTP_PORT:-$(setting "$root/.env" HTTP_PORT)}
+address=${address:-http://localhost:${port:-8080}}
+
+# The key goes through stdin, so it is not visible in the process list.
+request() { # <path> [curl options]
+  path=$1
+  shift
+  code=0
+  printf 'header = "Authorization: Bearer %s"\n' "$key" |
+    curl --config - --silent --show-error --fail-with-body --max-time 20 "$@" "${address%/}/api/docs/v1$path" || code=$?
+  case $code in
+    0) ;;
+    22) echo >&2 ;;
+    *) echo "vaxe-doc не отвечает: $address. Запустите make up в $root." >&2 ;;
+  esac
+  return "$code"
+}
+
+case ${1:-} in
+  '') request /text ;;
+  find)
+    shift
+    [ "$#" -gt 0 ] || usage
+    request /text --get --data-urlencode "q=$*"
+    ;;
+  read)
+    shift
+    [ "$#" -gt 0 ] || usage
+    result=0
+    for document; do
+      case $document in
+        '' | *[!a-z0-9-]*)
+          echo "Неверный адрес: $document" >&2
+          result=2
+          ;;
+        *) request "/text/$document" || result=$? ;;
+      esac
+    done
+    exit "$result"
+    ;;
+  api)
+    case $#:${3:-} in
+      3:/*) request "$3" --request "$2" ;;
+      4:/*) request "$3" --request "$2" --header 'Content-Type: application/json' --data-binary "@$4" ;;
+      *) usage ;;
+    esac
+    ;;
+  *) usage ;;
+esac

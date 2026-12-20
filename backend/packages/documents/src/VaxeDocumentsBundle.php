@@ -19,6 +19,7 @@ use Vaxe\Documents\Service\DocumentEditor;
 use Vaxe\Documents\Service\DocumentLibrary;
 use Vaxe\Documents\Service\DocumentReader;
 use Vaxe\Documents\Service\DocumentStore;
+use Vaxe\Documents\Service\DocumentText;
 use Vaxe\Documents\Service\DocumentTransfer;
 
 final class VaxeDocumentsBundle extends AbstractBundle
@@ -45,6 +46,7 @@ final class VaxeDocumentsBundle extends AbstractBundle
         $services->load(__NAMESPACE__.'\\Command\\', __DIR__.'/Command/');
         $services->set(DocumentEditor::class);
         $services->set(DocumentLibrary::class);
+        $services->set(DocumentText::class);
         $services->set(DocumentAccess::class)->arg('$key', $config['api_key']);
         $services->set(DocumentApiListener::class);
         $services->load(__NAMESPACE__.'\\Http\\Controller\\', __DIR__.'/Http/Controller/')->tag('controller.service_arguments');

@@ -20,6 +20,7 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Vaxe\Documents\Dto\DocumentResult;
 use Vaxe\Documents\Dto\Problem;
 use Vaxe\Documents\Dto\Session;
+use Vaxe\Documents\Dto\TextPage;
 use Vaxe\Documents\Exception\DocumentError;
 use Vaxe\Documents\Exception\DocumentProblem;
 use Vaxe\Documents\Service\DocumentAccess;
@@ -60,6 +61,15 @@ final readonly class DocumentApiListener
     public function onView(ViewEvent $event): void
     {
         $result = $event->getControllerResult();
+        if ($result instanceof TextPage) {
+            $event->setResponse(new Response($result->text, headers: [
+                'Content-Type' => 'text/markdown; charset=UTF-8',
+                'Cache-Control' => 'private, no-store',
+                'X-Content-Type-Options' => 'nosniff',
+            ]));
+
+            return;
+        }
         if (!$result instanceof DocumentResult) {
             return;
         }

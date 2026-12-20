@@ -12,6 +12,7 @@ use Vaxe\Documents\Dto\DocumentSummary;
 use Vaxe\Documents\Dto\RevisionDetails;
 use Vaxe\Documents\Dto\RevisionList;
 use Vaxe\Documents\Dto\RevisionSummary;
+use Vaxe\Documents\Dto\SearchHit;
 use Vaxe\Documents\Dto\TagList;
 use Vaxe\Documents\Dto\TagUsage;
 use Vaxe\Documents\Dto\Timestamp;
@@ -69,6 +70,53 @@ final readonly class PostgresDocumentReader implements DocumentReader
         $document = $this->em->find(Document::class, $id);
 
         return $document ? DocumentDetails::of($document) : null;
+    }
+
+    public function getBySlug(string $slug): ?DocumentDetails
+    {
+        $document = $this->em->getRepository(Document::class)->findOneBy(['slug' => $slug]);
+
+        return $document ? DocumentDetails::of($document) : null;
+    }
+
+    public function search(string $query, int $limit): array
+    {
+        /** @var list<array{slug: string, title: string, status: string, excerpt: string}> $rows */
+        $rows = $this->em->getConnection()->fetchAllAssociative(<<<'SQL'
+            WITH query AS (
+                SELECT lexemes, array_to_string(ARRAY(SELECT quote_literal(word) FROM unnest(lexemes) AS word), ' | ')::tsquery AS any_word
+                FROM (SELECT tsvector_to_array(to_tsvector('russian', :query)) AS lexemes) AS parsed
+            ), matched AS (
+                SELECT d.id, d.slug, d.title, d.status, d.body, query.any_word, cardinality(query.lexemes) AS total,
+                    -- A word in the title counts twice.
+                    (SELECT count(*) FROM unnest(query.lexemes) AS word WHERE word = ANY(tsvector_to_array(title.words)))
+                    + (SELECT count(*) FROM unnest(query.lexemes) AS word WHERE word = ANY(tsvector_to_array(title.words || body.words))) AS found,
+                    d.title ILIKE :exact OR d.slug ILIKE :exact OR d.body ILIKE :exact AS exact,
+                    ts_rank(setweight(title.words, 'A') || body.words, query.any_word, 1) AS rank
+                FROM documents d
+                CROSS JOIN query
+                CROSS JOIN LATERAL to_tsvector('russian', d.title || ' ' || replace(d.slug, '-', ' ')) AS title(words)
+                CROSS JOIN LATERAL to_tsvector('russian', d.body) AS body(words)
+                WHERE d.archived_at IS NULL
+            ), best AS (
+                SELECT *, row_number() OVER (ORDER BY status = 'obsolete', exact DESC, found DESC, rank DESC, id) AS place
+                FROM matched
+                WHERE exact OR (found > 0 AND found * 2 >= total)
+                ORDER BY place
+                LIMIT :limit
+            )
+            SELECT slug, title, status, ts_headline(
+                'russian', regexp_replace(body, '\]\(\?id=[0-9a-f-]+\)', ']', 'g'), any_word,
+                'StartSel="", StopSel="", MaxFragments=2, MinWords=8, MaxWords=24, FragmentDelimiter=" … "'
+            ) AS excerpt
+            FROM best
+            ORDER BY place
+            SQL, ['query' => $query, 'exact' => '%'.addcslashes($query, '\\%_').'%', 'limit' => $limit]);
+
+        return array_map(
+            static fn (array $row): SearchHit => new SearchHit($row['slug'], $row['title'], DocumentStatus::from($row['status']), $row['excerpt']),
+            $rows,
+        );
     }
 
     public function revisions(string $id, int $limit): ?RevisionList

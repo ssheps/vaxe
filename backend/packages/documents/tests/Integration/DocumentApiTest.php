@@ -50,7 +50,8 @@ final class DocumentApiTest extends KernelTestCase
             $name === 'Cookie' ? $request->cookies->set('vaxe-docs-session', $value) : $request->headers->set($name, $value);
         }
         $response = $this->app->handle($request);
-        self::assertSame('application/json', $response->headers->get('Content-Type'));
+        $text = str_starts_with($path, '/text') && $response->getStatusCode() === 200;
+        self::assertSame($text ? 'text/markdown; charset=UTF-8' : 'application/json', $response->headers->get('Content-Type'));
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
 
         return $response;
@@ -101,7 +102,7 @@ final class DocumentApiTest extends KernelTestCase
             if (!str_starts_with($this->string($route->getDefault('_controller')), 'Vaxe\\Documents\\')) {
                 continue;
             }
-            $path = str_replace([self::API, '{id}', '{version}'], ['', self::UNKNOWN, '1'], $route->getPath());
+            $path = str_replace([self::API, '{id}', '{version}', '{address}'], ['', self::UNKNOWN, '1', 'rules'], $route->getPath());
             foreach ([[], ['Authorization' => 'Bearer wrong'], ['Cookie' => '9999999999.'.str_repeat('0', 64)]] as $headers) {
                 $response = $this->send($route->getMethods()[0], $path, $path === '/session' ? ['token' => 'wrong'] : null, $headers);
                 self::assertSame(401, $response->getStatusCode(), $path);
@@ -109,7 +110,7 @@ final class DocumentApiTest extends KernelTestCase
             }
             ++$checked;
         }
-        self::assertSame(10, $checked);
+        self::assertSame(12, $checked);
     }
 
     public function testEmptyKeyHidesTheWholeApi(): void
@@ -182,6 +183,38 @@ final class DocumentApiTest extends KernelTestCase
         $page = $this->call('GET', '/documents?limit=1&offset=1');
         self::assertSame(3, $page['total']);
         self::assertSame(['second'], $this->slugs('?limit=1&offset=1'));
+    }
+
+    public function testTextOutlineSearchAndReading(): void
+    {
+        $root = $this->create('rules', ['title' => 'Правила', 'status' => 'active', 'position' => 1]);
+        $id = $this->create('database', ['title' => 'Миграции', 'parentId' => $root, 'body' => "## Часовой пояс\n\nВремя хранится в UTC, поле `created_at`.", 'status' => 'active']);
+        $this->create('old-database', ['title' => 'Старые миграции', 'status' => 'obsolete']);
+        $hidden = $this->create('hidden', ['title' => 'Скрытые миграции', 'status' => 'active']);
+        $this->call('POST', "/documents/$hidden/archive", ['version' => 1]);
+        $text = fn (string $path): string => (string) $this->send('GET', '/text'.$path)->getContent();
+
+        self::assertSame("- old-database: Старые миграции [устарело]\n- rules: Правила\n  - database: Миграции\n", $text(''));
+        self::assertSame($text('/database'), $text('/'.$id));
+        $unknown = '[Нет](?id='.self::UNKNOWN.')';
+        $this->create('links', ['title' => 'Ссылки', 'body' => "[База](?id=$id), $unknown"]);
+        self::assertStringEndsWith("\n\n[База](database), $unknown\n", $text('/links'));
+        self::assertStringContainsString('[База], [Нет]', $text('?q='.rawurlencode('ссылка')));
+        self::assertMatchesRegularExpression('/^# Миграции\n\ndatabase · действует · версия 1 от \d{4}-\d\d-\d\d\n\n## Часовой пояс\n\n.+created_at`\.\n$/us', $text('/database'));
+        self::assertStringContainsString('следовать нельзя', $text('/hidden'));
+
+        // Another word form, words from different places, a partial match and an exact fragment. Obsolete goes last.
+        self::assertMatchesRegularExpression('/^- database: .+\n- old-database: [^\n]+\n$/us', $text('?q='.rawurlencode('миграция')));
+        self::assertStringStartsWith('- database: ', $text('?q='.rawurlencode('часового пояса utc')));
+        self::assertStringStartsWith('- database: ', $text('?q='.rawurlencode('часовой пояс ханоя')));
+        self::assertStringStartsWith('Ничего не найдено', $text('?q='.rawurlencode('часовой город страна')));
+        self::assertStringStartsWith('- database: ', $text('?q='.rawurlencode('миграции города страны области')));
+        self::assertStringStartsWith('- database: ', $text('?q=eated_a'));
+        foreach (['100%25', '%25', '%22', rawurlencode("missing & | ! ' \\")] as $odd) {
+            self::assertStringStartsWith('Ничего не найдено', $text('?q='.$odd));
+        }
+        self::assertSame('document_not_found', $this->call('GET', '/text/missing', status: 404)['code']);
+        self::assertSame(['q'], $this->call('GET', '/text?q='.str_repeat('a', 201), status: 422)['fields']);
     }
 
     public function testInvalidInputIsRejectedWithFieldNames(): void
