@@ -1,0 +1,131 @@
+{
+  "ru": {
+    "items": [
+      {
+        "id": "coffee",
+        "locale": "ru",
+        "title": "Кофе, лёд и много сгущёнки",
+        "tags": ["coffee", "food"],
+        "paragraphs": [
+          "Если твой обычный заказ — «мне просто чёрный», во Вьетнаме есть повод свернуть с привычного маршрута. Попробуй cà phê sữa đá. На дне стакана прячется сгущёнка, сверху — крепкий кофе и лёд.",
+          "В первый раз можно устроить маленький эксперимент. Сделай глоток, перемешай всё длинной ложкой и попробуй ещё раз. Будто заказал два разных напитка.",
+          "А где ты бы взял второй стакан?"
+        ],
+        "idea": "Знакомимся за вьетнамским кофе",
+        "illustration": "coffee"
+      },
+      {
+        "id": "ping",
+        "locale": "ru",
+        "title": "Пинг‑понг у моря. Кто за?",
+        "tags": ["sport"],
+        "paragraphs": [
+          "Две ракетки в чемодане занимают меньше места, чем запасные кеды. С поиском стола и соперника обычно чуть сложнее.",
+          "Предлагаем такой план. Один приносит ракетки, второй берёт запас мячиков, третий знает, где есть стол. После каждой партии до одиннадцати меняемся местами.",
+          "Если мяч унесёт морским ветром, засчитываем очко морю."
+        ],
+        "idea": "Ищем стол и играем в пинг-понг",
+        "illustration": "ping"
+      },
+      {
+        "id": "scooter",
+        "locale": "ru",
+        "title": "Один день без байка",
+        "tags": ["walks", "beach"],
+        "paragraphs": [
+          "Дай байку выходной. Начни у городской площади и иди вдоль моря на север. Без цели пройти десять тысяч шагов и без списка мест, которые обязательно нужно увидеть.",
+          "Договоритесь, что каждый выбирает по одной остановке. Это может быть тележка с фруктами, тень под деревом или просто место, где хорошо слышно волны.",
+          "На обратном пути поменяйтесь ролями. Теперь маршрут выбирает тот, кто всю дорогу фотографировал."
+        ],
+        "idea": "Прогулка по набережной без байков",
+        "illustration": "scooter"
+      }
+    ]
+  },
+  "en": {
+    "items": [
+      {
+        "id": "coffee",
+        "locale": "en",
+        "title": "Coffee, ice and lots of condensed milk",
+        "tags": ["coffee", "food"],
+        "paragraphs": [
+          "If your usual order is “just a black coffee”, Vietnam is a good place to try something different. Order a cà phê sữa đá. There’s condensed milk at the bottom, strong coffee on top and plenty of ice.",
+          "Try a sip before you stir. Now give it a good mix with that long spoon and try again. It’s like ordering two different drinks.",
+          "Where would you go for a second glass?"
+        ],
+        "idea": "Meet over Vietnamese iced coffee",
+        "illustration": "coffee"
+      },
+      {
+        "id": "ping",
+        "locale": "en",
+        "title": "Beachside ping-pong. Who’s in?",
+        "tags": ["sport"],
+        "paragraphs": [
+          "Two paddles take up less room in a suitcase than a spare pair of trainers. Finding a table and someone to play with is the tricky part.",
+          "How about this? One person brings the paddles, another brings spare balls, and a third knows where to find a table. Play to eleven, then swap players.",
+          "If the sea breeze blows the ball away, that point goes to the sea."
+        ],
+        "idea": "Find a table and play ping-pong",
+        "illustration": "ping"
+      },
+      {
+        "id": "scooter",
+        "locale": "en",
+        "title": "A day without the scooter",
+        "tags": ["walks", "beach"],
+        "paragraphs": [
+          "Give your scooter the day off. Start at the town square and head north along the sea. No step count to hit, no sights to tick off.",
+          "Take turns picking a stop. It could be a fruit cart, a patch of shade under a tree or simply a place where you can hear the waves.",
+          "On the way back, switch roles. Whoever spent the walk taking photos gets to pick the route."
+        ],
+        "idea": "Walk along the seafront together",
+        "illustration": "scooter"
+      }
+    ]
+  },
+  "vi": {
+    "items": [
+      {
+        "id": "coffee",
+        "locale": "vi",
+        "title": "Cà phê, đá và thật nhiều sữa đặc",
+        "tags": ["coffee", "food"],
+        "paragraphs": [
+          "Nếu bạn thường gọi “cho mình một ly đen thôi”, lần này thử đổi món nhé. Một ly cà phê sữa đá có lớp sữa đặc dưới đáy, cà phê đậm đà bên trên và thật nhiều đá.",
+          "Nhấp một ngụm trước khi khuấy. Giờ lấy chiếc thìa dài khuấy thật đều rồi thử lại. Cứ như vừa gọi hai món khác nhau vậy.",
+          "Bạn sẽ ghé quán nào để uống ly thứ hai?"
+        ],
+        "idea": "Làm quen bên ly cà phê sữa đá",
+        "illustration": "coffee"
+      },
+      {
+        "id": "ping",
+        "locale": "vi",
+        "title": "Bóng bàn bên biển. Ai chơi không?",
+        "tags": ["sport"],
+        "paragraphs": [
+          "Hai cây vợt chiếm ít chỗ trong vali hơn một đôi giày dự phòng. Tìm bàn và tìm người chơi cùng mới khó.",
+          "Hay là thế này nhé. Một người mang vợt, một người mang thêm bóng, người còn lại chỉ chỗ có bàn. Đánh đến 11 điểm rồi đổi người.",
+          "Nếu gió biển thổi bay bóng thì tính một điểm cho biển nhé!"
+        ],
+        "idea": "Cùng tìm bàn và chơi bóng bàn",
+        "illustration": "ping"
+      },
+      {
+        "id": "scooter",
+        "locale": "vi",
+        "title": "Một ngày không đi xe máy",
+        "tags": ["walks", "beach"],
+        "paragraphs": [
+          "Cho xe máy nghỉ một hôm nhé. Bắt đầu từ quảng trường thành phố rồi men theo bờ biển về phía bắc. Không cần đi đủ mười nghìn bước hay ghé hết những điểm nổi tiếng.",
+          "Mỗi người chọn một chỗ dừng chân. Có thể là xe trái cây, bóng mát dưới tán cây hoặc đơn giản là một nơi nghe rõ tiếng sóng.",
+          "Lúc về thì đổi vai nhé. Ai mải chụp ảnh suốt lượt đi sẽ chọn đường về."
+        ],
+        "idea": "Rủ nhau đi bộ dọc bờ biển",
+        "illustration": "scooter"
+      }
+    ]
+  }
+}

@@ -1,0 +1,387 @@
+@import "./day-motion.css";
+
+/* A few beats of the wings and a long glide. */
+@keyframes flap {
+  0%,
+  100% {
+    transform: rotate(3deg);
+  }
+  5%,
+  17%,
+  29% {
+    transform: rotate(-24deg);
+  }
+  11%,
+  23%,
+  35% {
+    transform: rotate(20deg);
+  }
+  45% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes flap-b {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  5%,
+  17%,
+  29% {
+    transform: rotate(24deg);
+  }
+  11%,
+  23%,
+  35% {
+    transform: rotate(-20deg);
+  }
+  45% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes breathe {
+  to {
+    transform: scale(1.02, 1.07);
+  }
+}
+
+.geo-plan .day {
+  --dark: #1d5a63;
+  --gleam: #fff4da;
+  --trousers: #24506f;
+}
+.day .passage {
+  position: absolute;
+  inset: 0;
+}
+.day .wing {
+  fill: #17474c;
+}
+.day .sitting {
+  --light: 0.86;
+}
+.day .bench-front {
+  fill: #b9c9bd;
+}
+.day .bench-legs {
+  fill: #7f9f98;
+}
+.day .people .shoes {
+  stroke: #173f48;
+}
+.day .pack {
+  fill: color-mix(in srgb, #ef6a35 calc(var(--light) * 100%), var(--dark));
+}
+.day .pocket {
+  stroke: #a63f1c;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.day .straps {
+  stroke: color-mix(in srgb, #ef6a35 calc(var(--light) * 100%), var(--dark));
+  stroke-width: 2.8;
+}
+.day .glass {
+  fill: color-mix(in srgb, #fffaf0 calc(var(--light) * 100%), var(--dark));
+}
+.day .coffee {
+  fill: color-mix(in srgb, #8a4f2c calc(var(--light) * 100%), var(--dark));
+}
+.day .straw {
+  stroke: color-mix(in srgb, #ef5a2a calc(var(--light) * 100%), var(--dark));
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.day .asleep {
+  --fur: #e39a55;
+}
+.day .lids {
+  stroke: #7a4526;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.day .asleep .tail {
+  stroke-width: 5;
+  stroke: #cf8443;
+  animation: none;
+}
+/* Where a hand holds a cup and where it rests, hidden by the back. */
+.day .holds {
+  transform: rotate(-8deg);
+}
+.day .holds .hand {
+  transform: rotate(128deg);
+}
+.day .holds .cup {
+  transform: translateY(16.5px) rotate(-120deg);
+}
+.day .brings {
+  transform: rotate(-35deg);
+}
+.day .brings .hand {
+  transform: rotate(145deg);
+}
+.day .brings .cup {
+  transform: translateY(16.5px) rotate(-110deg);
+}
+.day .sips.right {
+  transform: rotate(-4deg);
+}
+.day .sips.left {
+  transform: rotate(4deg);
+}
+.day .sips.right .cup {
+  transform: translateY(16.5px) rotate(-91deg) scaleX(-1);
+}
+.day .sips.left .cup {
+  transform: translateY(16.5px) rotate(91deg);
+}
+.day .rest.right .hand {
+  transform: rotate(60deg);
+}
+.day .rest.left .hand {
+  transform: rotate(-60deg);
+}
+.day .sinks {
+  transform: translateY(17px);
+}
+.day .stance {
+  transform: scaleY(0.58);
+}
+/* The still picture: the third comes and waves, one of the two lifts a hand. */
+.day .guest .sinks {
+  transform: none;
+}
+.day .guest .stance {
+  transform: none;
+}
+.day .goes,
+.day .turns,
+.day .guest :is(.ahead, .aside),
+.day .to-first,
+.day .to-guest,
+.day .first .aside {
+  opacity: 0;
+}
+.day .hail {
+  transform: rotate(148deg);
+}
+.day .hail .hand {
+  transform: rotate(20deg);
+}
+.day .tells {
+  transform: rotate(-142deg);
+}
+.day .tells .hand {
+  transform: rotate(-20deg);
+}
+.day .sips.right .hand {
+  transform: rotate(95deg);
+}
+.day .sips.left .hand {
+  transform: rotate(-95deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The guest arrives ten seconds before the third friend does. */
+  .day
+    :where(
+      .guest,
+      .casts,
+      .cast,
+      .comes,
+      .turns,
+      .slung,
+      .meets,
+      .meets .eyes,
+      .meets .smile,
+      .goes,
+      .bows,
+      .guest .stance > g,
+      .guest .sinks,
+      .guest .stance,
+      .first,
+      .second,
+      .laugh,
+      .aside,
+      .ahead,
+      .to-first,
+      .to-guest,
+      .hail,
+      .hail .hand,
+      .tells,
+      .tells .hand,
+      .sips,
+      .sips .hand,
+      .sips .cup,
+      .nods
+    ) {
+    animation: var(--loop) linear var(--from) infinite;
+  }
+  .day .guest {
+    animation-name: day-comes-and-goes;
+  }
+  .day .casts {
+    animation-name: day-dark-guest;
+  }
+  .day .cast {
+    animation-name: day-cast-guest;
+  }
+  .day .comes {
+    animation-name: day-front;
+  }
+  .day .turns {
+    animation-name: day-side;
+  }
+  .day .slung {
+    animation-name: day-slung;
+  }
+  .day .meets {
+    animation-name: day-meets;
+  }
+  .day .meets :is(.eyes, .smile) {
+    animation-name: day-glance;
+  }
+  .day .bows {
+    animation-name: day-bows;
+  }
+  .day .guest .stance > g:first-child {
+    animation-name: day-foot-a;
+  }
+  .day .guest .stance > g:last-child {
+    animation-name: day-foot-b;
+  }
+  .day .goes {
+    animation-name: day-back;
+  }
+  .day
+    :where(
+      .bows,
+      .guest .stance > g,
+      .guest .sinks,
+      .guest .stance,
+      .first,
+      .second,
+      .hail,
+      .hail .hand,
+      .tells,
+      .tells .hand,
+      .sips,
+      .sips .hand,
+      .sips .cup,
+      .nods
+    ) {
+    animation-timing-function: ease-in-out;
+  }
+  .day .guest .sinks {
+    animation-name: day-sit;
+  }
+  .day .guest .stance {
+    animation-name: day-bend;
+  }
+  .day .first {
+    animation-name: day-room-first;
+  }
+  .day .second {
+    animation-name: day-room-second;
+  }
+  .day .laugh {
+    animation-name: day-laugh;
+  }
+  .day .ahead {
+    animation-name: day-ahead;
+  }
+  .day .aside {
+    animation-name: day-aside;
+  }
+  .day .guest .ahead {
+    animation-name: day-guest-ahead;
+  }
+  .day .guest .aside {
+    animation-name: day-guest-aside;
+  }
+  .day .to-first {
+    animation-name: day-to-first;
+  }
+  .day .to-guest {
+    animation-name: day-to-guest;
+  }
+  .day .hail {
+    animation-name: day-hail;
+  }
+  .day .hail .hand {
+    animation-name: day-hail-hand;
+  }
+  .day .tells {
+    animation-name: day-tells;
+  }
+  .day .tells .hand {
+    animation-name: day-tells-hand;
+  }
+  .day .sips.right {
+    animation-name: day-sip-right;
+  }
+  .day .sips.right .hand {
+    animation-name: day-sip-right-hand;
+  }
+  .day .sips.right .cup {
+    animation-name: day-sip-right-cup;
+  }
+  .day .sips.left {
+    animation-name: day-sip-left;
+  }
+  .day .sips.left .hand {
+    animation-name: day-sip-left-hand;
+  }
+  .day .sips.left .cup {
+    animation-name: day-sip-left-cup;
+  }
+  .day .sips.third {
+    animation-name: day-sip-guest;
+  }
+  .day .sips.third .hand {
+    animation-name: day-sip-guest-hand;
+  }
+  .day .sips.third .cup {
+    animation-name: day-sip-guest-cup;
+  }
+  .day .nods {
+    animation-name: day-nods;
+  }
+  .day .gull {
+    animation: var(--flock) linear var(--flock-from) infinite;
+  }
+  .day .g0 {
+    animation-name: day-gull-0;
+  }
+  .day .g1 {
+    animation-name: day-gull-1;
+  }
+  .day .g2 {
+    animation-name: day-gull-2;
+  }
+  .day .wing {
+    animation: flap 3.4s ease-in-out infinite;
+  }
+  .day .wing.b {
+    animation-name: flap-b;
+  }
+  .day .g1 .wing {
+    animation-delay: -1.3s;
+    animation-duration: 3.9s;
+  }
+  .day .g2 .wing {
+    animation-delay: -2.4s;
+    animation-duration: 3.1s;
+  }
+  .day .asleep {
+    animation: breathe 2.6s ease-in-out infinite alternate;
+  }
+}
+
+/* On a phone the clock is in the sky, the gulls fly under it. */
+@media (max-width: 760px) {
+  .day .flock {
+    translate: 0 7%;
+  }
+}

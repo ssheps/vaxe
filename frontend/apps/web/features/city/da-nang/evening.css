@@ -1,0 +1,174 @@
+@import "./evening-motion.css";
+
+.geo-plan .evening {
+  --dark: #14132f;
+  --gleam: #ffc66b;
+}
+.evening .runner {
+  --fur: color-mix(
+    in srgb,
+    #eeb06f calc(35% + var(--light) * 65%),
+    var(--dark)
+  );
+}
+.evening .runner .tail-base {
+  transform: rotate(-38deg);
+}
+/* The still picture: the story is being told, the cat stands nearby. */
+.evening .tell.a {
+  transform: rotate(18deg);
+}
+.evening .tell.a .hand {
+  transform: rotate(138deg);
+}
+.evening .tell.b {
+  transform: rotate(-66deg);
+}
+.evening .tell.b .hand {
+  transform: rotate(-74deg);
+}
+.evening .alone {
+  opacity: 0;
+}
+/* The shadow has one colour, whatever part of the cat throws it. */
+.evening .cat-cast {
+  --fur: var(--dark);
+}
+.evening .cat-cast .behind {
+  filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A slow walk: less than a metre a second, so the steps are slow as well. */
+  .evening .company {
+    --step: 0.76s;
+  }
+  /* The guest arrives when the first friend sees the two others and waves. */
+  .evening
+    :where(
+      .company,
+      .casts,
+      .cast,
+      .tell,
+      .tell .hand,
+      .hail,
+      .hail .hand,
+      .laugh,
+      .alone,
+      .together
+    ) {
+    animation: var(--loop) linear var(--from) infinite;
+  }
+  .evening .pair {
+    animation-name: evening-away;
+  }
+  .evening .waits {
+    animation-name: evening-wait;
+  }
+  .evening .pair .casts.a {
+    animation-name: evening-dark-pair-a;
+  }
+  .evening .pair .casts.b {
+    animation-name: evening-dark-pair-b;
+  }
+  .evening .pair .casts.a .cast {
+    animation-name: evening-cast-pair-a;
+  }
+  .evening .pair .casts.b .cast {
+    animation-name: evening-cast-pair-b;
+  }
+  .evening .waits .casts.a {
+    animation-name: evening-dark-waits-a;
+  }
+  .evening .waits .casts.b {
+    animation-name: evening-dark-waits-b;
+  }
+  .evening .waits .casts.a .cast {
+    animation-name: evening-cast-waits-a;
+  }
+  .evening .waits .casts.b .cast {
+    animation-name: evening-cast-waits-b;
+  }
+  .evening .alone {
+    animation-name: evening-alone;
+  }
+  .evening .together {
+    animation-name: evening-together;
+  }
+  .evening :where(.tell, .tell .hand, .hail, .hail .hand, .laugh) {
+    animation-timing-function: ease-in-out;
+  }
+  .evening .hail {
+    animation-name: evening-hail;
+  }
+  .evening .hail .hand {
+    animation-name: evening-hail-hand;
+  }
+  .evening .tell.a {
+    animation-name: evening-tell-left;
+  }
+  .evening .tell.a .hand {
+    animation-name: evening-tell-left-hand;
+  }
+  .evening .tell.b {
+    animation-name: evening-tell-right;
+  }
+  .evening .tell.b .hand {
+    animation-name: evening-tell-right-hand;
+  }
+  .evening .laugh {
+    animation-name: evening-laugh;
+  }
+  .evening .laugh.second {
+    animation-delay: calc(var(--from) + 0.18s);
+  }
+  .evening .runner {
+    animation: evening-dash 45s linear var(--from) infinite;
+  }
+  .evening .cat-cast {
+    animation: evening-cat-cast 45s linear var(--from) infinite;
+  }
+  /* She trots, the feet by turns across: every step is as long as her way. */
+  .evening .runner :is(.cat-body, .haunch, .shank) {
+    animation: evening-trot-body var(--trot) linear var(--from) infinite;
+  }
+  .evening .haunch.hf {
+    animation-name: evening-haunch-hf;
+  }
+  .evening .haunch.ff {
+    animation-name: evening-haunch-ff;
+  }
+  .evening .haunch.hn {
+    animation-name: evening-haunch-hn;
+  }
+  .evening .haunch.fn {
+    animation-name: evening-haunch-fn;
+  }
+  .evening .shank.hf {
+    animation-name: evening-shank-hf;
+  }
+  .evening .shank.ff {
+    animation-name: evening-shank-ff;
+  }
+  .evening .shank.hn {
+    animation-name: evening-shank-hn;
+  }
+  .evening .shank.fn {
+    animation-name: evening-shank-fn;
+  }
+  .evening .runner .tail {
+    animation: evening-tail 0.9s ease-in-out infinite alternate;
+  }
+  /* Out of the picture nothing has to move. */
+  .evening .runner[data-stands] :is(.cat-body, .haunch, .shank, .tail) {
+    animation: none;
+  }
+}
+@keyframes evening-tail {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}

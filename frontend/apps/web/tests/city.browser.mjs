@@ -7,6 +7,12 @@ import { chromium } from "playwright";
 const require = createRequire(import.meta.url);
 const origin = "http://localhost:8080/";
 const endpoint = "**/api/v2/*/cities/nha-trang/notes";
+// A city starts empty, so the page with notes gets its own three.
+const notes = require("./notes.json");
+const serveNotes = (page) =>
+  page.route(endpoint, (route) =>
+    route.fulfill({ json: notes[route.request().url().split("/")[5]] }),
+  );
 let browser;
 before(async () => {
   browser = await chromium.launch({
@@ -14,6 +20,21 @@ before(async () => {
   });
 });
 after(async () => browser?.close());
+
+// Every visit asks for the city, and together the tests would hit the request
+// limit, so each real answer is asked for once.
+const seen = new Map();
+async function located(route) {
+  // Node does not use the browser's host mapping.
+  const url = route.request().url().replace("localhost:8080", "nginx");
+  const key = url + (route.request().postData() ?? "");
+  if (!seen.has(key)) {
+    const response = await route.fetch({ url });
+    assert.equal(response.status(), 200, url);
+    seen.set(key, await response.json());
+  }
+  return seen.get(key);
+}
 
 async function open(t, width = 390) {
   const page = await browser.newPage({
@@ -23,10 +44,16 @@ async function open(t, width = 390) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   t.after(async () => {
+    // A late request must not fail a test that is already over.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
     await page.close();
     assert.deepEqual(errors, []);
   });
   page.setDefaultTimeout(8000);
+  await page.route("**/locations/*", async (route) =>
+    route.fulfill({ json: await located(route) }),
+  );
+  await serveNotes(page);
   return page;
 }
 
@@ -128,9 +155,7 @@ test("display type loads and English card titles fit at narrow widths", async (t
 
 test("broken storage cannot prevent reading the real feed", async (t) => {
   const page = await open(t);
-  await page.addInitScript(() =>
-    localStorage.setItem("vaxe.nhatrang.preview-v1", "{}"),
-  );
+  await page.addInitScript(() => localStorage.setItem("vaxe.city.1.v1", "{}"));
   await openNhaTrang(page);
   await page.locator(".story").first().waitFor();
   await page.getByRole("status").filter({ hasText: "повреждены" }).waitFor();
@@ -157,6 +182,7 @@ test("malformed payload shows an error, retry loads real notes", async (t) => {
   await openNhaTrang(page);
   await page.getByRole("main").getByRole("alert").waitFor();
   await page.unrouteAll();
+  await serveNotes(page);
   await page.getByText("Попробовать снова").click();
   await page.locator(".story").first().waitFor();
   assert.equal(await page.locator(".story").count(), 3);
@@ -275,7 +301,7 @@ for (const width of [320, 1440]) {
       await page.getByText("Coffee, ice and lots of condensed milk").waitFor();
       assert.equal(await page.locator(".story").count(), 1);
       assert.equal(await page.locator("html").getAttribute("lang"), "en");
-      assert.equal(await page.title(), "Nha Trang · vaxe");
+      await page.waitForFunction(() => document.title === "Nha Trang · vaxe");
       await click("Saved");
       await page.locator(".story").click();
       await page.getByText(/Try a sip/).waitFor();
@@ -310,14 +336,35 @@ test("unknown cookie defaults to Russian and retry uses selected language", asyn
     .context()
     .addCookies([{ name: "vaxe-locale", value: "unsupported", url: origin }]);
   await openNhaTrang(page);
-  await page.getByText("В Нячанге пока тихо").waitFor();
+  await page.getByText("Сейчас в городе тихо").waitFor();
   await page.route("**/api/v2/en/**", (r) => r.fulfill({ status: 503 }));
   await page.locator(".language select").selectOption("en");
   await page.getByText("Couldn’t load the notes.").waitFor();
   await page.unrouteAll();
+  await serveNotes(page);
   await page.getByText("Try again").click();
   await page.getByText("A day without the scooter").waitFor();
   await scan(page);
+});
+
+test("Nha Trang starts empty: its own light, the common promenade, no old card", async (t) => {
+  for (const [width, time, phase] of [
+    [390, "02:00", "night"],
+    [390, "10:00", "day"],
+    [1440, "19:30", "evening"],
+  ]) {
+    const page = await open(t, width);
+    await page.unroute(endpoint);
+    await page.clock.setFixedTime(new Date(`2026-12-20T${time}:00+07:00`));
+    await openNhaTrang(page);
+    await page.locator(`.geo-plan[data-light="${phase}"] .promenade`).waitFor();
+    await page.locator(".idea").first().waitFor();
+    assert.equal(await page.locator(".story, .reward").count(), 0);
+    assert.equal(await page.title(), "Нячанг · vaxe");
+    await scan(page);
+  }
+  const page = await open(t);
+  assert.equal((await page.goto(origin + "day-zero")).status(), 404);
 });
 
 test("city directory, empty city and browser coordinates", async (t) => {
@@ -328,12 +375,8 @@ test("city directory, empty city and browser coordinates", async (t) => {
   await page
     .locator(".picker select")
     .selectOption({ label: "Дананг · Вьетнам" });
-  // The plan depends on the hour in the city, so only its controls are checked here.
   await page.locator(".geo-plan[data-light] h1").waitFor();
-  await page.getByRole("button", { name: "2 часа" }).click();
-  await page
-    .getByRole("heading", { level: 1, name: "Свой маршрут без спешки" })
-    .waitFor();
+  assert.equal(await page.locator(".idea").count(), 6);
   await page.locator(".location").click();
   await page.context().grantPermissions(["geolocation"], { origin });
   await page
@@ -406,7 +449,7 @@ test("a quiet city takes an address instead of promising company", async (t) => 
   assert.equal(await page.getByText("District founder").count(), 0);
 });
 
-test("the plan follows the daylight of the city", async (t) => {
+test("the first card follows the daylight of the city", async (t) => {
   const page = await open(t, 390);
   const sun = {
     date: "2026-12-20",
@@ -417,14 +460,8 @@ test("the plan follows the daylight of the city", async (t) => {
     dusk: "2026-12-20T17:43:30+07:00",
   };
   let answer = sun;
-  // Many reloads would hit the request limit, so each real answer is asked for once.
-  const seen = new Map();
   await page.route("**/locations/*", async (route) => {
-    // Node does not use the browser's host mapping.
-    const url = route.request().url().replace("localhost:8080", "nginx");
-    if (!seen.has(url))
-      seen.set(url, await (await route.fetch({ url })).json());
-    const body = seen.get(url);
+    const body = await located(route);
     await route.fulfill({
       json: body.city ? { ...body, city: { ...body.city, sun: answer } } : body,
     });
@@ -439,11 +476,8 @@ test("the plan follows the daylight of the city", async (t) => {
     .locator(".picker select")
     .selectOption({ label: "Дананг · Вьетнам" });
 
-  await heading("Прогулка до заката").waitFor();
+  await heading("Ещё светло").waitFor();
   await strip.getByText("Света осталось 1 ч 19 мин").waitFor();
-  await strip.getByText("Начнёшь сейчас, закончишь засветло").waitFor();
-  await page.getByRole("button", { name: "2 часа" }).click();
-  await strip.getByText("Начнёшь сейчас, закончишь в темноте").waitFor();
 
   const opacity = (el) => window.getComputedStyle(el).opacity;
   const smile = strip.locator(".happy").first();
@@ -451,19 +485,20 @@ test("the plan follows the daylight of the city", async (t) => {
   await strip.hover();
   assert.equal(await smile.evaluate(opacity), "1");
 
-  for (const [time, title, line] of [
-    ["03:00", "Встретить рассвет", "Рассвет в 06:09"],
-    ["05:50", "Успеть на рассвет", "До восхода 19 мин"],
-    ["06:20", "Три кадра на рассвете", "Золотой свет ещё 20 мин"],
-    ["11:00", "Прогулка за 45 минут", "Светло до 17:19"],
-    ["17:00", "Выйти на закат", "Золотой свет ещё 19 мин"],
-    ["17:30", "Вечерний город", "Сумерки до 17:43"],
-    ["19:30", "Вечерний город", "Рассвет в 06:09"],
+  for (const [time, title, line, first] of [
+    ["03:00", "Ночной город", "Рассвет в 06:09", "Встретить рассвет"],
+    ["05:50", "Город просыпается", "До восхода 19 мин", "Встретить рассвет"],
+    ["06:20", "Доброе утро", "Золотой свет ещё 20 мин", "Завтрак и кофе"],
+    ["11:00", "День в городе", "Светло до 17:19", "Завтрак и кофе"],
+    ["17:00", "Золотой час", "Золотой свет ещё 19 мин", "Посидеть вечером"],
+    ["17:30", "Вечерний город", "Сумерки до 17:43", "Посидеть вечером"],
+    ["19:30", "Вечерний город", "Рассвет в 06:09", "Посидеть вечером"],
   ]) {
     await at(time);
     await page.reload();
     await heading(title).waitFor();
     await strip.getByText(line).waitFor();
+    await page.locator(".idea").first().getByText(first).waitFor();
     await page.locator(".brand-intro").waitFor({ state: "hidden" });
     await scan(page);
   }
@@ -476,7 +511,7 @@ test("the plan follows the daylight of the city", async (t) => {
 
   await at("16:00");
   await page.reload();
-  await heading("Прогулка до заката").waitFor();
+  await heading("Ещё светло").waitFor();
   for (const locale of ["vi", "en", "ru"]) {
     await page.locator(".language select").selectOption(locale);
     await page.locator('html[lang="' + locale + '"]').waitFor();
@@ -491,7 +526,390 @@ test("the plan follows the daylight of the city", async (t) => {
   await strip.getByText("Сегодня солнце не восходит").waitFor();
   answer = null;
   await page.reload();
-  await heading("Прогулка за 45 минут").waitFor();
+  await heading("День в городе").waitFor();
   await strip.getByText("В городе 16:00").waitFor();
   assert.equal(await strip.locator(".sky").count(), 0);
+});
+
+async function openDaNang(page) {
+  await page.goto(origin);
+  await page
+    .locator(".picker select")
+    .selectOption({ label: "Дананг · Вьетнам" });
+  await page.locator(".idea").first().waitFor();
+  await page.locator(".brand-intro").waitFor({ state: "hidden" });
+}
+
+for (const width of [320, 390, 1440]) {
+  test(
+    "a guest's event asks for an email, then for a contact at " + width,
+    async (t) => {
+      const page = await open(t, width);
+      await openDaNang(page);
+      const sent = [];
+      page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const heading = (name) => page.getByRole("heading", { name, level: 1 });
+      const card = page.locator(".geo-plan");
+
+      await page.locator(".idea.own").click();
+      await button("Сохранить событие").press("Enter");
+      await page.getByText("Напиши, что делаем.").waitFor();
+      await button("Площадка, ведущий или билеты").click();
+      await page.getByText(/Квиз или мастер-класс/).waitFor();
+      assert.equal(await button("Сохранить событие").count(), 0);
+      await scan(page);
+      await button("Назад").click();
+
+      await page.locator(".idea.yoga").click();
+      await heading("Новое событие").waitFor();
+      assert.equal(
+        await page.getByLabel("Что делаем").inputValue(),
+        "Йога на природе",
+      );
+      await page.getByLabel("Где примерно").fill("У моря");
+      await scan(page);
+      await button("Сохранить событие").click();
+
+      const ask = heading("Зарегистрируйся, чтобы создать событие");
+      await ask.waitFor();
+      assert.ok(await ask.evaluate((el) => el === document.activeElement));
+      await button("Назад").click();
+      assert.equal(
+        await page.getByLabel("Где примерно").inputValue(),
+        "У моря",
+      );
+      await button("Сохранить событие").click();
+      await button("Создать событие").click();
+      await card.getByText("Проверь адрес почты.").waitFor();
+      await scan(page);
+      await card.getByLabel("Почта").fill("guest@example.com");
+      await button("Создать событие").click();
+
+      await heading("Событие создано").waitFor();
+      await card.getByText("Пока его видишь только ты.").waitFor();
+      await button("Опубликовать").click();
+      await card.getByText("Проверь ник или номер.").waitFor();
+      await scan(page);
+      await button("Zalo").click();
+      await card.getByLabel("Zalo: Номер телефона").fill("+84 90 123 45 67");
+      await button("Опубликовать").click();
+      await heading("Событие опубликовано").waitFor();
+      await scan(page);
+
+      // The same email is enough for a note.
+      await page.locator(".first-note textarea").fill("Рынок под крышей");
+      await button("Написать").click();
+      await page.getByRole("heading", { name: "Заметка готова" }).waitFor();
+      assert.doesNotMatch(
+        await page.evaluate(() => JSON.stringify(localStorage)),
+        /guest@|123/,
+      );
+      assert.deepEqual(sent, []);
+
+      await page.reload();
+      await heading("Событие опубликовано").waitFor();
+      await button("Удалить событие").click();
+      await page.locator(".idea").first().waitFor();
+    },
+  );
+}
+
+test("a first note needs an email and no contact", async (t) => {
+  const page = await open(t, 390);
+  await openDaNang(page);
+  const block = page.locator(".first-note");
+  const button = (name) => block.getByRole("button", { name });
+  await button("Написать").click();
+  await block.getByText("Напиши хотя бы пару слов.").waitFor();
+  const field = block.getByRole("textbox");
+  await field.fill("Рынок под крышей");
+  await button("Другой вопрос").click();
+  assert.equal(await field.inputValue(), "Рынок под крышей");
+  await button("Написать").click();
+  await block.getByText("Оставь почту, чтобы сохранить заметку").waitFor();
+  await scan(page);
+  await button("Назад").click();
+  assert.equal(await field.inputValue(), "Рынок под крышей");
+  await button("Написать").click();
+  await block.getByLabel("Почта").fill("guest@example.com");
+  await button("Сохранить заметку").click();
+  await block.getByText("Рынок под крышей").waitFor();
+  await scan(page);
+});
+
+test("the ideas move slowly until the guest touches them", async (t) => {
+  const page = await open(t, 390);
+  const list = page.locator(".ideas ul");
+  const left = () => list.evaluate((el) => el.scrollLeft);
+  await page.clock.install();
+  await openDaNang(page);
+  await page.clock.runFor(20000);
+  assert.equal(await left(), 0);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.reload();
+  await page.locator(".idea").first().waitFor();
+  await page.clock.runFor(6500);
+  await page.waitForFunction(
+    () => document.querySelector(".ideas ul").scrollLeft > 100,
+  );
+  await page.locator(".ideas").dispatchEvent("pointerdown");
+  await page.locator(".ideas[data-still]").waitFor();
+  await page.waitForFunction(
+    () => {
+      const now = document.querySelector(".ideas ul").scrollLeft;
+      const same = window.seen === now;
+      window.seen = now;
+      return same;
+    },
+    undefined,
+    { polling: 300 },
+  );
+  const rest = await left();
+  await page.clock.runFor(20000);
+  assert.equal(await left(), rest);
+});
+
+test("the walk by the sea changes with the light and can be stopped", async (t) => {
+  const page = await open(t, 1440);
+  const at = (time) =>
+    page.clock.setFixedTime(new Date("2026-12-20T" + time + ":00+07:00"));
+  const scene = page.locator(".promenade");
+  const moving = () =>
+    scene.evaluate(
+      (el) =>
+        el
+          .getAnimations({ subtree: true })
+          // The card itself fades in once, the rest never ends.
+          .filter((a) => a.playState === "running" && a.effect.target !== el)
+          .length,
+    );
+  await at("19:30");
+  await openDaNang(page);
+  assert.equal(await moving(), 0);
+  assert.equal(await page.locator(".scene-pause").isVisible(), false);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [time, passer] of [
+    ["02:00", ".sweeper .broom"],
+    ["05:45", ".near .silk"],
+    ["06:20", ".neighbour .hat"],
+    ["10:00", ".sitting .cup"],
+    ["16:00", ".far .thigh"],
+    ["17:05", ".lead .thigh"],
+    ["19:30", ".pair .tell"],
+  ]) {
+    await at(time);
+    await page.reload();
+    await scene.locator(passer).first().waitFor();
+  }
+  // In the evening three friends walk into the dark and a cat runs by.
+  await page.locator(".da-nang[data-ready]").waitFor();
+  assert.equal(await scene.locator(".friend").count(), 3);
+  assert.equal(await scene.locator(".cat").count(), 1);
+  // At the end of the walk there is no light to tell the friends from the dark.
+  const coats = async (time) => {
+    await scene.evaluate((el, ms) => {
+      for (const a of el.getAnimations({ subtree: true })) a.currentTime = ms;
+    }, time);
+    await page.waitForTimeout(600);
+    return scene
+      .locator(".friend .coat")
+      .evaluateAll(
+        (all) =>
+          new Set(all.map((coat) => window.getComputedStyle(coat).fill)).size,
+      );
+  };
+  assert.equal(await coats(3000), 3);
+  assert.equal(await coats(66000), 1);
+  await page.locator(".idea").first().waitFor();
+  assert.ok((await moving()) > 10);
+
+  const stop = page.getByRole("button", { name: "Остановить движение" });
+  await stop.click();
+  const play = page.getByRole("button", { name: "Включить движение" });
+  await play.waitFor();
+  assert.equal(await moving(), 0);
+  await page.reload();
+  await play.waitFor();
+  assert.equal(await moving(), 0);
+  await play.click();
+  await stop.waitFor();
+  assert.ok((await moving()) > 10);
+
+  // The scene waits while the guest fills in the form.
+  await page.locator(".idea").first().click();
+  await page.getByRole("heading", { name: "Новое событие" }).waitFor();
+  await page.locator(".geo-plan[data-busy]").waitFor();
+  assert.equal(await moving(), 0);
+});
+
+for (const [name, time] of [
+  ["night", "02:00"],
+  ["predawn", "05:45"],
+  ["sunrise", "06:20"],
+  ["day", "10:00"],
+  ["late", "16:00"],
+  ["golden", "17:05"],
+  ["evening", "19:30"],
+]) {
+  test(`the ${name} stays calm when its picture does not load`, async (t) => {
+    const page = await open(t, 1440);
+    await page.route(`**/da-nang-${name}*.webp`, (route) => route.abort());
+    await page.clock.setFixedTime(new Date(`2026-12-20T${time}:00+07:00`));
+    await openDaNang(page);
+    await page.locator(".panorama:not(.promenade, .place)").waitFor();
+    assert.equal(await page.locator(".da-nang, .friend").count(), 0);
+    assert.equal(await page.locator(".scene-pause").isVisible(), false);
+    await page.locator(".idea").first().waitFor();
+  });
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 664],
+  [430, 740],
+  [740, 420],
+]) {
+  test(`on a phone the scene fills the first screen, clock in its sky, ${width}x${height}`, async (t) => {
+    const page = await open(t, width);
+    await page.setViewportSize({ width, height });
+    const pictures = [];
+    page.on("request", (request) => {
+      const name = request.url().match(/da-nang-[a-z-]+\.webp/)?.[0];
+      if (name) pictures.push(name);
+    });
+    // The longest line about the light, in each language.
+    await page.clock.setFixedTime(new Date("2026-12-20T16:00:00+07:00"));
+    await openDaNang(page);
+    for (const language of ["ru", "en", "vi"]) {
+      await page.locator(".language select").selectOption(language);
+      await page.locator(`html[lang="${language}"]`).waitFor();
+      await page.locator(".da-nang[data-ready]").waitFor();
+      const at = await page.evaluate(() => {
+        const box = (name) =>
+          document.querySelector(name).getBoundingClientRect().toJSON();
+        return {
+          card: box(".geo-plan"),
+          scene: box(".panorama"),
+          person: box(".da-nang .company"),
+          clock: box(".daylight > div"),
+          title: box(".geo-plan h1"),
+          idea: box(".idea"),
+          wide: document.documentElement.scrollWidth,
+        };
+      });
+      assert.ok(at.wide <= width, language);
+      assert.ok(Math.abs(at.scene.width - at.card.width) < 2);
+      assert.ok(Math.abs(at.scene.top - at.card.top) < 2);
+      // The painted water starts at 385 of 880: nothing is empty on the left.
+      const stage = await page.locator(".da-nang .stage").boundingBox();
+      assert.ok(stage.x + (stage.width * 385) / 880 <= at.card.left + 1);
+      assert.ok(at.person.height > 60, `a person is ${at.person.height}px`);
+      // The clock stays in the sky, left of the palm and above the bridge.
+      assert.ok(at.clock.top > at.scene.top);
+      assert.ok(at.clock.bottom < at.scene.top + at.scene.height * 0.45);
+      assert.ok(at.clock.right < at.scene.left + at.scene.width * 0.62);
+      assert.ok(at.title.top > at.scene.bottom - 24);
+      if (height > 500) assert.ok(at.idea.top + 40 < height, "cards peek in");
+    }
+    // Only the phone's own picture is loaded, not both.
+    assert.deepEqual([...new Set(pictures)].sort(), [
+      "da-nang-late-front.webp",
+      "da-nang-late-whole.webp",
+    ]);
+    // The form needs the room more than the scene does.
+    await page.locator(".idea").first().click();
+    await page.locator(".backdrop").waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".panorama:visible").count(), 0);
+  });
+}
+
+test("the closer the sunset, the more people dance and the longer the dragon shines", async (t) => {
+  const page = await open(t, 1440);
+  await page.clock.setFixedTime(new Date("2026-12-20T16:52:00+07:00"));
+  await openDaNang(page);
+  const seen = async () => {
+    await page.locator(".golden[data-ready]").waitFor();
+    return {
+      people: await page.locator(".golden .company").count(),
+      share: await page
+        .locator(".alight")
+        .evaluate((el) => +el.style.getPropertyValue("--share")),
+    };
+  };
+  const found = [await seen()];
+  for (const time of ["17:04", "17:15"]) {
+    await page.clock.setFixedTime(new Date(`2026-12-20T${time}:00+07:00`));
+    await page.reload();
+    found.push(await seen());
+  }
+  assert.deepEqual(
+    found.map(({ people }) => people),
+    [2, 3, 5],
+  );
+  assert.ok(found[0].share < 0.3 && found[2].share > 0.8);
+  assert.ok(found[0].share < found[1].share);
+});
+
+test("a place without a checked coast keeps the sketchbook", async (t) => {
+  const page = await open(t, 390);
+  await page.route("**/locations/resolve", async (route) => {
+    const body = await located(route);
+    const { city } = body;
+    const cover = { ...city.cover, template: "A00" };
+    await route.fulfill({ json: { ...body, city: { ...city, cover } } });
+  });
+  await openDaNang(page);
+  assert.equal(await page.locator(".promenade, .scene-pause").count(), 0);
+  assert.match(
+    await page
+      .locator(".panorama")
+      .evaluate((el) => window.getComputedStyle(el).backgroundImage),
+    /sketchbook/,
+  );
+});
+
+test("the debug panel shows any part of the day", async (t) => {
+  const page = await open(t, 390);
+  await openDaNang(page);
+  const toggle = page.getByRole("button", { name: /^Панель отладки/ });
+  if (!(await toggle.count())) return t.skip("VAXE_DEBUG is off");
+  const card = page.locator(".geo-plan");
+  const phase = () => card.getAttribute("data-light");
+  const click = (name) =>
+    page
+      .getByRole("complementary", { name: "Отладка" })
+      .getByRole("button", { name, exact: true })
+      .click();
+  await toggle.click();
+  for (const [name, light] of [
+    ["Ночь", "night"],
+    ["Перед рассветом", "predawn"],
+    ["Рассвет", "sunrise"],
+    ["День", "day"],
+    ["До заката", "late"],
+    ["Закат", "golden"],
+    ["Вечер", "evening"],
+  ]) {
+    await click(name);
+    assert.equal(await phase(), light);
+  }
+  await scan(page);
+  await page.getByRole("slider").fill("180");
+  await card.getByText("В городе 03:00").waitFor();
+  await click("Полярный день");
+  await card.getByText("Сегодня солнце не садится").waitFor();
+  await click("Загрузка");
+  await page.locator(".geo-plan.waiting").waitFor();
+  await click("Ошибка");
+  await page
+    .getByRole("button", { name: "Попробовать снова" })
+    .first()
+    .waitFor();
+  await click("Вернуть как есть");
+  await page.locator(".idea").first().waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator(".debug-body").waitFor({ state: "detached" });
 });

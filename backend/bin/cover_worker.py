@@ -8,7 +8,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 QUEUE = ROOT / "backend/var/editorial"
-REFERENCE = ROOT / "frontend/apps/web/public/nha-trang.webp"
+REFERENCE = ROOT / "backend/resources/cover-style.webp"
 
 
 def render(request):

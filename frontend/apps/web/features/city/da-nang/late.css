@@ -1,0 +1,344 @@
+@import "./late-motion.css";
+
+@keyframes late-tail {
+  from {
+    transform: rotate(9deg);
+  }
+  to {
+    transform: rotate(-13deg);
+  }
+}
+
+@keyframes late-ready {
+  to {
+    transform: translateY(1.1px);
+  }
+}
+
+.geo-plan .late {
+  --dark: #3a3f5c;
+  --gleam: #fff0cd;
+  --trousers: #3f4f78;
+}
+.late .passage {
+  position: absolute;
+  inset: 0;
+}
+.late .passage > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* Who is farther is behind; the feathers fly between the far one and the rest. */
+.late .far {
+  z-index: 1;
+}
+.late .game {
+  z-index: 2;
+}
+.late :is(.west, .east) {
+  z-index: 3;
+}
+.late .guest {
+  z-index: 4;
+}
+.late .keeper {
+  z-index: 6;
+}
+.late .far {
+  --trousers: #2f4a5e;
+}
+.late .east {
+  --trousers: #6b5a4c;
+}
+.late .guest {
+  --trousers: #35477c;
+}
+.late .lit {
+  fill: #ffd27a;
+  opacity: calc(var(--light) * 0.55);
+}
+.late .west .lit {
+  fill: #ffb0a0;
+}
+.late .shoes {
+  stroke: #fff1d8;
+  stroke-width: 5;
+}
+.late :is(.west, .east) .shoes {
+  stroke: #a93a35;
+}
+.late .pack {
+  fill: color-mix(in srgb, #f3b23c calc(var(--light) * 100%), var(--dark));
+}
+.late .straps {
+  stroke: color-mix(in srgb, #c9822a calc(var(--light) * 100%), var(--dark));
+  stroke-width: 2.6;
+}
+.late .pocket {
+  stroke: #b06f1f;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.late .feathers {
+  fill: #fff7ea;
+  stroke: #d23a4e;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.late .quills {
+  stroke: #d23a4e;
+  stroke-width: 1;
+}
+.late .rubber {
+  stroke: #8f1f3a;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.late .keeper {
+  --fur: #dd9550;
+}
+.late .keeper .paw-line {
+  stroke: #e7a562;
+  stroke-width: 5.6;
+  stroke-linecap: round;
+}
+.late .keeper .stripes {
+  stroke: #b56c30;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.late .keeper .tail {
+  stroke: #c97f3d;
+  stroke-width: 5;
+  stroke-linecap: round;
+  animation: none;
+}
+.late .bends {
+  transform-origin: 0 -41px;
+}
+.late .head {
+  transform-origin: 0 -78px;
+}
+.late .reaches {
+  transform: translate(-7px, -21px) rotate(12deg);
+}
+/* The still picture: all four play. */
+.late :is(.to-right, .to-left) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .late .company {
+    --step: 0.55s;
+  }
+  .late
+    :where(
+      .company,
+      .game,
+      .shuttle,
+      .rises,
+      .turns,
+      .left,
+      .right,
+      .hand,
+      .thigh,
+      .shin,
+      .leans,
+      .head,
+      .gaze,
+      .watches,
+      .guest .casts,
+      .guest .cast,
+      .guest .sinks,
+      .guest .stance,
+      .guest .bends,
+      .ahead,
+      .to-left,
+      .to-right,
+      .reaches,
+      .pats
+    ) {
+    animation: var(--loop) linear var(--from) infinite;
+  }
+  /* From pose to pose: slowly at both ends, as in art/limbs.mjs. */
+  .late :is(.left, .right, .hand, .thigh, .shin, .leans) {
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 1);
+  }
+  /* The hands and the feet have to meet the feathers: nobody sways on the spot. */
+  .late .company[data-stands] :is(.friend, .arm) {
+    animation: none;
+  }
+  /* Ready for the next one: the knees never quite rest. */
+  .late :is(.far, .west, .east) .sinks {
+    animation: late-ready 0.62s ease-in-out infinite alternate;
+  }
+  .late .west .sinks {
+    animation-duration: 0.71s;
+  }
+  .late .east .sinks {
+    animation-duration: 0.79s;
+  }
+  .late .hangs {
+    transform-origin: 0 0;
+    animation: late-tail 1.9s ease-in-out infinite alternate;
+  }
+  .late .game {
+    animation-name: late-game;
+  }
+  .late .shuttle {
+    animation-name: late-flies;
+  }
+  .late .rises {
+    animation-name: late-rises;
+  }
+  .late .turns {
+    animation-name: late-turns;
+  }
+  .late .gaze {
+    animation-name: late-gaze;
+  }
+  .late .watches {
+    animation-name: late-watches;
+  }
+  .late .reaches {
+    animation-name: late-reaches;
+  }
+  .late .pats {
+    animation-name: late-pats;
+  }
+  .late .guest .casts {
+    animation-name: late-dark-guest;
+  }
+  .late .guest .cast {
+    animation-name: late-cast-guest;
+  }
+  .late .guest .sinks {
+    animation-name: late-sinks;
+  }
+  .late .guest .stance {
+    animation-name: late-knees;
+  }
+  .late .guest .bends {
+    animation-name: late-bends;
+  }
+  .late .ahead {
+    animation-name: late-ahead;
+  }
+  .late .to-right {
+    animation-name: late-looks-right;
+  }
+  .late .to-left {
+    animation-name: late-looks-left;
+  }
+  .late .far {
+    animation-name: late-far;
+  }
+  .late .far .left {
+    animation-name: late-far-left;
+  }
+  .late .far .left .hand {
+    animation-name: late-far-left-end;
+  }
+  .late .far .right {
+    animation-name: late-far-right;
+  }
+  .late .far .right .hand {
+    animation-name: late-far-right-end;
+  }
+  .late .far .thigh {
+    animation-name: late-far-leg;
+  }
+  .late .far .shin {
+    animation-name: late-far-leg-end;
+  }
+  .late .far .leans {
+    animation-name: late-far-leans;
+  }
+  .late .far .head {
+    animation-name: late-far-nods;
+  }
+  .late .west {
+    animation-name: late-west;
+  }
+  .late .west .left {
+    animation-name: late-west-left;
+  }
+  .late .west .left .hand {
+    animation-name: late-west-left-end;
+  }
+  .late .west .right {
+    animation-name: late-west-right;
+  }
+  .late .west .right .hand {
+    animation-name: late-west-right-end;
+  }
+  .late .west .thigh {
+    animation-name: late-west-leg;
+  }
+  .late .west .shin {
+    animation-name: late-west-leg-end;
+  }
+  .late .west .leans {
+    animation-name: late-west-leans;
+  }
+  .late .west .head {
+    animation-name: late-west-nods;
+  }
+  .late .east {
+    animation-name: late-east;
+  }
+  .late .east .left {
+    animation-name: late-east-left;
+  }
+  .late .east .left .hand {
+    animation-name: late-east-left-end;
+  }
+  .late .east .right {
+    animation-name: late-east-right;
+  }
+  .late .east .right .hand {
+    animation-name: late-east-right-end;
+  }
+  .late .east .thigh {
+    animation-name: late-east-leg;
+  }
+  .late .east .shin {
+    animation-name: late-east-leg-end;
+  }
+  .late .east .leans {
+    animation-name: late-east-leans;
+  }
+  .late .east .head {
+    animation-name: late-east-nods;
+  }
+  .late .guest {
+    animation-name: late-guest;
+  }
+  .late .guest .left {
+    animation-name: late-guest-left;
+  }
+  .late .guest .left .hand {
+    animation-name: late-guest-left-end;
+  }
+  .late .guest .right {
+    animation-name: late-guest-right;
+  }
+  .late .guest .right .hand {
+    animation-name: late-guest-right-end;
+  }
+  .late .guest .thigh {
+    animation-name: late-guest-leg;
+  }
+  .late .guest .shin {
+    animation-name: late-guest-leg-end;
+  }
+  .late .guest .leans {
+    animation-name: late-guest-leans;
+  }
+  .late .guest .head {
+    animation-name: late-guest-nods;
+  }
+}

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   clockText,
   daylight,
-  finish,
   minutesIn,
   parseSun,
 } from "../features/city/sun-model.ts";
@@ -77,10 +76,4 @@ test("unknown and polar light never invents a sunset", () => {
   const white = { ...sun, sunrise: 175, sunset: 1444, dawn: null, dusk: null };
   assert.equal(daylight(white, 2).phase, "golden");
   assert.equal(daylight(white, 2).left, 2);
-});
-
-test("a walk is compared with the remaining light", () => {
-  assert.equal(finish(sun, 79, 45), "light");
-  assert.equal(finish(sun, 79, 120), "dark");
-  assert.equal(finish(sun, 31, 45), "dusk");
 });

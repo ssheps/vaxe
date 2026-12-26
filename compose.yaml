@@ -49,6 +49,7 @@ services:
     environment:
       CI: "true"
       VAXE_DOC_URL: "${VAXE_DOC_URL:-}"
+      VAXE_DEBUG: "${VAXE_DEBUG:-0}"
     command: ["sh", "-ec", "pnpm install --frozen-lockfile && exec pnpm dev"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]

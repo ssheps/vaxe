@@ -1,0 +1,559 @@
+/* Large layers only slide or fade, so the browser moves ready pictures instead of redrawing them. */
+@keyframes stroll {
+  to {
+    transform: translateX(33.3333%);
+  }
+}
+@keyframes swell {
+  to {
+    transform: translateX(6%);
+  }
+}
+@keyframes shimmer {
+  to {
+    opacity: 0.25;
+  }
+}
+@keyframes sail {
+  to {
+    transform: translateX(240%);
+  }
+}
+@keyframes rock {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: translateY(4%) rotate(3deg);
+  }
+}
+@keyframes glide {
+  to {
+    transform: translate(-160%, 30%);
+  }
+}
+@keyframes thigh {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+    animation-timing-function: linear;
+  }
+  50% {
+    transform: rotate(20deg);
+    animation-timing-function: ease-in-out;
+  }
+  86% {
+    transform: rotate(-26deg);
+  }
+}
+@keyframes shin {
+  0%,
+  100% {
+    transform: rotate(2deg);
+  }
+  15% {
+    transform: rotate(8deg);
+  }
+  38% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+  68% {
+    transform: rotate(50deg);
+  }
+  90% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes arm {
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes step {
+  from {
+    transform: translateY(3.5px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes paw {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+@keyframes tail {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes wheel {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.promenade {
+  --walk: 1.9s;
+  --pace: 20s;
+  --sea: #7cc3bd;
+  --sea-end: #a9d9ce;
+  --foam: #fff9e5;
+  --stone: #dcbf93;
+  --cap: #f3dfb9;
+  --path: #f2dcb4;
+  --joint: #b9945f;
+  --leaf: #217b78;
+  --leaf-light: #4c9f8f;
+  --trunk: #7c5234;
+  --iron: #164b4d;
+  --pot: #ed632f;
+  --trousers: #164b4d;
+  --skin: #d99a6c;
+  --hair: #33241d;
+  --fur: #9a5a34;
+  --disc: #ffbd57;
+  --lit: 0;
+}
+[data-light="late"] .promenade {
+  --pace: 15s;
+  --sea: #72b5b0;
+  --sea-end: #e8c9a5;
+}
+[data-light="golden"] .promenade {
+  --sea: #a98d92;
+  --sea-end: #f3ae86;
+  --stone: #cf9a72;
+  --cap: #f7cd95;
+  --path: #f3bd85;
+  --joint: #a9643f;
+  --leaf: #2f6b62;
+  --leaf-light: #8f9a5c;
+}
+[data-light="sunrise"] .promenade {
+  --sea: #8fbab8;
+  --sea-end: #f2cdb4;
+  --path: #f1d2b0;
+  --cap: #f8dfbd;
+}
+:is([data-light="predawn"], [data-light="evening"], [data-light="night"])
+  .promenade {
+  --sea: #34557a;
+  --sea-end: #5a5f88;
+  --foam: #fff3cf;
+  --stone: #46507a;
+  --cap: #6b71a0;
+  --path: #5b5f8c;
+  --joint: #373f69;
+  --leaf: #1c4a56;
+  --leaf-light: #2d6a6c;
+  --trunk: #2b2f4f;
+  --iron: #1b2446;
+  --pot: #a8513d;
+  --trousers: #1d2749;
+  --skin: #c98d68;
+  --hair: #1f1a26;
+  --fur: #20243f;
+  --disc: #fff3cf;
+  --lit: 1;
+}
+[data-light="predawn"] .promenade {
+  --sea-end: #c58e8c;
+}
+[data-light="night"] .promenade {
+  --pace: 34s;
+  --sea: #1d3f5c;
+  --sea-end: #2f4a72;
+  --stone: #2c3a60;
+  --cap: #4b5985;
+  --path: #3c4872;
+  --joint: #263257;
+  --fur: #10152a;
+}
+
+.geo-plan .promenade {
+  background: none;
+  container-type: size;
+  mask-image: linear-gradient(to right, transparent 22%, #000 52%);
+}
+.promenade * {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.promenade svg {
+  display: block;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.promenade .layer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+.promenade .disc {
+  fill: var(--disc);
+}
+.promenade .halo {
+  fill: var(--disc);
+  opacity: 0.13;
+}
+.promenade .craters {
+  fill: #e0ba78;
+  opacity: 0.6;
+}
+.promenade .dawn {
+  fill: url(#dawn-light);
+}
+.promenade .twinkle {
+  stroke: #fff3cf;
+  stroke-width: 5;
+}
+.promenade .sea {
+  position: absolute;
+  inset: 53.4% 0 20%;
+  background: linear-gradient(var(--sea-end), var(--sea) 70%);
+}
+.promenade .waves,
+.promenade .glitter {
+  stroke: var(--foam);
+  stroke-width: 2.5;
+  opacity: 0.5;
+}
+.promenade .waves {
+  right: -6%;
+}
+.promenade .glitter {
+  stroke: var(--disc);
+  stroke-width: 4;
+  opacity: 0.9;
+}
+.promenade .birds {
+  position: absolute;
+  right: 12cqh;
+  top: 14%;
+  height: 11cqh;
+  stroke: #164b4d;
+  stroke-width: 2.6;
+  opacity: 0.7;
+}
+.promenade .boat {
+  position: absolute;
+  right: 62cqh;
+  top: 41.5%;
+  width: 14cqh;
+}
+.boat svg {
+  transform-origin: 50% 90%;
+}
+.boat .mast {
+  stroke: var(--iron);
+  stroke-width: 3;
+}
+.boat .sail {
+  fill: var(--cap);
+}
+.boat .hull {
+  fill: var(--pot);
+}
+.boat .lantern {
+  fill: #ffe3a1;
+  opacity: var(--lit);
+}
+.tile .path {
+  fill: var(--path);
+}
+.tile .stone {
+  fill: var(--stone);
+}
+.tile .cap {
+  fill: var(--cap);
+}
+.tile .joints {
+  stroke: var(--joint);
+  stroke-width: 2;
+  opacity: 0.45;
+}
+.tile .trunk {
+  fill: var(--trunk);
+}
+.tile .leaf {
+  fill: var(--leaf);
+}
+.tile .leaf.light {
+  fill: var(--leaf-light);
+}
+.tile .pot {
+  fill: var(--pot);
+}
+.tile .petals {
+  stroke: #ffbd57;
+  stroke-width: 8;
+}
+.tile .iron {
+  stroke: var(--iron);
+  stroke-width: 5;
+}
+.tile .iron.wide {
+  stroke-width: 9;
+}
+.tile .wood {
+  stroke: var(--trunk);
+  stroke-width: 7;
+}
+.tile .bulb {
+  fill: #ffe3a1;
+}
+.tile :is(.lamp-glow, .lamp-pool) {
+  fill: url(#lamp-light);
+  opacity: var(--lit);
+}
+
+.promenade .walkers {
+  position: absolute;
+  right: 21cqh;
+  bottom: 3.6%;
+  height: 49.5cqh;
+}
+.walkers .shade {
+  fill: var(--joint);
+  opacity: 0.4;
+}
+[data-light="golden"] .walkers .shade {
+  transform: scaleX(1.5);
+}
+.walkers .limb {
+  stroke-width: 7;
+}
+.walkers .cloth {
+  fill: var(--cloth);
+}
+.walkers .sleeve {
+  stroke: color-mix(in srgb, var(--cloth), var(--iron) 14%);
+  stroke-width: 8;
+}
+.walkers .skin {
+  fill: var(--skin);
+}
+.walkers .hand {
+  stroke: var(--skin);
+  stroke-width: 6;
+}
+.walkers .hair {
+  fill: var(--hair);
+}
+.walkers .trousers {
+  stroke: var(--trousers);
+  stroke-width: 11;
+}
+.walkers .trousers.thin {
+  stroke-width: 9;
+}
+.walkers .shoe {
+  stroke: #fff3cf;
+  stroke-width: 6;
+}
+.walkers .far {
+  filter: brightness(0.8);
+}
+.walkers .mat {
+  stroke: #ed632f;
+  stroke-width: 11;
+}
+.walkers .string {
+  stroke: var(--iron);
+  stroke-width: 1.8;
+}
+.walkers .pole {
+  stroke-width: 3;
+}
+.walkers .umbrella,
+.walkers .balloon ellipse {
+  fill: #ed632f;
+}
+.walkers .fur {
+  fill: var(--fur);
+}
+.walkers .ear {
+  fill: var(--hair);
+}
+.walkers .paw {
+  stroke: var(--fur);
+  stroke-width: 6;
+}
+.walkers .tail {
+  stroke: var(--fur);
+  stroke-width: 5;
+}
+.walkers .tyre {
+  stroke: var(--iron);
+  stroke-width: 4;
+}
+.walkers .spokes {
+  stroke: var(--iron);
+  stroke-width: 1.2;
+  opacity: 0.6;
+}
+.walkers .frame {
+  stroke: #ed632f;
+  stroke-width: 4.5;
+}
+.walkers .saddle {
+  stroke: var(--hair);
+}
+
+/* A natural pose while nothing moves. */
+.walkers :is(.thigh.a, .paw.a) {
+  transform: rotate(-20deg);
+}
+.walkers :is(.thigh.b, .paw.b) {
+  transform: rotate(18deg);
+}
+.walkers .shin.b {
+  transform: rotate(20deg);
+}
+.walkers .arm.a {
+  transform: rotate(16deg);
+}
+.walkers .arm.b {
+  transform: rotate(-20deg);
+}
+
+.scene-pause {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: #164b4d;
+  background: none;
+}
+:is([data-light="predawn"], [data-light="evening"], [data-light="night"])
+  .scene-pause {
+  color: #fff9e5;
+}
+/* The circle is small, the place to press is not. */
+.scene-pause::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.scene-pause svg {
+  width: 16px;
+  height: 16px;
+}
+.geo-plan:is(.waiting, [data-busy]) .scene-pause,
+.geo-plan:not(:has(.promenade)) .scene-pause {
+  display: none;
+}
+@media (max-width: 760px) {
+  .promenade .aside {
+    translate: 90px 0;
+  }
+  .scene-pause {
+    right: 10px;
+    bottom: 10px;
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-pause {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .promenade .street {
+    animation: stroll var(--pace) linear infinite;
+  }
+  .promenade .waves {
+    animation: swell 14s ease-in-out infinite alternate;
+  }
+  .promenade .waves.near {
+    animation-duration: 9s;
+    animation-direction: alternate-reverse;
+  }
+  .promenade :is(.glitter, .twinkle) {
+    animation: shimmer 3.4s ease-in-out infinite alternate;
+  }
+  .promenade .later:is(.glitter, .twinkle) {
+    animation-delay: -3.4s;
+  }
+  .promenade .birds {
+    animation: glide 46s ease-in-out infinite alternate;
+  }
+  .promenade .boat {
+    animation: sail 80s ease-in-out infinite alternate;
+  }
+  .boat svg {
+    animation: rock 3.6s ease-in-out infinite alternate;
+  }
+  .walkers .thigh {
+    animation: thigh var(--walk) infinite;
+  }
+  .walkers .shin {
+    animation: shin var(--walk) ease-in-out infinite;
+  }
+  .walkers .arm {
+    animation: arm calc(var(--walk) / 2) ease-in-out infinite alternate;
+  }
+  .walkers .b:is(.thigh, .shin) {
+    animation-delay: calc(var(--walk) / -2);
+  }
+  .walkers .arm.b {
+    animation-direction: alternate-reverse;
+  }
+  .walkers .person {
+    animation: step calc(var(--walk) / 4) ease-in-out infinite alternate;
+  }
+  .walkers .late :is(.thigh, .shin, .arm) {
+    animation-delay: calc(var(--walk) * -0.18);
+  }
+  .walkers .late .b:is(.thigh, .shin) {
+    animation-delay: calc(var(--walk) * -0.68);
+  }
+  .walkers .person.late {
+    animation-delay: calc(var(--walk) * -0.18);
+  }
+  .walkers .paw {
+    animation: paw 0.62s ease-in-out infinite alternate;
+  }
+  .walkers .paw.b {
+    animation-direction: alternate-reverse;
+  }
+  .walkers .cat .paw {
+    animation-duration: 0.85s;
+  }
+  .walkers .tail {
+    animation: tail 1.7s ease-in-out infinite alternate;
+  }
+  .walkers .spokes {
+    animation: wheel 2.4s linear infinite;
+  }
+  /* Nothing moves beside a form or after the guest asks for quiet. */
+  .geo-plan:is([data-busy], [data-still]) .promenade * {
+    animation-play-state: paused !important;
+  }
+}

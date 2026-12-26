@@ -1,5 +1,6 @@
 import type { Locale } from "../../i18n/messages";
-import { parseSun, type SunDay } from "./sun-model.ts";
+import { parseSun, readSun, type SunDay } from "./sun-model.ts";
+import type { Kept } from "./kept-city.ts";
 export type City = {
   id: number;
   slug: string;
@@ -94,19 +95,41 @@ export function parseDecision(
     throw new TypeError("Invalid decision");
   const city = place(v.city, string(object(v.country).name));
   const cover = object(object(v.city).cover);
-  const asset = cover.assetPath;
-  const template = string(cover.template);
+  return {
+    ...city,
+    ...parseCover(cover.template, cover.assetPath),
+    sun: parseSun(object(v.city).sun),
+  };
+}
+function parseCover(code: unknown, asset: unknown) {
+  const template = string(code);
   if (
     !/^A(0[0-9]|10)$/.test(template) ||
     (asset !== null &&
       (typeof asset !== "string" ||
-        !(
-          (asset === "/nha-trang.webp" && city.slug === "nha-trang") ||
-          /^\/media\/city-views\/[0-9a-f]{64}\.webp$/.test(asset)
-        )))
+        !/^\/media\/city-views\/[0-9a-f]{64}\.webp$/.test(asset)))
   )
     throw new TypeError("Invalid cover");
-  return { ...city, asset, template, sun: parseSun(object(v.city).sun) };
+  return { asset, template };
+}
+/** A cookie can hold anything: whatever is wrong with it, the guest just chooses again. */
+export function parseKept(raw: string | undefined): Kept | null {
+  if (!raw) return null;
+  try {
+    const v = object(JSON.parse(raw));
+    const city = object(v.city);
+    if (typeof v.quiet !== "boolean") return null;
+    return {
+      quiet: v.quiet,
+      city: {
+        ...place(city, string(city.country)),
+        ...parseCover(city.template, city.asset),
+        sun: readSun(city.sun),
+      },
+    };
+  } catch {
+    return null;
+  }
 }
 export function measurement(position: GeolocationPosition) {
   const round = (n: number) => Math.round(n * 1000) / 1000;

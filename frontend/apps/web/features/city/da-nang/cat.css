@@ -1,0 +1,24 @@
+.da-nang .cat :is(.fur, .touch) {
+  stroke: none;
+}
+.da-nang .cat .fur {
+  fill: var(--fur);
+}
+.da-nang .cat :is(.haunch, .shank) path,
+.da-nang .cat .shank,
+.da-nang .cat .tail {
+  fill: none;
+  stroke: var(--fur);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.da-nang .cat .haunch > path {
+  stroke-width: 7;
+}
+.da-nang .cat .behind {
+  filter: brightness(0.8);
+}
+.da-nang .cat .cat-head {
+  transform-box: view-box;
+  transform-origin: 14px -28px;
+}

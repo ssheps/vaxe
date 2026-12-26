@@ -23,7 +23,6 @@ export function LanguageProvider({
   function change(next: Locale) {
     setLocale(next);
     document.documentElement.lang = next;
-    document.title = messages[next].city + " · vaxe";
     try {
       document.cookie =
         cookieName + "=" + next + "; Path=/; Max-Age=31536000; SameSite=Lax";
@@ -45,26 +44,16 @@ export function useLanguage() {
   return {
     ...context,
     place,
-    t: place ? cityText(context.locale, place.city) : messages[context.locale],
+    t: cityText(context.locale, place?.city),
     translate: (code: string) => label(context.locale, code),
   };
 }
 
-function cityText(locale: Locale, city: City) {
-  const t = messages[locale];
-  const generic = city.slug !== "nha-trang";
+function cityText(locale: Locale, city?: City) {
   return {
-    ...t,
-    city: city.name,
-    country: city.name + ", " + city.country,
-    locationInfo: t.place.info,
-    ...(generic
-      ? {
-          quiet: t.place.quiet,
-          pulse: t.place.pulse,
-          credit: city.name + " · vaxe",
-          example: t.place.ideas,
-        }
-      : {}),
+    ...messages[locale],
+    city: city?.name ?? "",
+    country: city ? city.name + ", " + city.country : "",
+    credit: city ? city.name + " · vaxe" : "vaxe",
   };
 }

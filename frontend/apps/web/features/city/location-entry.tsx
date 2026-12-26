@@ -1,5 +1,5 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { LocateFixed, MapPin, ChevronDown } from "lucide-react";
 import { useLanguage, CityContext } from "../../i18n/language";
 import {
@@ -10,14 +10,15 @@ import {
 } from "./city-header";
 import { CityPreview } from "./city-preview";
 import type { City } from "./locations";
-import { hasStoredCity, useLocation } from "./use-location";
-import { WalkPlan } from "./walk-plan";
+import { keep, type Opening } from "./kept-city";
+import { useLocation } from "./use-location";
+import { useDebug } from "../debug/debug";
+import { CityHero, Hero } from "./city-hero";
+import { FirstNote } from "./first-note";
 import { CityRequest } from "./city-request";
-import { useNotes } from "./use-notes";
+import { debugFeed, useNotes } from "./use-notes";
 
-const never = () => () => {};
-
-export function LocationEntry() {
+export function LocationEntry({ opening }: { opening: Opening | null }) {
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   return (
     <>
@@ -28,20 +29,26 @@ export function LocationEntry() {
         </div>
       </header>
       <HeaderTarget.Provider value={target}>
-        <LocationBody />
+        <LocationBody opening={opening} />
       </HeaderTarget.Provider>
     </>
   );
 }
-function LocationBody() {
+function LocationBody({ opening }: { opening: Opening | null }) {
   const { t } = useLanguage();
-  const { city, reset, state, options, choose, locate, retry } = useLocation();
-  const returning = useSyncExternalStore(never, hasStoredCity, () => false);
+  const { city, byHand, reset, state, options, choose, locate, retry } =
+    useLocation(opening);
   const pending = state === "loading" || state === "busy";
   if (city)
     return (
       <CityContext.Provider value={{ city, reset }}>
-        <ActiveCity key={city.id} city={city} reset={reset} />
+        <ActiveCity
+          key={city.id}
+          city={city}
+          byHand={byHand}
+          opening={opening?.city.id === city.id ? opening : null}
+          reset={reset}
+        />
       </CityContext.Provider>
     );
   return (
@@ -50,74 +57,81 @@ function LocationBody() {
         <LanguagePicker />
       </HeaderControls>
       <main className="wrap geo-entry">
-        {returning && state === "loading" ? (
-          <>
-            <p className="visually-hidden" role="status">
-              {t.loading}
-            </p>
-            <WalkPlan main waiting />
-          </>
-        ) : (
-          <>
-            <section className="place-choice">
-              <h1>{t.place.choose}</h1>
-              <div className="geo-actions">
-                <label className="picker" aria-busy={pending}>
-                  <MapPin />
-                  <select
-                    aria-label={t.place.choose}
-                    value=""
-                    disabled={!options.length}
-                    onChange={(e) => choose(Number(e.target.value))}
-                  >
-                    <option value="" disabled>
-                      {t.place.choose}
-                    </option>
-                    {options.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} · {c.country}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown />
-                </label>
-                <button
-                  className="primary"
-                  onClick={locate}
-                  disabled={state === "busy"}
+        <Hero>
+          <div className="place-choice">
+            <h1>{t.place.choose}</h1>
+            <div className="geo-actions">
+              <label className="picker" aria-busy={pending}>
+                <MapPin />
+                <select
+                  aria-label={t.place.choose}
+                  value=""
+                  disabled={!options.length}
+                  onChange={(e) => choose(Number(e.target.value))}
                 >
-                  <LocateFixed />
-                  {t.place.locate}
-                </button>
-              </div>
-              <div
-                role="status"
-                className={pending ? "visually-hidden" : undefined}
+                  <option value="" disabled>
+                    {t.place.choose}
+                  </option>
+                  {options.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} · {c.country}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown />
+              </label>
+              <button
+                className="primary"
+                onClick={locate}
+                disabled={state === "busy"}
               >
-                {pending
-                  ? t.place.loading
-                  : state === "choose"
-                    ? ""
-                    : t.place[state]}
-              </div>
-              {state === "failure" && (
-                <button className="soft" onClick={retry}>
-                  {t.retry}
-                </button>
-              )}
-            </section>
-            <WalkPlan />
-          </>
-        )}
+                <LocateFixed />
+                {t.place.locate}
+              </button>
+            </div>
+            <div
+              role="status"
+              className={pending ? "visually-hidden" : undefined}
+            >
+              {pending
+                ? t.place.loading
+                : state === "choose"
+                  ? ""
+                  : t.place[state]}
+            </div>
+            {state === "failure" && (
+              <button className="soft" onClick={retry}>
+                {t.retry}
+              </button>
+            )}
+          </div>
+        </Hero>
       </main>
     </>
   );
 }
 
-function ActiveCity({ city, reset }: { city: City; reset: () => void }) {
+function ActiveCity({
+  city,
+  byHand,
+  opening,
+  reset,
+}: {
+  city: City;
+  byHand: boolean;
+  opening: Opening | null;
+  reset: () => void;
+}) {
   const { t, locale } = useLanguage();
-  const feed = useNotes(locale, city.slug, reset);
+  const notes = useNotes(locale, city.slug, reset, opening?.quiet);
+  const feed = debugFeed(useDebug().feed, notes);
+  const kept = JSON.stringify({ city, quiet: notes.content === "empty" });
+  useEffect(() => {
+    keep(byHand ? JSON.parse(kept) : null);
+  }, [byHand, kept]);
   const waiting = feed.content === "unknown";
+  // Kept in memory only: one address serves the event and the note.
+  const [email, register] = useState("");
   if (feed.content === "notes") return <CityPreview city={city} feed={feed} />;
   return (
     <>
@@ -133,8 +147,19 @@ function ActiveCity({ city, reset }: { city: City; reset: () => void }) {
         <p className="visually-hidden" role="status">
           {waiting ? t.loading : ""}
         </p>
-        <WalkPlan city={city} main waiting={waiting} />
-        {!waiting && <CityRequest slug={city.slug} />}
+        <CityHero
+          city={city}
+          opened={opening?.minutes}
+          waiting={waiting}
+          email={email}
+          register={register}
+        />
+        {!waiting && (
+          <div className="first-steps">
+            <FirstNote email={email} register={register} />
+            <CityRequest slug={city.slug} />
+          </div>
+        )}
       </main>
     </>
   );

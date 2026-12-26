@@ -10,7 +10,7 @@ require dirname(__DIR__).'/vendor/autoload.php';
 $translator = new Translator('ru');
 $translator->addLoader('json', new JsonFileLoader());
 $locales = ['ru', 'en', 'vi'];
-$domains = ['web', 'day_zero'];
+$domains = ['web'];
 foreach ($domains as $domain) {
     foreach ($locales as $locale) {
         $translator->addResource('json', dirname(__DIR__)."/translations/$domain.$locale.json", $locale, $domain);

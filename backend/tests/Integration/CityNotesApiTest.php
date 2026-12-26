@@ -10,6 +10,7 @@ use App\Entity\Locality;
 use App\Entity\Note;
 use App\Entity\Tag;
 use App\Http\ApiResponseListener;
+use App\Tests\Fixtures\DemoNotes;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,6 +36,7 @@ final class CityNotesApiTest extends KernelTestCase
         self::assertMatchesRegularExpression('/_test\d*$/', (string) $connection->fetchOne('SELECT current_database()'));
         $connection->beginTransaction();
         (new AppFixtures())->load($this->em);
+        (new DemoNotes())->load($this->em);
         $this->em->clear();
     }
 
@@ -59,6 +61,7 @@ final class CityNotesApiTest extends KernelTestCase
     {
         $this->em->getConnection()->executeStatement("UPDATE notes SET title = 'Edited' WHERE id = 'coffee'");
         (new AppFixtures())->load($this->em);
+        (new DemoNotes())->load($this->em);
         $this->em->clear();
 
         $response = $this->request(self::PATH);

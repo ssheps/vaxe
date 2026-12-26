@@ -10,20 +10,17 @@ export const web = {
         "back": "К заметкам",
         "badge": "🏅 Основатель района · +50 демобаллов",
         "byVaxe": "Заметки от vaxe",
-        "city": "Нячанг",
         "close": "Закрыть",
         "company": "Собрать компанию",
-        "country": "Нячанг, Вьетнам",
         "create": "Создать сбор",
         "createDemo": "Создать в демо",
-        "credit": "Пульс Нячанга · от vaxe",
         "damaged": "Данные демо повреждены. Показываем начальное состояние.",
         "demo": "Демо",
         "demoLogin": "Войти в деморежиме",
         "empty": "Подходящих заметок пока нет.",
         "emptySaved": "Здесь появятся заметки, которые ты сохранишь.",
         "error": "Не удалось загрузить заметки.",
-        "example": "Например, кофе у моря",
+        "example": "Идеи для прогулки",
         "first": "Создать первый сбор",
         "firstPlan": "Первый сбор",
         "founder": "Основатель района",
@@ -52,13 +49,27 @@ export const web = {
         "languageName": "Русский",
         "loading": "Загружаем заметки…",
         "location": "Демо-локация",
-        "locationInfo": "Для просмотра выбрали Нячанг. Твою геопозицию не запрашиваем. В демо радиус сохраняется только в этом браузере и не влияет на заметки.",
+        "locationInfo": "Выбери другой город или определи его по геопозиции.",
         "login": "Войти",
         "logout": "Выйти и сбросить демо",
         "myPlans": "Мои сборы",
         "nearby": "Рядом ещё нет сборов.",
         "newPlan": "Новый сбор",
         "noTopic": "Сборов по теме нет",
+        "note": {
+            "another": "Другой вопрос",
+            "done": "Заметка готова",
+            "email": "Оставь почту, чтобы сохранить заметку",
+            "empty": "Напиши хотя бы пару слов.",
+            "hint": "Пары предложений хватит",
+            "q1": "Где здесь лучший кофе, чтобы поработать пару часов?",
+            "q2": "Что стоило знать в первую неделю?",
+            "q3": "Куда идти, когда льёт дождь?",
+            "q4": "Где вкусно и без туристов?",
+            "save": "Сохранить заметку",
+            "send": "Написать",
+            "title": "Напиши первую заметку о городе"
+        },
         "offline": "Хранилище браузера недоступно. Изменения сохранятся до перезагрузки страницы.",
         "original": "Оригинал",
         "place": {
@@ -68,33 +79,18 @@ export const web = {
             "empty": "Доступных городов пока нет.",
             "failure": "Не удалось загрузить города.",
             "heading": "Чем заняться сегодня?",
-            "hours": "2 часа",
-            "ideas": "Идеи для прогулки",
-            "info": "Выбери другой город или определи его по геопозиции.",
-            "invite": "Давай прогуляемся вместе?",
             "loading": "Загрузка…",
             "locate": "Определить город",
-            "long": "Свой маршрут без спешки",
-            "longIntro": "Добавь к прогулке остановку и время на разговор.",
-            "longSteps": "15 минут на выбор маршрута, 35 туда, 25 на перерыв, 35 обратно и 10 на заметки.",
-            "pulse": "Пульс города",
-            "quiet": "Сейчас в городе тихо",
-            "short": "Три кадра",
-            "shortIntro": "Выбери один цвет, одну деталь и одно движение.",
-            "shortSteps": "Выбери ориентир и посвяти по 5 минут поиску цвета, фактуры и движения.",
             "skip": "Продолжить без города",
-            "unavailable": "Не удалось определить город. Выбери его вручную.",
-            "walk": "Прогулка за 45 минут",
-            "walkIntro": "Выбери знакомую улицу. Найди три детали, которые обычно не замечаешь.",
-            "walkSteps": "10 минут на выбор старта, 15 минут вперёд, 15 обратно и 5 на запись впечатлений."
+            "unavailable": "Не удалось определить город. Выбери его вручную."
         },
         "placeholder": "Поиск по тегам и заметкам",
         "points": "+50 баллов",
         "privateDemo": "Пробный групповой сбор будет виден только тебе. Приглашения не отправляются.",
         "profile": "Профиль",
         "profileInfo": "В этом прототипе можно попробовать сбор без настоящего аккаунта. Все изменения останутся в этом браузере.",
-        "pulse": "Пульс Нячанга",
-        "quiet": "В Нячанге пока тихо",
+        "pulse": "Пульс города",
+        "quiet": "Сейчас в городе тихо",
         "radius": "Радиус поиска",
         "read": "Читать",
         "remove": "Убрать",
@@ -106,7 +102,7 @@ export const web = {
             "limited": "Слишком много попыток. Подожди минуту и попробуй снова.",
             "send": "Позвать меня",
             "sending": "Сохраняем…",
-            "title": "Здесь пока тихо. Позвать, когда что-то появится?",
+            "title": "Или просто позвать тебя?",
             "why": "Напишем, когда в городе появятся статьи или компания. Только об этом."
         },
         "reset": "Сбросить",
@@ -115,34 +111,81 @@ export const web = {
         "reward": "«Основатель района»",
         "save": "Сохранить заметку",
         "saved": "Сохранённые",
+        "scene": {
+            "pause": "Остановить движение",
+            "play": "Включить движение"
+        },
         "search": "Поиск",
         "shorten": "Сократи название до 70 символов.",
         "signCreate": "Войти в демо и создать сбор",
         "signIn": "Войти в vaxe",
+        "start": {
+            "back": "Назад",
+            "bright": "Будет светло до {time}",
+            "coffee": "Завтрак и кофе",
+            "contact": "Привяжи соцсеть, чтобы другие участники могли с тобой связаться",
+            "contactError": "Проверь ник или номер.",
+            "contactWhy": "Контакт увидят только те, кого ты примешь.",
+            "create": "Создать событие",
+            "created": "Событие создано",
+            "dark": "Будет темно, солнце садится в {time}",
+            "dawn": "Встретить рассвет",
+            "day": "День в городе",
+            "demo": "Демонстрация: данные остались в этом браузере, другие их не видят.",
+            "dusk": "Будут сумерки",
+            "early": "Будет ещё темно, светает в {time}",
+            "email": "Почта",
+            "emailError": "Проверь адрес почты.",
+            "evening": "Вечерний город",
+            "first": "Пока ты первый.",
+            "form": "Новое событие",
+            "games": "Настолки",
+            "golden": "Золотой час",
+            "hidden": "Пока его видишь только ты.",
+            "late": "Ещё светло",
+            "lead": "Собери своё событие. Начать можно с этого:",
+            "locked": "Квиз или мастер-класс можно собрать после полезных заметок или первой состоявшейся встречи.",
+            "needs": "Что нужно для встречи?",
+            "network": "Соцсеть",
+            "next": "Следующие идеи",
+            "nick": "Ник",
+            "night": "Ночной город",
+            "organised": "Площадка, ведущий или билеты",
+            "own": "Своё событие",
+            "ownHint": "Придумай сам",
+            "phone": "Номер телефона",
+            "predawn": "Город просыпается",
+            "prev": "Предыдущие идеи",
+            "publish": "Опубликовать",
+            "published": "Событие опубликовано",
+            "register": "Зарегистрируйся, чтобы создать событие",
+            "registerWhy": "Хватит почты. Всё, что ты заполнил, останется на месте.",
+            "remove": "Удалить событие",
+            "save": "Сохранить событие",
+            "simple": "Просто прийти",
+            "sit": "Посидеть вечером",
+            "sunrise": "Доброе утро",
+            "time": "Во сколько",
+            "timeError": "Укажи время.",
+            "tomorrow": "Завтра",
+            "what": "Что делаем",
+            "whatError": "Напиши, что делаем.",
+            "when": "Когда",
+            "where": "Где примерно",
+            "whereHint": "Например, у моря",
+            "whereNote": "Точное место увидят только участники.",
+            "yoga": "Йога на природе"
+        },
         "sun": {
             "duskUntil": "Сумерки до {time}",
-            "evening": "Вечерний город",
-            "eveningIntro": "Выбери освещённую улицу, один незнакомый поворот и место, где посидеть.",
-            "fitsDark": "Начнёшь сейчас, закончишь в темноте",
-            "fitsDusk": "Начнёшь сейчас, закончишь в сумерках",
-            "fitsLight": "Начнёшь сейчас, закончишь засветло",
-            "golden": "Выйти на закат",
-            "goldenIntro": "Поймай один цвет, одну деталь и одно движение, пока свет мягкий.",
             "hours": "ч",
-            "late": "Прогулка до заката",
             "lightLeft": "Света осталось {time}",
             "lightUntil": "Светло до {time}",
             "minutes": "мин",
-            "night": "Встретить рассвет",
-            "nightIntro": "Сейчас лучше выспаться. Выйди утром, когда начнёт светать, и поймай три кадра.",
-            "nightNow": "В городе {time}, оставь план на утро",
             "now": "В городе {time}",
             "polarDay": "Сегодня солнце не садится",
             "polarNight": "Сегодня солнце не восходит",
-            "predawn": "Успеть на рассвет",
-            "predawnIntro": "Найди открытое место и поймай три кадра в первом мягком свете.",
             "soft": "Золотой свет ещё {time}",
-            "sunrise": "Три кадра на рассвете",
             "sunriseAt": "Рассвет в {time}",
             "toRise": "До восхода {time}"
         },
@@ -160,20 +203,17 @@ export const web = {
         "back": "Back to notes",
         "badge": "🏅 Neighborhood founder · +50 demo points",
         "byVaxe": "Notes by vaxe",
-        "city": "Nha Trang",
         "close": "Close",
         "company": "Start a group meetup",
-        "country": "Nha Trang, Vietnam",
         "create": "Start a meetup",
         "createDemo": "Create demo meetup",
-        "credit": "Nha Trang pulse · by vaxe",
         "damaged": "We couldn’t read your demo data. Showing the default view.",
         "demo": "Demo",
         "demoLogin": "Try demo sign-in",
         "empty": "No matching notes yet.",
         "emptySaved": "Notes you save will appear here.",
         "error": "Couldn’t load the notes.",
-        "example": "Coffee by the sea, for example",
+        "example": "Walk ideas",
         "first": "Start the first meetup",
         "firstPlan": "First meetup",
         "founder": "Neighborhood founder",
@@ -202,13 +242,27 @@ export const web = {
         "languageName": "English",
         "loading": "Loading notes…",
         "location": "Demo location",
-        "locationInfo": "We picked Nha Trang for this preview. We don’t request your location. The demo radius is saved in this browser and doesn’t filter notes.",
+        "locationInfo": "Choose another city or use your location.",
         "login": "Sign in",
         "logout": "Sign out and reset demo",
         "myPlans": "My meetups",
         "nearby": "No meetups nearby yet.",
         "newPlan": "New meetup",
         "noTopic": "No meetups for this yet",
+        "note": {
+            "another": "Another question",
+            "done": "Your note is ready",
+            "email": "Leave an email to save the note",
+            "empty": "Write at least a few words.",
+            "hint": "A couple of sentences will do",
+            "q1": "Where’s the best coffee for a couple of hours of work?",
+            "q2": "What should people know in their first week?",
+            "q3": "Where do you go when it pours?",
+            "q4": "Where’s the food good and the tourists few?",
+            "save": "Save note",
+            "send": "Write",
+            "title": "Write the city’s first note"
+        },
         "offline": "Browser storage is unavailable. Changes will last until you reload.",
         "original": "Original",
         "place": {
@@ -218,33 +272,18 @@ export const web = {
             "empty": "No cities available yet.",
             "failure": "Could not load cities.",
             "heading": "What shall we do today?",
-            "hours": "2 hours",
-            "ideas": "Walk ideas",
-            "info": "Choose another city or use your location.",
-            "invite": "Want to go for a walk together?",
             "loading": "Loading…",
             "locate": "Use my location",
-            "long": "Take the scenic route",
-            "longIntro": "Make time for a break and a chat.",
-            "longSteps": "Plan for 15 minutes, walk 35 minutes each way, take a 25-minute break and spend 10 minutes taking notes.",
-            "pulse": "City pulse",
-            "quiet": "It’s quiet here for now",
-            "short": "Three snapshots",
-            "shortIntro": "Find a colour, a detail and a movement.",
-            "shortSteps": "Pick a landmark. Spend five minutes each looking for colour, texture and movement.",
             "skip": "Continue without a city",
-            "unavailable": "Location unavailable. Choose a city manually.",
-            "walk": "A 45-minute walk",
-            "walkIntro": "Take a familiar street. Find three details you usually miss.",
-            "walkSteps": "Take 10 minutes to choose a starting point, walk 15 minutes each way and spend 5 minutes taking notes."
+            "unavailable": "Location unavailable. Choose a city manually."
         },
         "placeholder": "Search tags and notes",
         "points": "+50 points",
         "privateDemo": "Only you can see this demo meetup. No invitations will be sent.",
         "profile": "Profile",
         "profileInfo": "Try starting a meetup without a real account. Changes stay in this browser.",
-        "pulse": "Nha Trang pulse",
-        "quiet": "Quiet in Nha Trang",
+        "pulse": "City pulse",
+        "quiet": "It’s quiet here for now",
         "radius": "Search radius",
         "read": "Read",
         "remove": "Remove",
@@ -256,7 +295,7 @@ export const web = {
             "limited": "Too many attempts. Wait a minute and try again.",
             "send": "Let me know",
             "sending": "Saving…",
-            "title": "It’s quiet here for now. Want a nudge when that changes?",
+            "title": "Or shall we just call you?",
             "why": "We’ll write when the city has articles or company. Nothing else."
         },
         "reset": "Reset",
@@ -265,34 +304,81 @@ export const web = {
         "reward": "Neighborhood founder",
         "save": "Save note",
         "saved": "Saved",
+        "scene": {
+            "pause": "Stop the motion",
+            "play": "Start the motion"
+        },
         "search": "Search",
         "shorten": "Keep the title to 70 characters or fewer.",
         "signCreate": "Sign in to demo and create meetup",
         "signIn": "Sign in to vaxe",
+        "start": {
+            "back": "Back",
+            "bright": "Light until {time}",
+            "coffee": "Breakfast and coffee",
+            "contact": "Link a social account so others can reach you",
+            "contactError": "Check the username or number.",
+            "contactWhy": "Only people you accept will see it.",
+            "create": "Create event",
+            "created": "Event created",
+            "dark": "It will be dark, sunset is at {time}",
+            "dawn": "Meet the sunrise",
+            "day": "A day in the city",
+            "demo": "Demo: the data stays in this browser and nobody else can see it.",
+            "dusk": "It will be twilight",
+            "early": "Still dark, first light at {time}",
+            "email": "Email",
+            "emailError": "Check the email address.",
+            "evening": "The city after dark",
+            "first": "You’re the first so far.",
+            "form": "New event",
+            "games": "Board games",
+            "golden": "Golden hour",
+            "hidden": "Only you can see it for now.",
+            "late": "Still light out",
+            "lead": "Start something of your own. Easy ways to begin:",
+            "locked": "You can set up a quiz or a workshop after useful notes or your first meetup.",
+            "needs": "What does it take?",
+            "network": "Social network",
+            "next": "More ideas",
+            "nick": "Username",
+            "night": "The city at night",
+            "organised": "A venue, a host or tickets",
+            "own": "Your own event",
+            "ownHint": "Make it up",
+            "phone": "Phone number",
+            "predawn": "The city wakes up",
+            "prev": "Previous ideas",
+            "publish": "Publish",
+            "published": "Event published",
+            "register": "Sign up to create the event",
+            "registerWhy": "An email is enough. Everything you filled in stays in place.",
+            "remove": "Delete event",
+            "save": "Save event",
+            "simple": "Just show up",
+            "sit": "An evening out",
+            "sunrise": "Good morning",
+            "time": "What time",
+            "timeError": "Set a time.",
+            "tomorrow": "Tomorrow",
+            "what": "What are we doing?",
+            "whatError": "Say what you’re doing.",
+            "when": "When",
+            "where": "Roughly where",
+            "whereHint": "By the sea, for example",
+            "whereNote": "Only participants will see the exact place.",
+            "yoga": "Yoga outdoors"
+        },
         "sun": {
             "duskUntil": "Twilight until {time}",
-            "evening": "The city after dark",
-            "eveningIntro": "Pick a well-lit street, one unfamiliar turn and a place to sit.",
-            "fitsDark": "Start now and finish in the dark",
-            "fitsDusk": "Start now and finish at dusk",
-            "fitsLight": "Start now and finish in daylight",
-            "golden": "Head out for sunset",
-            "goldenIntro": "Catch a colour, a detail and a movement while the light is soft.",
             "hours": "h",
-            "late": "A walk before sunset",
             "lightLeft": "{time} of daylight left",
             "lightUntil": "Daylight until {time}",
             "minutes": "min",
-            "night": "Meet the sunrise",
-            "nightIntro": "Get some sleep for now. Head out at first light and take three snapshots.",
-            "nightNow": "{time} in the city, save it for the morning",
             "now": "{time} in the city",
             "polarDay": "The sun doesn’t set today",
             "polarNight": "The sun doesn’t rise today",
-            "predawn": "Catch the sunrise",
-            "predawnIntro": "Find an open spot and take three snapshots in the first soft light.",
             "soft": "Golden light for {time}",
-            "sunrise": "Three sunrise snapshots",
             "sunriseAt": "Sunrise at {time}",
             "toRise": "{time} until sunrise"
         },
@@ -310,20 +396,17 @@ export const web = {
         "back": "Về danh sách bài viết",
         "badge": "🏅 Người khởi xướng · +50 điểm dùng thử",
         "byVaxe": "Bài viết của vaxe",
-        "city": "Nha Trang",
         "close": "Đóng",
         "company": "Rủ bạn cùng tham gia",
-        "country": "Nha Trang, Việt Nam",
         "create": "Tạo cuộc hẹn",
         "createDemo": "Tạo cuộc hẹn thử",
-        "credit": "Nhịp sống Nha Trang · vaxe",
         "damaged": "Không đọc được dữ liệu dùng thử. Đang hiển thị trạng thái mặc định.",
         "demo": "Dùng thử",
         "demoLogin": "Đăng nhập thử",
         "empty": "Chưa có bài viết phù hợp.",
         "emptySaved": "Các bài viết bạn lưu sẽ hiện ở đây.",
         "error": "Không tải được bài viết.",
-        "example": "Ví dụ, uống cà phê bên biển",
+        "example": "Gợi ý đi bộ",
         "first": "Tạo cuộc hẹn đầu tiên",
         "firstPlan": "Cuộc hẹn đầu tiên",
         "founder": "Người khởi xướng",
@@ -352,13 +435,27 @@ export const web = {
         "languageName": "Tiếng Việt",
         "loading": "Đang tải bài viết…",
         "location": "Vị trí dùng thử",
-        "locationInfo": "Bản dùng thử chọn Nha Trang và không yêu cầu vị trí của bạn. Bán kính chỉ được lưu trong trình duyệt này và không ảnh hưởng đến bài viết.",
+        "locationInfo": "Chọn thành phố khác hoặc dùng vị trí của bạn.",
         "login": "Đăng nhập",
         "logout": "Đăng xuất và đặt lại bản thử",
         "myPlans": "Cuộc hẹn của tôi",
         "nearby": "Chưa có cuộc hẹn nào gần đây.",
         "newPlan": "Cuộc hẹn mới",
         "noTopic": "Chưa có buổi hẹn phù hợp",
+        "note": {
+            "another": "Câu hỏi khác",
+            "done": "Ghi chú đã sẵn sàng",
+            "email": "Để lại email để lưu ghi chú",
+            "empty": "Hãy viết ít nhất vài từ.",
+            "hint": "Vài câu là đủ",
+            "q1": "Quán cà phê nào ngồi làm việc vài giờ là tốt nhất?",
+            "q2": "Tuần đầu tiên nên biết điều gì?",
+            "q3": "Trời mưa to thì đi đâu?",
+            "q4": "Ăn ngon mà ít khách du lịch ở đâu?",
+            "save": "Lưu ghi chú",
+            "send": "Viết",
+            "title": "Viết ghi chú đầu tiên về thành phố"
+        },
         "offline": "Trình duyệt không thể lưu dữ liệu. Thay đổi sẽ mất khi tải lại trang.",
         "original": "Bản gốc",
         "place": {
@@ -368,33 +465,18 @@ export const web = {
             "empty": "Chưa có thành phố nào.",
             "failure": "Không tải được thành phố.",
             "heading": "Hôm nay làm gì?",
-            "hours": "2 giờ",
-            "ideas": "Gợi ý đi bộ",
-            "info": "Chọn thành phố khác hoặc dùng vị trí của bạn.",
-            "invite": "Đi dạo cùng nhau nhé?",
             "loading": "Đang tải…",
             "locate": "Dùng vị trí của tôi",
-            "long": "Dạo bước thong thả",
-            "longIntro": "Dành thời gian nghỉ và trò chuyện.",
-            "longSteps": "Lên kế hoạch 15 phút, đi 35 phút, nghỉ 25 phút, về 35 phút và ghi chú 10 phút.",
-            "pulse": "Nhịp sống thành phố",
-            "quiet": "Nơi đây còn yên ắng",
-            "short": "Ba bức ảnh",
-            "shortIntro": "Tìm một màu sắc, một chi tiết và một chuyển động.",
-            "shortSteps": "Chọn một điểm mốc. Dành 5 phút mỗi lần để tìm màu sắc, kết cấu và chuyển động.",
             "skip": "Tiếp tục không chọn thành phố",
-            "unavailable": "Không tìm được vị trí. Hãy chọn thành phố.",
-            "walk": "Đi bộ 45 phút",
-            "walkIntro": "Đi trên phố quen và tìm ba chi tiết thường bị bỏ qua.",
-            "walkSteps": "Chọn điểm đầu trong 10 phút, đi 15 phút, về 15 phút và ghi chú 5 phút."
+            "unavailable": "Không tìm được vị trí. Hãy chọn thành phố."
         },
         "placeholder": "Tìm thẻ và bài viết",
         "points": "+50 điểm",
         "privateDemo": "Chỉ bạn thấy cuộc hẹn dùng thử này. Không có lời mời nào được gửi đi.",
         "profile": "Hồ sơ",
         "profileInfo": "Bạn có thể thử tạo cuộc hẹn mà không cần tài khoản thật. Mọi thay đổi chỉ được lưu trong trình duyệt này.",
-        "pulse": "Nhịp sống Nha Trang",
-        "quiet": "Nha Trang còn yên ắng",
+        "pulse": "Nhịp sống thành phố",
+        "quiet": "Nơi đây còn yên ắng",
         "radius": "Bán kính tìm kiếm",
         "read": "Đọc",
         "remove": "Xóa",
@@ -406,7 +488,7 @@ export const web = {
             "limited": "Bạn đã thử quá nhiều lần. Đợi một phút rồi thử lại.",
             "send": "Báo cho mình",
             "sending": "Đang lưu…",
-            "title": "Ở đây còn yên ắng. Báo cho bạn khi có gì mới nhé?",
+            "title": "Hay để mình báo bạn?",
             "why": "Chúng mình sẽ viết khi thành phố có bài viết hoặc có bạn đồng hành. Chỉ vậy thôi."
         },
         "reset": "Đặt lại",
@@ -415,34 +497,81 @@ export const web = {
         "reward": "Người khởi xướng",
         "save": "Lưu bài viết",
         "saved": "Đã lưu",
+        "scene": {
+            "pause": "Dừng chuyển động",
+            "play": "Bật chuyển động"
+        },
         "search": "Tìm kiếm",
         "shorten": "Tiêu đề tối đa 70 ký tự.",
         "signCreate": "Đăng nhập thử và tạo hẹn",
         "signIn": "Đăng nhập vaxe",
+        "start": {
+            "back": "Quay lại",
+            "bright": "Trời sáng đến {time}",
+            "coffee": "Bữa sáng và cà phê",
+            "contact": "Liên kết mạng xã hội để người khác liên lạc với bạn",
+            "contactError": "Kiểm tra lại tên hoặc số.",
+            "contactWhy": "Chỉ người bạn chấp nhận mới thấy.",
+            "create": "Tạo sự kiện",
+            "created": "Đã tạo sự kiện",
+            "dark": "Trời sẽ tối, mặt trời lặn lúc {time}",
+            "dawn": "Đón bình minh",
+            "day": "Ban ngày ở thành phố",
+            "demo": "Bản thử: dữ liệu chỉ nằm trong trình duyệt này, người khác không thấy.",
+            "dusk": "Lúc chạng vạng",
+            "early": "Trời còn tối, hửng sáng lúc {time}",
+            "email": "Email",
+            "emailError": "Kiểm tra lại địa chỉ email.",
+            "evening": "Thành phố về đêm",
+            "first": "Bạn là người đầu tiên.",
+            "form": "Sự kiện mới",
+            "games": "Board game",
+            "golden": "Giờ vàng",
+            "hidden": "Hiện chỉ bạn nhìn thấy.",
+            "late": "Trời vẫn còn sáng",
+            "lead": "Tạo sự kiện của bạn. Có thể bắt đầu từ đây:",
+            "locked": "Bạn có thể tổ chức quiz hoặc workshop sau vài ghi chú hữu ích hoặc buổi gặp đầu tiên.",
+            "needs": "Cần gì cho buổi gặp?",
+            "network": "Mạng xã hội",
+            "next": "Gợi ý tiếp",
+            "nick": "Tên người dùng",
+            "night": "Thành phố trong đêm",
+            "organised": "Địa điểm, người dẫn hoặc vé",
+            "own": "Sự kiện của bạn",
+            "ownHint": "Tự nghĩ ra",
+            "phone": "Số điện thoại",
+            "predawn": "Thành phố thức giấc",
+            "prev": "Gợi ý trước",
+            "publish": "Đăng",
+            "published": "Đã đăng sự kiện",
+            "register": "Đăng ký để tạo sự kiện",
+            "registerWhy": "Chỉ cần email. Những gì bạn đã điền vẫn còn nguyên.",
+            "remove": "Xóa sự kiện",
+            "save": "Lưu sự kiện",
+            "simple": "Chỉ cần đến",
+            "sit": "Ngồi chơi buổi tối",
+            "sunrise": "Chào buổi sáng",
+            "time": "Mấy giờ",
+            "timeError": "Hãy chọn giờ.",
+            "tomorrow": "Ngày mai",
+            "what": "Mình làm gì?",
+            "whatError": "Hãy viết mình sẽ làm gì.",
+            "when": "Ngày nào",
+            "where": "Khoảng ở đâu",
+            "whereHint": "Ví dụ: gần biển",
+            "whereNote": "Chỉ người tham gia mới thấy địa điểm chính xác.",
+            "yoga": "Yoga ngoài trời"
+        },
         "sun": {
             "duskUntil": "Chạng vạng đến {time}",
-            "evening": "Thành phố về đêm",
-            "eveningIntro": "Chọn một con phố sáng đèn, một ngã rẽ lạ và một chỗ để ngồi.",
-            "fitsDark": "Đi bây giờ, xong khi trời đã tối",
-            "fitsDusk": "Đi bây giờ, xong lúc chạng vạng",
-            "fitsLight": "Đi bây giờ, xong khi trời còn sáng",
-            "golden": "Ra ngoài ngắm hoàng hôn",
-            "goldenIntro": "Chụp một màu sắc, một chi tiết và một chuyển động khi nắng còn dịu.",
             "hours": "giờ",
-            "late": "Đi dạo trước hoàng hôn",
             "lightLeft": "Còn {time} trời sáng",
             "lightUntil": "Trời sáng đến {time}",
             "minutes": "phút",
-            "night": "Đón bình minh",
-            "nightIntro": "Giờ này nên ngủ. Hãy ra ngoài khi trời hửng sáng và chụp ba bức ảnh.",
-            "nightNow": "Giờ địa phương {time}, để dành cho buổi sáng",
             "now": "Giờ địa phương {time}",
             "polarDay": "Hôm nay mặt trời không lặn",
             "polarNight": "Hôm nay mặt trời không mọc",
-            "predawn": "Kịp ngắm bình minh",
-            "predawnIntro": "Tìm một chỗ thoáng và chụp ba bức ảnh trong ánh sáng dịu đầu ngày.",
             "soft": "Nắng vàng còn {time}",
-            "sunrise": "Ba bức ảnh bình minh",
             "sunriseAt": "Mặt trời mọc lúc {time}",
             "toRise": "Còn {time} đến bình minh"
         },
@@ -450,287 +579,5 @@ export const web = {
         "unsave": "Bỏ lưu",
         "when": "Thời gian",
         "yourProfile": "Hồ sơ của bạn"
-    }
-};
-// prettier-ignore
-export const day_zero = {
-    "ru": {
-        "ideas": {
-            "coffee": {
-                "description": "Закажи кофе по-вьетнамски и пройдись по набережной в своём темпе.",
-                "duration": "45 мин",
-                "invitation": "Пойдём за кофе со льдом и прогуляемся у моря в Нячанге? На всё около 45 минут. Давай выберем время и место вместе.",
-                "steps": [
-                    {
-                        "1": "За кофе",
-                        "2": "Начни у набережной. Попроси кофе со льдом навынос. По-вьетнамски это «Cho mình một ly cà phê đá mang đi nhé»."
-                    },
-                    {
-                        "1": "Вдоль берега",
-                        "2": "Выбери направление и иди вдоль моря. Присмотри место, откуда хочется отправить открытку."
-                    },
-                    {
-                        "1": "На обратном пути",
-                        "2": "Сделай снимок на память и вернись к началу прогулки коротким путём."
-                    }
-                ],
-                "title": "Кофе и прогулка\nу моря"
-            },
-            "photo": {
-                "description": "Поймай в кадре один цвет, одну деталь и немного местной жизни.",
-                "duration": "15 мин",
-                "invitation": "Давай устроим фотопрогулку по Нячангу? За 15 минут найдём три интересных кадра.",
-                "steps": [
-                    {
-                        "1": "Найди цвет",
-                        "2": "Выбери один цвет. Посмотри, где он повторяется на вывесках, крышах и витринах."
-                    },
-                    {
-                        "1": "Заметь деталь",
-                        "2": "Попробуй снять отражение пальмы в стекле или тень от балкона."
-                    },
-                    {
-                        "1": "Поймай движение",
-                        "2": "Найди в кадре развевающийся флаг или листья на ветру. Выбери лучший снимок."
-                    }
-                ],
-                "title": "Три кадра\nНячанга"
-            },
-            "walk": {
-                "description": "Пройдись по тихим улицам, загляни за перекусом и закончи прогулку у воды.",
-                "duration": "2 часа",
-                "invitation": "Как насчёт двух часов в Нячанге? Хочу пройтись по улочкам, перекусить и выйти к морю. Составишь компанию?",
-                "steps": [
-                    {
-                        "1": "По переулкам",
-                        "2": "Начни в знакомом квартале рядом с морем. Выбери улицу с красивыми вывесками и пройдись по ней."
-                    },
-                    {
-                        "1": "На перекус",
-                        "2": "Загляни в кафе по пути. Спроси про любимое блюдо. «Bạn thích món nào nhất?»"
-                    },
-                    {
-                        "1": "К воде",
-                        "2": "Выйди на набережную, найди место в тени и оставь время на обратную дорогу."
-                    }
-                ],
-                "title": "Нячанг без\nспешки"
-            }
-        },
-        "phrases": {
-            "coffee": "Кофе со льдом, пожалуйста",
-            "sport": "Сыграем вместе?",
-            "trips": "Как доехать до пляжа?"
-        },
-        "ui": {
-            "cancel": "Отмена",
-            "choose": "Выбрать план",
-            "copied": "Скопировано. Теперь вставь текст в чат.",
-            "copy": "Скопировать текст",
-            "empty": "В Нячанге пока нет открытых сборов. Эти идеи подготовила команда vaxe.",
-            "idea": "Идея от vaxe",
-            "invite": "Позвать друга",
-            "length": "Сколько у тебя времени?",
-            "local": "в городе",
-            "manual": "Текст выделен. Скопируй его через меню устройства.",
-            "message": "Текст приглашения",
-            "mins": "мин",
-            "more": "Следующая фраза",
-            "noPlans": "Здесь будут твои планы. Выбери, сколько у тебя времени, открой план и сохрани его.",
-            "open": "Открыть план",
-            "phrases": "Разговорник",
-            "plans": "Мои планы",
-            "private": "Отредактируй текст и отправь его в своём чате. В vaxe ничего не публикуется.",
-            "remove": "Убрать из моих планов",
-            "save": "Сохранить план",
-            "saved": "В моих планах",
-            "swap": "Поменять языки местами"
-        }
-    },
-    "en": {
-        "ideas": {
-            "coffee": {
-                "description": "Order an iced coffee in Vietnamese and stroll along the waterfront at your own pace.",
-                "duration": "45 min",
-                "invitation": "Want to grab an iced coffee and walk along the beach in Nha Trang? It’ll take about 45 minutes. Let’s pick a time and place.",
-                "steps": [
-                    {
-                        "1": "Coffee to go",
-                        "2": "Start near the waterfront. Ask for an iced coffee to go with “Cho mình một ly cà phê đá mang đi nhé.”"
-                    },
-                    {
-                        "1": "Along the coast",
-                        "2": "Pick a direction and walk along the water. Look for a view you’d put on a postcard."
-                    },
-                    {
-                        "1": "On the way back",
-                        "2": "Take a photo to remember the view and find a shortcut back to the start."
-                    }
-                ],
-                "title": "Coffee and a\nseaside walk"
-            },
-            "photo": {
-                "description": "Capture a colour, a tiny detail and a moment of everyday life.",
-                "duration": "15 min",
-                "invitation": "Fancy a photo walk in Nha Trang? Let’s find three great shots in 15 minutes.",
-                "steps": [
-                    {
-                        "1": "Find a colour",
-                        "2": "Pick one colour and look for it in shop signs, rooftops and windows."
-                    },
-                    {
-                        "1": "Notice a detail",
-                        "2": "Try a palm reflected in glass or a balcony shadow."
-                    },
-                    {
-                        "1": "Catch movement",
-                        "2": "Look for a flag or leaves stirring in the breeze. Pick your favourite shot."
-                    }
-                ],
-                "title": "Three shots\nof Nha Trang"
-            },
-            "walk": {
-                "description": "Wander the side streets, stop for a bite and finish by the sea.",
-                "duration": "2 hours",
-                "invitation": "Got two hours in Nha Trang? I’m thinking of a walk through the side streets, a bite to eat and a stroll by the sea. Want to join?",
-                "steps": [
-                    {
-                        "1": "Side streets",
-                        "2": "Start in a familiar area near the sea. Follow a street with colourful signs."
-                    },
-                    {
-                        "1": "A bite to eat",
-                        "2": "Stop at a café. Ask about a favourite dish with “Bạn thích món nào nhất?”"
-                    },
-                    {
-                        "1": "Back to the water",
-                        "2": "Find a shady spot on the waterfront. Leave time for the walk back."
-                    }
-                ],
-                "title": "Nha Trang\nat your pace"
-            }
-        },
-        "phrases": {
-            "coffee": "An iced coffee, please",
-            "sport": "Shall we play together?",
-            "trips": "How do I get to the beach?"
-        },
-        "ui": {
-            "cancel": "Cancel",
-            "choose": "Choose a plan",
-            "copied": "Copied. Paste it in your chat.",
-            "copy": "Copy text",
-            "empty": "No open meetups in Nha Trang yet. These ideas are from the vaxe team.",
-            "idea": "An idea from vaxe",
-            "invite": "Invite a friend",
-            "length": "How much time do you have?",
-            "local": "local time",
-            "manual": "Text selected. Use your device’s menu to copy it.",
-            "message": "Invitation text",
-            "mins": "min",
-            "more": "Next phrase",
-            "noPlans": "Pick a duration, open a plan and save it to find it here.",
-            "open": "View plan",
-            "phrases": "Phrasebook",
-            "plans": "My plans",
-            "private": "Edit this text and send it in your own chat. Nothing is published on vaxe.",
-            "remove": "Remove from my plans",
-            "save": "Save plan",
-            "saved": "Saved to my plans",
-            "swap": "Swap languages"
-        }
-    },
-    "vi": {
-        "ideas": {
-            "coffee": {
-                "description": "Gọi một ly cà phê đá rồi thong thả đi dạo dọc bờ biển.",
-                "duration": "45 phút",
-                "invitation": "Đi uống cà phê đá và dạo biển ở Nha Trang với mình nhé? Khoảng 45 phút thôi. Mình cùng chọn giờ và chỗ hẹn nhé.",
-                "steps": [
-                    {
-                        "1": "Cà phê mang đi",
-                        "2": "Bắt đầu gần bờ biển. Gọi một ly cà phê đá mang đi."
-                    },
-                    {
-                        "1": "Dọc bờ biển",
-                        "2": "Chọn một hướng và đi dọc bờ biển. Tìm một góc đẹp như bưu thiếp."
-                    },
-                    {
-                        "1": "Đường về",
-                        "2": "Chụp một bức ảnh kỷ niệm rồi chọn đường ngắn để quay lại."
-                    }
-                ],
-                "title": "Cà phê và\ndạo biển"
-            },
-            "photo": {
-                "description": "Ghi lại một màu sắc, một chi tiết và một khoảnh khắc đời thường.",
-                "duration": "15 phút",
-                "invitation": "Đi dạo chụp ảnh ở Nha Trang nhé? Mình cùng tìm ba góc ảnh đẹp trong 15 phút.",
-                "steps": [
-                    {
-                        "1": "Chọn một màu",
-                        "2": "Tìm màu bạn thích trên biển hiệu, mái nhà và cửa kính."
-                    },
-                    {
-                        "1": "Tìm chi tiết nhỏ",
-                        "2": "Thử chụp bóng cây dừa trên kính hay bóng ban công trên tường."
-                    },
-                    {
-                        "1": "Bắt chuyển động",
-                        "2": "Tìm lá cờ hay tán lá bay trong gió. Chọn bức ảnh bạn thích nhất."
-                    }
-                ],
-                "title": "Ba góc ảnh\nNha Trang"
-            },
-            "walk": {
-                "description": "Khám phá những con phố nhỏ, ăn nhẹ rồi đi dạo bên bờ biển.",
-                "duration": "2 giờ",
-                "invitation": "Bạn có hai tiếng ở Nha Trang không? Cùng mình dạo phố, ăn nhẹ rồi ra biển nhé!",
-                "steps": [
-                    {
-                        "1": "Khám phá phố nhỏ",
-                        "2": "Bắt đầu ở một khu phố quen thuộc gần biển. Chọn một con phố có nhiều biển hiệu đẹp."
-                    },
-                    {
-                        "1": "Ăn nhẹ",
-                        "2": "Ghé một quán ăn và hỏi xem mọi người thích món nào nhất."
-                    },
-                    {
-                        "1": "Ra biển",
-                        "2": "Tìm một chỗ râm mát bên bờ biển và nhớ dành thời gian quay về."
-                    }
-                ],
-                "title": "Nha Trang\nthong thả"
-            }
-        },
-        "phrases": {
-            "coffee": "Cho mình một ly cà phê đá nhé.",
-            "sport": "Chơi cùng nhau nhé?",
-            "trips": "Đi đến bãi biển bằng cách nào?"
-        },
-        "ui": {
-            "cancel": "Hủy",
-            "choose": "Chọn kế hoạch",
-            "copied": "Đã sao chép. Hãy dán vào cuộc trò chuyện.",
-            "copy": "Sao chép",
-            "empty": "Nha Trang chưa có cuộc hẹn mở nào. Đây là những gợi ý từ nhóm vaxe.",
-            "idea": "Gợi ý từ vaxe",
-            "invite": "Rủ bạn đi cùng",
-            "length": "Bạn có bao nhiêu thời gian?",
-            "local": "giờ địa phương",
-            "manual": "Đã chọn văn bản. Hãy dùng menu của thiết bị để sao chép.",
-            "message": "Lời mời",
-            "mins": "phút",
-            "more": "Câu tiếp theo",
-            "noPlans": "Chọn thời lượng, mở một kế hoạch và lưu để xem lại ở đây.",
-            "open": "Xem kế hoạch",
-            "phrases": "Sổ tay giao tiếp",
-            "plans": "Kế hoạch của tôi",
-            "private": "Chỉnh sửa rồi gửi lời mời qua tin nhắn của bạn. Nội dung này sẽ không được đăng trên vaxe.",
-            "remove": "Bỏ lưu kế hoạch",
-            "save": "Lưu kế hoạch",
-            "saved": "Đã lưu kế hoạch",
-            "swap": "Đổi ngôn ngữ"
-        }
     }
 };

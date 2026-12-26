@@ -4,6 +4,7 @@ import {
   measurement,
   parseDirectory,
   parseDecision,
+  parseKept,
 } from "../features/city/locations.ts";
 const country = { name: "Vietnam", code: "VN" };
 const city = {
@@ -18,12 +19,19 @@ const approved = {
   decision: "approve",
   reason: null,
   country,
-  city: { ...city, cover: { template: "A01", assetPath: "/nha-trang.webp" } },
+  city: {
+    ...city,
+    cover: {
+      template: "A01",
+      assetPath: "/media/city-views/" + "a".repeat(64) + ".webp",
+    },
+  },
 };
 test("manual decision validates city, source and public image paths", () => {
   assert.equal(parseDecision(approved, "manual").slug, city.slug);
   assert.throws(() => parseDecision(approved, "browser"));
   for (const assetPath of [
+    "/nha-trang.webp",
     "//external.example/",
     "/media/city-views/../secret",
     "data:text/html,test",
@@ -67,4 +75,42 @@ test("round coordinates once, carry uncertainty and omit altitude", () => {
       capturedAt: "1970-01-01T00:00:00.000Z",
     },
   );
+});
+
+test("a kept city opens the page, a spoiled cookie only asks again", () => {
+  const sun = {
+    status: "normal",
+    date: "2026-12-26",
+    sunrise: 372,
+    sunset: 1042,
+    dawn: 349,
+    dusk: null,
+  };
+  const city = {
+    id: 2,
+    slug: "da-nang",
+    name: "Дананг",
+    country: "Вьетнам",
+    timeZone: "Asia/Ho_Chi_Minh",
+    asset: null,
+    template: "A01",
+    sun,
+  };
+  const kept = { city, quiet: true };
+  assert.deepEqual(parseKept(JSON.stringify(kept)), kept);
+  for (const raw of [
+    undefined,
+    "",
+    "{",
+    "null",
+    JSON.stringify({ city }),
+    JSON.stringify({ quiet: true, city: { ...city, slug: "../x" } }),
+    JSON.stringify({ quiet: true, city: { ...city, timeZone: "Mars" } }),
+    JSON.stringify({ quiet: true, city: { ...city, template: "B7" } }),
+    JSON.stringify({ quiet: true, city: { ...city, asset: "//evil/x.webp" } }),
+  ])
+    assert.equal(parseKept(raw), null, raw);
+  // Without a good sun the city is still there, only without the light.
+  const dark = { quiet: true, city: { ...city, sun: { ...sun, sunset: "x" } } };
+  assert.equal(parseKept(JSON.stringify(dark)).city.sun, null);
 });

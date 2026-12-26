@@ -1,0 +1,164 @@
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tread {
+  to {
+    transform: translateY(-1px) scaleY(0.88);
+  }
+}
+@keyframes sway {
+  from {
+    transform: translateX(-0.7px) rotate(-0.8deg);
+  }
+  to {
+    transform: translateX(0.7px) rotate(0.8deg);
+  }
+}
+@keyframes swing {
+  from {
+    transform: rotate(5deg) scaleY(1);
+  }
+  to {
+    transform: rotate(-3deg) scaleY(0.93);
+  }
+}
+
+/* Everyone walks on the way to one far point, so nothing slides past the cards. */
+.geo-plan .da-nang {
+  --trousers: #2c2c5a;
+  --skin: #d99a6c;
+  opacity: 0;
+}
+.da-nang[data-ready] {
+  opacity: 1;
+}
+.da-nang :is(.stage > svg, .company svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.da-nang .gleam {
+  stroke: var(--gleam);
+  stroke-width: 2;
+  opacity: 0.8;
+}
+/* The corner bush once more, in front of everyone who passes behind it. */
+.da-nang .bush {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 15.909%;
+  height: 27.083%;
+}
+.da-nang .company {
+  position: absolute;
+  inset: 0;
+  transform-origin: 90.909% 52.865%;
+}
+
+/* Without light everything has the colour of the dark around it. */
+.people .coat {
+  fill: color-mix(in srgb, var(--coat) calc(var(--light) * 100%), var(--dark));
+}
+.people .sleeve {
+  stroke: color-mix(
+    in srgb,
+    var(--coat) calc(var(--light) * 100%),
+    var(--dark)
+  );
+  stroke-width: 5.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.people .sleeve.shaded {
+  stroke: color-mix(in srgb, var(--coat) calc(var(--light) * 84%), var(--dark));
+}
+.people :is(.skin, .palm) {
+  fill: color-mix(in srgb, var(--skin) calc(var(--light) * 100%), var(--dark));
+}
+.people .hair {
+  fill: color-mix(in srgb, var(--hair) calc(var(--light) * 100%), var(--dark));
+}
+.people .legs {
+  stroke: color-mix(
+    in srgb,
+    var(--trousers) calc(var(--light) * 100%),
+    var(--dark)
+  );
+  stroke-width: 7.8;
+  stroke-linecap: round;
+}
+.people .shoes {
+  stroke: var(--dark);
+  stroke-width: 4.6;
+  stroke-linecap: round;
+}
+.people .lit {
+  fill: #ffd99a;
+  opacity: calc(var(--light) * 0.4);
+}
+.people .smile {
+  stroke: #5b2a2c;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: var(--light);
+}
+.people .eyes {
+  stroke: #33241d;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  opacity: var(--light);
+}
+.da-nang .shade {
+  stop-color: var(--dark);
+}
+.da-nang :is(.touch, .cat-shadow) {
+  fill: var(--dark);
+  opacity: 0.32;
+}
+
+/* The button lies on the dark leaves. */
+.geo-plan[data-place] .scene-pause {
+  color: #fff9e5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .geo-plan .da-nang[data-ready] {
+    animation: arrive 0.7s backwards;
+  }
+  /* The guest must not miss what happens while the picture is on its way. */
+  .da-nang:not([data-ready]) * {
+    animation-play-state: paused !important;
+  }
+  .da-nang .gleam {
+    animation: shimmer 4.6s ease-in-out infinite alternate;
+  }
+  .da-nang .gleam.later {
+    animation-delay: -4.6s;
+  }
+  .company .leg {
+    animation: tread var(--step, 0.56s) ease-in-out infinite alternate;
+  }
+  .company .leg.b {
+    animation-direction: alternate-reverse;
+  }
+  .company .friend {
+    animation: sway calc(2 * var(--step, 0.56s)) ease-in-out infinite alternate;
+  }
+  .company .arm {
+    animation: swing calc(2 * var(--step, 0.56s)) ease-in-out infinite alternate;
+  }
+  .company .arm.b {
+    animation-direction: alternate-reverse;
+  }
+  .company[data-stands] :is(.friend, .arm) {
+    animation-play-state: paused;
+  }
+  .company[data-stands] .leg {
+    animation: none;
+  }
+}

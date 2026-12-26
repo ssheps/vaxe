@@ -1,0 +1,429 @@
+@import "./golden-motion.css";
+
+@keyframes golden-beat {
+  60%,
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes golden-tail {
+  from {
+    transform: rotate(12deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes golden-cat {
+  from {
+    transform: translateX(-2.6px) rotate(-6deg);
+  }
+  to {
+    transform: translateX(2.6px) rotate(6deg);
+  }
+}
+@keyframes golden-note {
+  from {
+    opacity: 0;
+    transform: translate(var(--x), -30px) rotate(-8deg);
+  }
+  18%,
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--x) + var(--dx)), -74px) rotate(12deg);
+  }
+}
+@keyframes golden-glow {
+  from {
+    opacity: 0.86;
+  }
+}
+
+.geo-plan .golden {
+  --dark: #4b3a63;
+  --gleam: #ffe3ae;
+  --trousers: #3f3f72;
+}
+.golden .passage {
+  position: absolute;
+  inset: 0;
+}
+.golden .passage > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* The lit part of the dragon grows from the tail. */
+.golden .alight {
+  --to: calc(47% + var(--share) * 51%);
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(var(--to) - 1.5%),
+    transparent calc(var(--to) + 1.5%)
+  );
+}
+.golden .alight svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.golden .alight path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.golden .halo {
+  stroke: #ffb648;
+  stroke-width: 19;
+  opacity: 0.6;
+  filter: blur(5px);
+}
+.golden .belly {
+  stroke: #d9722a;
+  stroke-width: 10.5;
+}
+.golden .gold {
+  stroke: #ffc043;
+  stroke-width: 7.5;
+}
+.golden .gold.tip {
+  stroke: none;
+  fill: #ffc043;
+}
+.golden .bulbs {
+  stroke: #fff6d2;
+  stroke-width: 2.8;
+  stroke-dasharray: 3 3.4;
+}
+.golden .horns {
+  fill: #ffe9a6;
+}
+.golden .water {
+  stroke: #ffdc85;
+  stroke-width: 2;
+  opacity: 0.8;
+}
+
+/* Who is farther is behind. */
+.golden .granny {
+  z-index: 1;
+}
+.golden .lead {
+  z-index: 2;
+}
+.golden .mate {
+  z-index: 2;
+}
+.golden :is(.copies, .back) {
+  z-index: 3;
+}
+.golden .keeper {
+  z-index: 6;
+}
+.golden .lead {
+  --trousers: #fbe3c4;
+}
+.golden .copies {
+  --trousers: #2f3f63;
+}
+.golden .granny {
+  --trousers: #7c4a63;
+}
+.golden .mate {
+  --trousers: #35305c;
+}
+.golden .lit {
+  fill: #ffcf73;
+  opacity: calc(var(--light) * 0.6);
+}
+.golden .copies .lit {
+  fill: #ffc861;
+}
+.golden .mate .lit {
+  fill: #ffa58a;
+}
+.golden .shoes {
+  stroke: #fff0d6;
+  stroke-width: 5;
+}
+.golden .granny .shoes {
+  stroke: #a03f45;
+}
+.golden .smile {
+  stroke-width: 1.2;
+}
+.golden .pack {
+  fill: #f3b23c;
+}
+.golden .straps {
+  stroke: #c9822a;
+  stroke-width: 2.6;
+}
+.golden .pocket {
+  stroke: #b06f1f;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.golden .silk {
+  fill: #d8442f;
+}
+.golden .silk.bright {
+  fill: #ef6240;
+}
+.golden .rib {
+  stroke: #9d2f2a;
+  stroke-width: 0.7;
+}
+.golden .keeper {
+  --fur: #d98f4e;
+}
+.golden .keeper .stripes {
+  stroke: #ab6330;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.golden .keeper .tail {
+  stroke: #c3783c;
+  stroke-width: 5;
+  stroke-linecap: round;
+  animation: none;
+}
+.golden .box {
+  fill: #2f8f95;
+}
+.golden .gloss {
+  stroke: #ffd08a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.golden .handle {
+  stroke: #1f5f6d;
+  stroke-width: 3.4;
+}
+.golden :is(.rim, .cone, .cones) {
+  stroke: #1f4a5c;
+  stroke-width: 17;
+  stroke-linecap: round;
+}
+.golden .cone {
+  stroke: #e58a3f;
+  stroke-width: 11.6;
+}
+.golden .cones {
+  stroke: #ffcf74;
+  stroke-width: 10;
+}
+.golden .note.one {
+  transform: translate(-14px, -36px);
+}
+.golden .note.two {
+  transform: translate(10px, -48px);
+}
+.golden .note path {
+  stroke: #7a2f55;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.golden .note ellipse {
+  fill: #7a2f55;
+}
+.golden .leans {
+  transform-origin: 0 -41px;
+}
+/* The still picture: all dance. */
+.golden :is(.comes, .aside) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .golden .company {
+    --step: 0.55s;
+  }
+  .golden .copies {
+    --late: 0.1s;
+  }
+  .golden .granny {
+    --late: 0.06s;
+  }
+  .golden .mate {
+    --late: 0.03s;
+  }
+  .golden .back {
+    --late: 0.08s;
+  }
+  .golden :where(.dances, .comes, .ahead, .aside, .guest),
+  .golden .guest .comes .casts,
+  .golden .guest .comes .cast,
+  .golden .comes .right,
+  .golden .comes .right .hand {
+    animation: var(--loop) linear var(--from) infinite;
+  }
+  /* The steps are the same, four beats; the hands have a phrase. */
+  .golden :is(.leans, .thigh, .shin) {
+    animation: golden-leans 2.4s linear calc(var(--from) + var(--late, 0s))
+      infinite;
+  }
+  .golden .dances :is(.left, .right, .hand, .fan) {
+    animation: golden-fan 9.6s cubic-bezier(0.333, 0, 0.667, 1)
+      calc(var(--from) + var(--late, 0s)) infinite;
+  }
+  .golden .copies .dances :is(.left, .right, .hand) {
+    animation-duration: 19.2s;
+  }
+  .golden .comes :is(.right, .right .hand) {
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 1);
+  }
+  .golden .company[data-stands] :is(.friend, .arm) {
+    animation: none;
+  }
+  .golden .thigh.a {
+    animation-name: golden-thigh-a;
+  }
+  .golden .thigh.a .shin {
+    animation-name: golden-shin-a;
+  }
+  .golden .thigh.b {
+    animation-name: golden-thigh-b;
+  }
+  .golden .thigh.b .shin {
+    animation-name: golden-shin-b;
+  }
+  .golden .guest .dances {
+    animation-name: golden-dances;
+  }
+  .golden .comes {
+    animation-name: golden-walks;
+  }
+  .golden .comes .ahead {
+    animation-name: golden-ahead;
+  }
+  .golden .comes .aside {
+    animation-name: golden-aside;
+  }
+  .golden .comes .right {
+    animation-name: golden-bye;
+  }
+  .golden .comes .right .hand {
+    animation-name: golden-bye-end;
+  }
+  .golden .lead .dances .left {
+    animation-name: golden-lead-left;
+  }
+  .golden .lead .dances .left .hand {
+    animation-name: golden-lead-left-end;
+  }
+  .golden .lead .dances .right {
+    animation-name: golden-lead-right;
+  }
+  .golden .lead .dances .right .hand {
+    animation-name: golden-lead-right-end;
+  }
+  .golden .copies .dances .left {
+    animation-name: golden-copies-left;
+  }
+  .golden .copies .dances .left .hand {
+    animation-name: golden-copies-left-end;
+  }
+  .golden .copies .dances .right {
+    animation-name: golden-copies-right;
+  }
+  .golden .copies .dances .right .hand {
+    animation-name: golden-copies-right-end;
+  }
+  .golden .granny .dances .left {
+    animation-name: golden-granny-left;
+  }
+  .golden .granny .dances .left .hand {
+    animation-name: golden-granny-left-end;
+  }
+  .golden .granny .dances .right {
+    animation-name: golden-granny-right;
+  }
+  .golden .granny .dances .right .hand {
+    animation-name: golden-granny-right-end;
+  }
+  .golden .mate .dances .left {
+    animation-name: golden-mate-left;
+  }
+  .golden .mate .dances .left .hand {
+    animation-name: golden-mate-left-end;
+  }
+  .golden .mate .dances .right {
+    animation-name: golden-mate-right;
+  }
+  .golden .mate .dances .right .hand {
+    animation-name: golden-mate-right-end;
+  }
+  .golden .back .dances .left {
+    animation-name: golden-back-left;
+  }
+  .golden .back .dances .left .hand {
+    animation-name: golden-back-left-end;
+  }
+  .golden .back .dances .right {
+    animation-name: golden-back-right;
+  }
+  .golden .back .dances .right .hand {
+    animation-name: golden-back-right-end;
+  }
+  .golden .copies.guest {
+    animation-name: golden-copies;
+  }
+  .golden .copies.guest .comes .casts {
+    animation-name: golden-dark-copies;
+  }
+  .golden .copies.guest .comes .cast {
+    animation-name: golden-cast-copies;
+  }
+  .golden .granny.guest {
+    animation-name: golden-granny;
+  }
+  .golden .granny.guest .comes .casts {
+    animation-name: golden-dark-granny;
+  }
+  .golden .granny.guest .comes .cast {
+    animation-name: golden-cast-granny;
+  }
+  .golden .back.guest {
+    animation-name: golden-back;
+  }
+  .golden .back.guest .comes .casts {
+    animation-name: golden-dark-back;
+  }
+  .golden .back.guest .comes .cast {
+    animation-name: golden-cast-back;
+  }
+  .golden .cones {
+    animation: golden-beat 0.6s ease-out var(--from) infinite;
+  }
+  .golden .note {
+    animation: golden-note 4.8s linear var(--from) infinite;
+  }
+  .golden .note.one {
+    --x: -8px;
+    --dx: -9px;
+  }
+  .golden .note.two {
+    --x: 10px;
+    --dx: 7px;
+    animation-delay: calc(var(--from) - 2.4s);
+  }
+  .golden .watches {
+    transform-origin: 0 -32px;
+    animation: golden-cat 1.2s ease-in-out var(--from) infinite alternate;
+  }
+  .golden .hangs {
+    transform-origin: 0 0;
+    animation: golden-tail 1.2s ease-in-out var(--from) infinite alternate;
+  }
+  .golden .alight {
+    animation: golden-glow 2.4s ease-in-out infinite alternate;
+  }
+}

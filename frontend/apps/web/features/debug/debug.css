@@ -1,0 +1,85 @@
+.debug {
+  position: fixed;
+  z-index: 40;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  color: #f4f6f7;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.debug button {
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 10px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  background: #343b42;
+  border: 1px solid #6b757e;
+  border-radius: 8px;
+  transition: none;
+}
+.debug button[aria-pressed="true"] {
+  color: #171a1c;
+  background: #ffcd57;
+  border-color: #ffcd57;
+}
+.debug button:disabled {
+  opacity: 0.45;
+}
+.debug .debug-toggle {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: #171a1c;
+  border-radius: 50%;
+}
+.debug .debug-toggle[data-changed] {
+  color: #171a1c;
+  background: #ffcd57;
+}
+.debug-body {
+  display: grid;
+  gap: 12px;
+  width: 330px;
+  max-width: 100%;
+  max-height: calc(100dvh - 80px);
+  padding: 14px;
+  overflow-y: auto;
+  background: #171a1c;
+  border-radius: 14px;
+}
+.debug :is(fieldset, .debug-end) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.debug legend {
+  margin-bottom: 5px;
+  padding: 0;
+  font-weight: 700;
+}
+.debug label {
+  font-weight: 700;
+}
+.debug input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 0;
+  accent-color: #ffcd57;
+}
+.debug input[data-off]:not(:focus-visible) {
+  opacity: 0.4;
+}
+.debug small {
+  color: #c3cad0;
+}

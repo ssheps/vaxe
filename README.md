@@ -23,7 +23,7 @@ make check
 | --- | --- |
 | [localhost:8080](http://localhost:8080/) | Next.js, стартовая страница |
 | [localhost:8080/api/health](http://localhost:8080/api/health) | Проверка HTTP через Nginx и Symfony |
-| [Пульс Нячанга](http://localhost:8080/api/v1/cities/nha-trang/notes) | До трёх заметок из PostgreSQL. Фикстуры создают три демозаписи. |
+| [Заметки города](http://localhost:8080/api/v1/cities/nha-trang/notes) | До трёх заметок из PostgreSQL. Фикстуры создают только города, заметок в них нет. |
 | [localhost:8081](http://localhost:8081/) | Kafbat UI для локальной Kafka |
 
 Порты можно изменить через `HTTP_PORT` и `KAFKA_UI_PORT` в корневом файле

@@ -1,32 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useLanguage } from "../../i18n/language";
+import { keep, type Kept } from "./kept-city";
 import {
   locationRequest,
   measurement,
   parseDecision,
   parseDirectory,
-  type City,
   type Option,
 } from "./locations";
-const storedId = "vaxe.manual-city.v1";
-function remember(id: number | null) {
-  try {
-    if (id === null) sessionStorage.removeItem(storedId);
-    else sessionStorage.setItem(storedId, String(id));
-  } catch {
-    /* selection still works in memory */
-  }
-}
-export function hasStoredCity() {
-  try {
-    return sessionStorage.getItem(storedId) !== null;
-  } catch {
-    return false;
-  }
-}
-export function useLocation() {
+
+/** A kept city is shown at once and checked with the server meanwhile. */
+export function useLocation(kept: Kept | null) {
   const { locale } = useLanguage();
-  const [selected, select] = useState<City | null>(null);
+  const [selected, select] = useState(kept?.city ?? null);
   const [options, list] = useState<Option[]>([]);
   const [state, update] = useState<
     | "loading"
@@ -38,6 +24,8 @@ export function useLocation() {
     | "busy"
   >("loading");
   const active = useRef<AbortController | null>(null);
+  const unchecked = useRef(kept?.city.id);
+  const [byHand, choice] = useState(kept !== null);
   const begin = useCallback(() => {
     active.current?.abort();
     const ctrl = new AbortController();
@@ -46,7 +34,7 @@ export function useLocation() {
   }, []);
   const reset = useCallback(() => {
     begin();
-    remember(null);
+    keep(null);
     select(null);
     update("choose");
   }, [begin]);
@@ -64,7 +52,9 @@ export function useLocation() {
         if (signal.aborted) return;
         if (input.source === "manual" && result && result.id !== input.cityId)
           throw new TypeError("Unexpected city");
-        remember(input.source === "manual" && result ? result.id : null);
+        unchecked.current = undefined;
+        choice(input.source === "manual");
+        if (!result) keep(null);
         select(result);
         if (!result && input.source === "manual") {
           const cities = parseDirectory(await locationRequest(locale, signal));
@@ -78,20 +68,20 @@ export function useLocation() {
     [locale],
   );
   const refresh = useCallback(
-    async (signal: AbortSignal, restore: boolean) => {
+    async (signal: AbortSignal) => {
       try {
         const cities = parseDirectory(await locationRequest(locale, signal));
         if (signal.aborted) return;
         list(cities);
-        let id = 0;
-        try {
-          if (restore) id = Number(sessionStorage.getItem(storedId));
-        } catch {
-          /* optional */
+        const cityId = unchecked.current;
+        if (cityId && cities.some((c) => c.id === cityId))
+          return await resolve({ source: "manual", cityId }, signal);
+        if (cityId) {
+          unchecked.current = undefined;
+          keep(null);
+          select(null);
         }
-        if (cities.some((c) => c.id === id))
-          await resolve({ source: "manual", cityId: id }, signal);
-        else update(cities.length ? "choose" : "empty");
+        update(cities.length ? "choose" : "empty");
       } catch {
         if (!signal.aborted) update("failure");
       }
@@ -100,16 +90,21 @@ export function useLocation() {
   );
   const previousLocale = useRef(locale);
   useEffect(() => {
-    if (selected && previousLocale.current === locale) return;
+    if (selected && !unchecked.current && previousLocale.current === locale)
+      return;
     previousLocale.current = locale;
     const signal = begin();
     void Promise.resolve().then(() => {
-      if (!signal.aborted) void refresh(signal, !selected);
+      if (!signal.aborted) void refresh(signal);
     });
     return () => active.current?.abort();
   }, [begin, refresh, selected, locale]);
   const current = selected && options.find((c) => c.id === selected.id);
-  const city = selected && current ? { ...selected, ...current } : null;
+  // Before the directory is here only a kept city can be shown.
+  const city =
+    selected && (current || !options.length)
+      ? { ...selected, ...current }
+      : null;
   const title = city?.name;
   useEffect(() => {
     document.title = title ? title + " · vaxe" : "vaxe";
@@ -135,11 +130,12 @@ export function useLocation() {
   }
   return {
     city,
+    byHand,
     reset,
     state,
     options,
     choose,
     locate,
-    retry: () => void refresh(begin(), false),
+    retry: () => void refresh(begin()),
   };
 }

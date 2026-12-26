@@ -1,0 +1,343 @@
+@import "./night-motion.css";
+
+.geo-plan .night {
+  --dark: #0c1027;
+  --gleam: #8ea6c6;
+  --trousers: #33457a;
+  --skin: #d99a6c;
+}
+.night .gleam {
+  opacity: 0.45;
+}
+.night .hat {
+  fill: color-mix(in srgb, #f3dfab calc(var(--light) * 100%), var(--dark));
+}
+.night .hat-shade {
+  fill: color-mix(in srgb, #cfa96a calc(var(--light) * 100%), var(--dark));
+}
+.night .ribbon {
+  stroke: color-mix(in srgb, #b9493a calc(var(--light) * 100%), var(--dark));
+  stroke-width: 1.2;
+}
+/* Stripes throw the light of a lamp back. */
+.night .band {
+  fill: color-mix(in srgb, #fffbe6 calc(var(--light) * 100%), var(--dark));
+}
+.night .wood {
+  stroke: color-mix(in srgb, #dbb76c calc(var(--light) * 100%), var(--dark));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.night .twigs {
+  fill: color-mix(in srgb, #b98744 calc(var(--light) * 100%), var(--dark));
+}
+.night .keeper {
+  transform: translate(806px, 320px);
+}
+.night :is(.pet, .cat) {
+  --fur: #bd8d5f;
+}
+.night .fingers {
+  fill: none;
+  stroke: color-mix(
+    in srgb,
+    var(--skin) calc(var(--light) * 100%),
+    var(--dark)
+  );
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  transform: scaleY(0);
+}
+.night .lids {
+  fill: none;
+  stroke: #4a2f2a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0;
+}
+/* The still picture: she sweeps by the near lamp, the cat waits on the bench. */
+.night :is(.idles, .away, .walks) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The guest arrives when she works by the second lamp. */
+  .night
+    :where(
+      .sweeper,
+      .umbra,
+      .casts,
+      .cast,
+      .sinks,
+      .idles,
+      .idles .stance,
+      .idles .broom,
+      .idles .handle,
+      .idles .twigs,
+      .idles .left,
+      .idles .right,
+      .idles .hand,
+      .busy,
+      .sweeps,
+      .away,
+      .keeper,
+      .walks,
+      .sits,
+      .cat-body,
+      .tail-base,
+      .cat-head,
+      .lids,
+      .haunch,
+      .shank,
+      .idles .fingers,
+      .leaf,
+      .leaf path
+    ) {
+    animation: var(--loop) linear var(--from) infinite;
+  }
+  /* The common steps of all walkers may not win over hers. */
+  .night .sweeper .busy .leg {
+    animation: var(--beat) linear var(--from) infinite;
+  }
+  .night .sweeper .idles .leg {
+    animation: var(--loop) linear var(--from) infinite;
+  }
+  .night .sweeps :is(.broom, .handle, .twigs, .left, .right, .hand) {
+    animation: calc(var(--beat) * 2) linear var(--from) infinite;
+  }
+  .night .away :is(.broom, .handle, .twigs, .left, .right, .hand) {
+    animation: var(--beat) linear var(--from) infinite;
+  }
+  .night .sweeper .friend {
+    animation: none;
+  }
+  .night :is(.sweeper, .umbra) {
+    animation-name: night-works;
+  }
+  .night .casts.a {
+    animation-name: night-dark-sweeper-a;
+  }
+  .night .casts.b {
+    animation-name: night-dark-sweeper-b;
+  }
+  .night .casts.a .cast {
+    animation-name: night-cast-sweeper-a;
+  }
+  .night .casts.b .cast {
+    animation-name: night-cast-sweeper-b;
+  }
+  .night :where(.sinks, .idles .stance) {
+    animation-timing-function: ease-in-out;
+  }
+  .night .sinks {
+    animation-name: night-sit;
+  }
+  .night .idles {
+    animation-name: night-idles;
+  }
+  .night .busy {
+    animation-name: night-busy;
+  }
+  .night .sweeps {
+    animation-name: night-sweeps;
+  }
+  .night .away {
+    animation-name: night-away;
+  }
+  .night .idles .stance {
+    animation-name: night-bend;
+  }
+  .night .sweeper .idles .leg.a {
+    animation-name: night-walk-a;
+  }
+  .night .sweeper .idles .leg.b {
+    animation-name: night-walk-b;
+  }
+  .night .sweeper .busy .leg.a {
+    animation-name: night-step-a;
+  }
+  .night .sweeper .busy .leg.b {
+    animation-name: night-step-b;
+  }
+  .night .sweeps .broom {
+    animation-name: night-sweeps-broom;
+  }
+  .night .sweeps .handle {
+    animation-name: night-sweeps-handle;
+  }
+  .night .sweeps .twigs {
+    animation-name: night-sweeps-twigs;
+  }
+  .night .sweeps .left {
+    animation-name: night-sweeps-left;
+  }
+  .night .sweeps .left .hand {
+    animation-name: night-sweeps-left-hand;
+  }
+  .night .sweeps .right {
+    animation-name: night-sweeps-right;
+  }
+  .night .sweeps .right .hand {
+    animation-name: night-sweeps-right-hand;
+  }
+  .night .away .broom {
+    animation-name: night-away-broom;
+  }
+  .night .away .handle {
+    animation-name: night-away-handle;
+  }
+  .night .away .twigs {
+    animation-name: night-away-twigs;
+  }
+  .night .away .left {
+    animation-name: night-away-left;
+  }
+  .night .away .left .hand {
+    animation-name: night-away-left-hand;
+  }
+  .night .away .right {
+    animation-name: night-away-right;
+  }
+  .night .away .right .hand {
+    animation-name: night-away-right-hand;
+  }
+  .night .idles .broom {
+    animation-name: night-rest-broom;
+  }
+  .night .idles .handle {
+    animation-name: night-rest-handle;
+  }
+  .night .idles .twigs {
+    animation-name: night-rest-twigs;
+  }
+  .night .idles .left {
+    animation-name: night-rest-left;
+  }
+  .night .idles .left .hand {
+    animation-name: night-rest-left-hand;
+  }
+  .night .idles .right {
+    animation-name: night-rest-right;
+  }
+  .night .idles .right .hand {
+    animation-name: night-rest-right-hand;
+  }
+  .night .keeper {
+    animation-name: night-keeper;
+  }
+  .night .walks {
+    animation-name: night-cat-walks;
+  }
+  .night .sits {
+    animation-name: night-cat-sits;
+  }
+  /* A slow walk, every foot stays where it stepped; then she lies down. */
+  .night .walks .cat-body {
+    animation-name: night-cat-body;
+  }
+  .night .walks .tail-base {
+    animation-name: night-cat-tail;
+  }
+  .night .cat-head {
+    animation-name: night-cat-head;
+  }
+  .night .lids {
+    animation-name: night-cat-lids;
+  }
+  .night .idles .fingers {
+    animation-name: night-rest-fingers;
+  }
+  .night .haunch.hf {
+    animation-name: night-haunch-hf;
+  }
+  .night .haunch.ff {
+    animation-name: night-haunch-ff;
+  }
+  .night .haunch.hn {
+    animation-name: night-haunch-hn;
+  }
+  .night .haunch.fn {
+    animation-name: night-haunch-fn;
+  }
+  .night .shank.hf {
+    animation-name: night-shank-hf;
+  }
+  .night .shank.ff {
+    animation-name: night-shank-ff;
+  }
+  .night .shank.hn {
+    animation-name: night-shank-hn;
+  }
+  .night .shank.fn {
+    animation-name: night-shank-fn;
+  }
+  .night .walks .tail {
+    animation: tail 1.7s ease-in-out infinite alternate;
+  }
+  .night .l0 {
+    animation-name: night-leaf-0;
+  }
+  .night .l0 path {
+    animation-name: night-turn-0;
+  }
+  .night .l1 {
+    animation-name: night-leaf-1;
+  }
+  .night .l1 path {
+    animation-name: night-turn-1;
+  }
+  .night .l2 {
+    animation-name: night-leaf-2;
+  }
+  .night .l2 path {
+    animation-name: night-turn-2;
+  }
+  .night .l3 {
+    animation-name: night-leaf-3;
+  }
+  .night .l3 path {
+    animation-name: night-turn-3;
+  }
+  .night .l4 {
+    animation-name: night-leaf-4;
+  }
+  .night .l4 path {
+    animation-name: night-turn-4;
+  }
+  .night .l5 {
+    animation-name: night-leaf-5;
+  }
+  .night .l5 path {
+    animation-name: night-turn-5;
+  }
+  .night .l6 {
+    animation-name: night-leaf-6;
+  }
+  .night .l6 path {
+    animation-name: night-turn-6;
+  }
+  .night .l7 {
+    animation-name: night-leaf-7;
+  }
+  .night .l7 path {
+    animation-name: night-turn-7;
+  }
+  .night .l8 {
+    animation-name: night-leaf-8;
+  }
+  .night .l8 path {
+    animation-name: night-turn-8;
+  }
+  .night .l9 {
+    animation-name: night-leaf-9;
+  }
+  .night .l9 path {
+    animation-name: night-turn-9;
+  }
+  .night .l10 {
+    animation-name: night-leaf-10;
+  }
+  .night .l10 path {
+    animation-name: night-turn-10;
+  }
+}

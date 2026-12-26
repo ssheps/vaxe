@@ -20,9 +20,7 @@ export function CityPreview({
   const { locale, t, translate } = useLanguage();
   const { notes, status, retry } = feed;
   const { demo, update, damaged, offline } = useDemo(
-    city.slug === "nha-trang"
-      ? "vaxe.nhatrang.preview-v1"
-      : "vaxe.city." + city.id + ".v1",
+    "vaxe.city." + city.id + ".v1",
   );
   const [panel, setPanel] = useState<Panel | null>(null);
   const [filters, setFilters] = useState(clearFilters);

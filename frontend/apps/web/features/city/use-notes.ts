@@ -1,5 +1,6 @@
 import type { Locale } from "../../i18n/messages";
 import { useEffect, useState } from "react";
+import type { Debug } from "../debug/debug";
 import { parseNotes, type Note } from "./model";
 
 export type Feed =
@@ -21,6 +22,7 @@ export function useNotes(
   locale: Locale,
   slug: string,
   unavailable: () => void,
+  quiet = false,
 ) {
   const [feed, setFeed] = useState<Feed & { locale: Locale }>({
     ...loading,
@@ -29,7 +31,7 @@ export function useNotes(
   const [attempt, setAttempt] = useState(0);
   // What the city is known to hold. It survives a language change, and a failure never means empty.
   const [content, setContent] = useState<"unknown" | "empty" | "notes">(
-    "unknown",
+    quiet ? "empty" : "unknown",
   );
   useEffect(() => {
     const controller = new AbortController();
@@ -56,4 +58,18 @@ export function useNotes(
     setAttempt((n) => n + 1);
   }
   return { ...(feed.locale === locale ? feed : loading), content, retry };
+}
+
+/** Shows a state that is hard to catch on a working stand. */
+export function debugFeed(
+  mode: Debug["feed"],
+  feed: ReturnType<typeof useNotes>,
+): ReturnType<typeof useNotes> {
+  const { retry } = feed;
+  if (mode === "real") return feed;
+  if (mode === "empty")
+    return { status: "ready", notes: [], content: "empty", retry };
+  return mode === "loading"
+    ? { status: "loading", notes: [], content: "unknown", retry }
+    : { status: "error", notes: [], content: "notes", retry };
 }

@@ -1057,12 +1057,14 @@
     justify-content: center;
   }
   .geo-plan {
-    min-height: 380px;
+    min-height: 440px;
   }
   .geo-plan .intro {
-    width: 56%;
+    width: 58%;
     display: grid;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 16px;
   }
   .geo-plan .intro p {
     margin: 0;
@@ -1084,12 +1086,6 @@
   .geo-plan .soft[aria-pressed="true"] {
     background: var(--ink);
     color: white;
-  }
-  .geo-plan textarea {
-    width: 100%;
-    font: inherit;
-    border-radius: 16px;
-    padding: 14px;
   }
   .daylight {
     display: flex;
@@ -1120,7 +1116,7 @@
     background: linear-gradient(#c4400f 0 0) 0 / var(--at) 100% no-repeat
       #164b4d33;
   }
-  .geo-plan[data-light] .panorama:not([data-photo]) {
+  .geo-plan[data-light] .panorama:not([data-photo], .promenade) {
     mask-image: none;
   }
   .geo-plan[data-light] {
@@ -1209,20 +1205,27 @@
     .happy {
     opacity: 1;
   }
+  /* Browsers disagree about the back of a turning drawing, so the sides change
+     places in the middle of the turn. */
   .moon .face {
     position: relative;
     display: block;
     width: 100%;
     height: 100%;
-    transform-style: preserve-3d;
   }
   .moon svg {
     position: absolute;
     inset: 0;
-    backface-visibility: hidden;
   }
   .moon svg:last-child {
-    transform: rotateY(180deg);
+    transform: scaleX(-1);
+  }
+  .moon svg:last-child,
+  [data-smiling] .moon svg:first-child {
+    opacity: 0;
+  }
+  [data-smiling] .moon svg:last-child {
+    opacity: 1;
   }
   [data-smiling] .moon .face {
     transform: rotateY(180deg);
@@ -1247,16 +1250,23 @@
     pointer-events: none;
     opacity: 0;
   }
-  .geo-plan.waiting::after {
+  .geo-plan.waiting:not([data-place])::after {
     opacity: 1;
   }
-  .geo-plan.waiting > * {
+  .geo-plan.waiting > :not(.backdrop) {
     visibility: hidden;
+  }
+  /* A city that came with the page is not covered: only the star flies over it. */
+  &:has(.geo-plan[data-light]:not(.waiting)) .brand-intro > span {
+    display: none;
   }
   @media (prefers-reduced-motion: no-preference) {
     .moon .face,
     .sun-rays {
       transition: transform 0.65s cubic-bezier(0.25, 1.4, 0.4, 1);
+    }
+    .moon svg {
+      transition: opacity 0s 0.16s;
     }
     [data-smiling] .sun-rays {
       transform: rotate(135deg);
@@ -1270,20 +1280,235 @@
       animation: city-glow 2.4s linear infinite;
     }
   }
+  .geo-plan h1:focus,
+  .first-note h2:focus {
+    outline: none;
+  }
+  /* The rail runs under the card's own margin, so cards melt into the scene and
+     leave through the edge instead of being cut by an invisible line. */
+  .ideas {
+    --side: clamp(32px, 3.7vw, 50px);
+    --fade: clamp(44px, 11vw, 160px);
+    width: 100%;
+  }
+  .ideas ul {
+    display: flex;
+    gap: 10px;
+    margin: 0 calc(var(--side) * -1);
+    padding: 4px var(--fade) 4px var(--side);
+    scroll-padding: 0 var(--fade) 0 var(--side);
+    mask-image:
+      linear-gradient(to right, transparent, #000 var(--side)),
+      linear-gradient(
+        to left,
+        transparent,
+        rgb(0 0 0 / 0.03) calc(var(--fade) * 0.14),
+        rgb(0 0 0 / 0.12) calc(var(--fade) * 0.3),
+        rgb(0 0 0 / 0.32) calc(var(--fade) * 0.48),
+        rgb(0 0 0 / 0.6) calc(var(--fade) * 0.66),
+        rgb(0 0 0 / 0.86) calc(var(--fade) * 0.84),
+        #000 var(--fade)
+      );
+    mask-composite: intersect;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .ideas li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .idea {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 158px;
+    height: 136px;
+    padding: 16px;
+    border-radius: 20px;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 750;
+    line-height: 1.2;
+    color: var(--ink);
+    background: #fff9e5;
+  }
+  .idea svg {
+    width: 26px;
+    height: 26px;
+    color: #164b4d;
+  }
+  .idea small {
+    margin-top: auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: #424033;
+  }
+  .idea.sit {
+    background: #f9cfa9;
+  }
+  .idea.games {
+    background: #cfe7de;
+  }
+  .idea.coffee {
+    background: #f7e0cf;
+  }
+  .idea.dawn {
+    background: #e5e0f7;
+  }
+  .idea.yoga {
+    background: #fbe3a4;
+  }
+  .idea-arrows {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 0;
+  }
+  .idea-arrows button {
+    border: 1px solid currentColor;
+  }
+  .event-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 520px;
+  }
+  .event-form label,
+  .event-form legend {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .event-form label {
+    display: grid;
+    gap: 6px;
+  }
+  .event-form :is(input, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 16px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 550;
+    color: var(--ink);
+    background: white;
+    border: 1px solid #7d8f88;
+    border-radius: 16px;
+    resize: vertical;
+  }
+  .event-form fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  .event-form legend {
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  .event-form small,
+  .first-note small,
+  .event-card small {
+    font-size: 13px;
+    line-height: 1.4;
+    color: inherit;
+  }
+  .event-form [role="alert"],
+  .event-form [role="status"] p {
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .event-form [role="alert"] {
+    color: #a3271b;
+  }
+  .event-form :is([role="alert"], [role="status"]):empty {
+    display: none;
+  }
+  :is([data-light="predawn"], [data-light="evening"], [data-light="night"])
+    .event-form
+    [role="alert"] {
+    color: #ffd3a8;
+  }
+  .event-row {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .event-inline {
+    display: flex;
+    gap: 8px;
+  }
+  .event-card {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    max-width: 420px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    color: var(--ink);
+    background: #fff9e5;
+  }
+  .event-card strong {
+    font-size: 19px;
+  }
+  .text-button {
+    min-height: 32px;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .first-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: inherit;
+  }
+  .first-note,
   .city-request {
     display: grid;
-    grid-template-columns: 1fr minmax(0, 480px);
-    align-items: center;
-    gap: 20px 40px;
-    padding: 28px clamp(32px, 3.7vw, 50px);
+    align-content: start;
+    gap: 16px;
+    padding: 28px clamp(24px, 2.6vw, 36px);
     border-radius: 28px;
+  }
+  .first-note {
+    background: #f7e0cf;
+  }
+  .first-note .event-form {
+    max-width: none;
+  }
+  .first-note label {
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  .first-note blockquote {
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: #fff9e5;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .first-note .soft {
+    background: transparent;
+    border-color: #7b5a45;
+  }
+  .city-request {
     background: #d8ece5;
   }
+  .first-note h2,
   .city-request h2 {
     font-size: clamp(22px, 2.2vw, 28px);
     line-height: 1.2;
     text-wrap: balance;
   }
+  .first-note h2:lang(vi),
   .city-request h2:lang(vi) {
     line-height: 1.35;
   }
@@ -1341,15 +1566,125 @@
     }
     .geo-plan {
       --to: 180deg;
-      min-height: 480px;
+      min-height: 520px;
+      align-items: flex-start;
     }
-    .city-request {
+    .geo-plan[data-busy] {
+      min-height: 0;
+      padding-bottom: 0;
+    }
+    .geo-plan[data-busy] .panorama {
+      display: none;
+    }
+    .geo-plan[data-busy] .intro {
+      padding-bottom: 22px;
+    }
+    .first-steps {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .first-note,
+    .city-request {
       padding: 22px 16px;
       border-radius: 22px;
     }
+    .ideas {
+      --side: 16px;
+    }
+    .idea {
+      width: 142px;
+      height: 128px;
+      padding: 14px;
+      font-size: 15px;
+    }
+    .event-row {
+      grid-template-columns: 142px minmax(0, 1fr);
+    }
     .city-request .primary {
       flex: 1 1 100%;
+    }
+  }
+  /* On a phone the part of the day is the picture: the scene fills the top of the
+     card with the clock in its sky, and what to do lies on a sheet under it. */
+  @media (max-width: 760px) {
+    .geo-plan[data-light]:not([data-busy]) {
+      --scene: max(250px, 62vw, min(50svh, 96vw));
+      --sheet: color-mix(in srgb, var(--a) 45%, #fffdf8);
+      min-height: calc(var(--scene) + 230px);
+      padding-bottom: 18px;
+      background-size: 100% calc(var(--scene) * 0.6);
+      background-repeat: no-repeat;
+      background-color: var(--sheet);
+      .panorama {
+        inset: 0 0 auto;
+        height: var(--scene);
+        mask-image: none;
+      }
+      .intro {
+        gap: 10px;
+        padding-top: 14px;
+      }
+      .intro::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: calc(var(--scene) - 20px) 0 0;
+        border-radius: 22px 22px 0 0;
+        background: var(--sheet);
+      }
+      .daylight {
+        align-items: flex-start;
+        height: calc(var(--scene) - 26px);
+        gap: 9px;
+      }
+      /* The sky is free up to the leaves of the palm. */
+      .daylight > div {
+        max-width: 35vw;
+        padding-top: 3px;
+      }
+      .daylight strong {
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+      .daylight-bar {
+        max-width: 112px;
+      }
+      .sky {
+        width: 42px;
+        height: 42px;
+      }
+      .scene-pause {
+        top: calc(var(--scene) - 62px);
+        bottom: auto;
+      }
+      .ideas {
+        margin-top: 4px;
+      }
+      .intro > p {
+        text-wrap: balance;
+      }
+      /* A finger moves the cards itself. */
+      .idea-arrows {
+        display: none;
+      }
+    }
+    @media (max-width: 355px) {
+      .geo-plan[data-light]:not([data-busy]) {
+        .sky {
+          width: 32px;
+          height: 32px;
+        }
+        .daylight strong {
+          font-size: 13px;
+        }
+        .daylight small {
+          font-size: 12px;
+        }
+      }
+    }
+    :is([data-light="predawn"], [data-light="evening"], [data-light="night"]) {
+      &.geo-plan:not([data-busy]) {
+        --sheet: var(--a);
+      }
     }
   }
 }

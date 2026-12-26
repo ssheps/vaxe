@@ -47,6 +47,29 @@ export function parseSun(raw: unknown): SunDay | null {
     : null;
 }
 
+/** The same day after it was kept as JSON. */
+export function readSun(raw: unknown): SunDay | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { date, status, sunrise, sunset, dawn, dusk } = raw as Record<
+    string,
+    unknown
+  >;
+  if (typeof date !== "string" || !/^\d{4}-\d\d-\d\d$/.test(date)) return null;
+  if (status === "polar_day" || status === "polar_night")
+    return { status, date };
+  const minute = (v: unknown): v is number =>
+    typeof v === "number" && Number.isInteger(v) && Math.abs(v) <= 2880;
+  const edge = (v: unknown): v is number | null => v === null || minute(v);
+  return status === "normal" &&
+    minute(sunrise) &&
+    minute(sunset) &&
+    sunrise < sunset &&
+    edge(dawn) &&
+    edge(dusk)
+    ? { status, date, sunrise, sunset, dawn, dusk }
+    : null;
+}
+
 export function minutesIn(zone: string, at: Date) {
   const [hour = 0, minute = 0] = new Intl.DateTimeFormat("en-GB", {
     timeZone: zone,
@@ -101,12 +124,4 @@ export function daylight(sun: SunDay | null, clock: number): Daylight {
   if (now < sunrise + soft)
     return at("sunrise", Math.ceil(sunrise + soft - now), progress);
   return at(left <= 120 ? "late" : "day", left, progress);
-}
-
-/** What the light will be when a walk started now is over. */
-export function finish(sun: SunDay, left: number, duration: number) {
-  if (duration <= left || sun.status !== "normal") return "light";
-  return duration <= left + (sun.dusk ?? sun.sunset + 60) - sun.sunset
-    ? "dusk"
-    : "dark";
 }

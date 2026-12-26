@@ -1,4 +1,4 @@
-.PHONY: init docs-export docs-import docs-init docs-migrate migrate fixtures test backend-check frontend-check frontend-e2e up down logs ps check
+.PHONY: init docs-export docs-import docs-init docs-migrate migrate fixtures test backend-check frontend-check frontend-e2e motion up down logs ps check
 
 init:
 	docker compose up -d --build --wait
@@ -66,7 +66,11 @@ frontend-check: translations-check
 	docker compose exec -T frontend pnpm test
 
 frontend-e2e:
-	docker compose run --rm --no-deps -T frontend sh -ec 'cd apps/web && node node_modules/playwright/cli.js install --with-deps --only-shell chromium && node --test tests/*.browser.mjs'
+	docker compose run --rm --no-deps -T frontend sh -ec 'cd apps/web && node node_modules/playwright/cli.js install --with-deps --only-shell chromium webkit firefox && node --test tests/*.browser.mjs'
+
+# make motion DO="check night", make motion DO="film night 1280 46..48/0.1"
+motion:
+	docker compose run --rm --no-deps -T frontend sh -ec 'cd apps/web && node node_modules/playwright/cli.js install --with-deps --only-shell chromium && node art/watch.mjs $(DO)'
 
 check: backend-check frontend-check
 	docker compose exec -T nginx wget -qO- http://127.0.0.1/api/v2/ru/cities/nha-trang/notes | grep -q '"items":'

@@ -1,0 +1,299 @@
+@import "./predawn-motion.css";
+
+@keyframes doze {
+  to {
+    transform: scale(1.02, 1.06);
+  }
+}
+
+.geo-plan .predawn {
+  --dark: #141a3c;
+  --gleam: #cdbfd6;
+  --trousers: #39447a;
+  --skin: #d99a6c;
+}
+.predawn .gleam {
+  opacity: 0.5;
+}
+.predawn .silk {
+  fill: color-mix(in srgb, #e05f3c calc(30% + var(--light) * 70%), var(--dark));
+}
+.predawn .silk.bright {
+  fill: color-mix(in srgb, #f27a50 calc(30% + var(--light) * 70%), var(--dark));
+}
+.predawn :is(.rib, .stick) {
+  stroke: color-mix(
+    in srgb,
+    #a83a2c calc(30% + var(--light) * 70%),
+    var(--dark)
+  );
+  stroke-width: 0.7;
+  stroke-linecap: round;
+}
+.predawn .stick {
+  stroke-width: 2.6;
+}
+.predawn .keeper {
+  transform: translate(788px, 320px) scale(0.5);
+}
+.predawn .pet {
+  --fur: #c4946a;
+}
+.predawn .paw-line {
+  stroke: var(--fur);
+  stroke-width: 5.6;
+  stroke-linecap: round;
+}
+.predawn .lids {
+  stroke: #5d4033;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+/* The still picture: four open fans, the cat sleeps. */
+.predawn :is(.awake, .to-left, .to-right) {
+  opacity: 0;
+}
+/* On a phone the colours go down, and the dawn may not shine from under the river. */
+@media (max-width: 760px) {
+  .geo-plan[data-light="predawn"]:has(.da-nang) {
+    --c: #7b6890;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .predawn .company {
+    --step: 0.6s;
+  }
+  .predawn
+    :where(
+      .company,
+      .casts,
+      .cast,
+      .torso,
+      .foot-a,
+      .foot-b,
+      .left,
+      .right,
+      .hand,
+      .fan,
+      .fan g,
+      .head,
+      .ahead,
+      .to-left,
+      .to-right,
+      .asleep,
+      .awake,
+      .back,
+      .limb
+    ) {
+    animation: var(--loop) linear calc(var(--from) + var(--late, 0s)) infinite;
+  }
+  /* Nobody moves in the very same moment. */
+  .predawn .far :is(.torso, .left, .right, .hand, .fan, .fan g) {
+    --late: 0.14s;
+  }
+  .predawn .near :is(.torso, .left, .right, .hand, .fan, .fan g) {
+    --late: 0.24s;
+  }
+  .predawn .far :is(.foot-a, .foot-b) {
+    --late: 0.14s;
+  }
+  .predawn .near :is(.foot-a, .foot-b) {
+    --late: 0.24s;
+  }
+  .predawn .lead {
+    animation-name: predawn-lead;
+  }
+  .predawn .lead .casts.a {
+    animation-name: predawn-dark-lead-a;
+  }
+  .predawn .lead .casts.a .cast {
+    animation-name: predawn-cast-lead-a;
+  }
+  .predawn .lead .casts.b {
+    animation-name: predawn-dark-lead-b;
+  }
+  .predawn .lead .casts.b .cast {
+    animation-name: predawn-cast-lead-b;
+  }
+  .predawn .lead .ahead {
+    animation-name: predawn-lead-ahead;
+  }
+  .predawn .lead .to-right {
+    animation-name: predawn-lead-right;
+  }
+  .predawn .lead .to-left {
+    animation-name: predawn-lead-left;
+  }
+  .predawn .far {
+    animation-name: predawn-far;
+  }
+  .predawn .far .casts.a {
+    animation-name: predawn-dark-far-a;
+  }
+  .predawn .far .casts.a .cast {
+    animation-name: predawn-cast-far-a;
+  }
+  .predawn .far .casts.b {
+    animation-name: predawn-dark-far-b;
+  }
+  .predawn .far .casts.b .cast {
+    animation-name: predawn-cast-far-b;
+  }
+  .predawn .far .ahead {
+    animation-name: predawn-far-ahead;
+  }
+  .predawn .far .to-right {
+    animation-name: predawn-far-right;
+  }
+  .predawn .far .to-left {
+    animation-name: predawn-far-left;
+  }
+  .predawn .near {
+    animation-name: predawn-near;
+  }
+  .predawn .near .casts.a {
+    animation-name: predawn-dark-near-a;
+  }
+  .predawn .near .casts.a .cast {
+    animation-name: predawn-cast-near-a;
+  }
+  .predawn .near .casts.b {
+    animation-name: predawn-dark-near-b;
+  }
+  .predawn .near .casts.b .cast {
+    animation-name: predawn-cast-near-b;
+  }
+  .predawn .near .ahead {
+    animation-name: predawn-near-ahead;
+  }
+  .predawn .near .to-right {
+    animation-name: predawn-near-right;
+  }
+  .predawn .near .to-left {
+    animation-name: predawn-near-left;
+  }
+  .predawn .guest {
+    animation-name: predawn-guest;
+  }
+  .predawn .guest .casts.a {
+    animation-name: predawn-dark-guest-a;
+  }
+  .predawn .guest .casts.a .cast {
+    animation-name: predawn-cast-guest-a;
+  }
+  .predawn .guest .casts.b {
+    animation-name: predawn-dark-guest-b;
+  }
+  .predawn .guest .casts.b .cast {
+    animation-name: predawn-cast-guest-b;
+  }
+  .predawn .guest .ahead {
+    animation-name: predawn-guest-ahead;
+  }
+  .predawn .guest .to-right {
+    animation-name: predawn-guest-right;
+  }
+  .predawn .torso {
+    animation-name: predawn-knows-torso;
+  }
+  .predawn .foot-a {
+    animation-name: predawn-knows-foot-a;
+  }
+  .predawn .foot-b {
+    animation-name: predawn-knows-foot-b;
+  }
+  .predawn .right {
+    animation-name: predawn-knows-right;
+  }
+  .predawn .right .hand {
+    animation-name: predawn-knows-right-hand;
+  }
+  .predawn .left {
+    animation-name: predawn-knows-left;
+  }
+  .predawn .left .hand {
+    animation-name: predawn-knows-left-hand;
+  }
+  .predawn .fan {
+    animation-name: predawn-knows-fan;
+  }
+  .predawn .fan .blade0 {
+    animation-name: predawn-knows-blade0;
+  }
+  .predawn .fan .blade1 {
+    animation-name: predawn-knows-blade1;
+  }
+  .predawn .fan .blade2 {
+    animation-name: predawn-knows-blade2;
+  }
+  .predawn .fan .blade3 {
+    animation-name: predawn-knows-blade3;
+  }
+  .predawn .fan .blade4 {
+    animation-name: predawn-knows-blade4;
+  }
+  .predawn .guest .torso {
+    animation-name: predawn-learns-torso;
+  }
+  .predawn .guest .foot-a {
+    animation-name: predawn-learns-foot-a;
+  }
+  .predawn .guest .foot-b {
+    animation-name: predawn-learns-foot-b;
+  }
+  .predawn .guest .right {
+    animation-name: predawn-learns-right;
+  }
+  .predawn .guest .right .hand {
+    animation-name: predawn-learns-right-hand;
+  }
+  .predawn .guest .left {
+    animation-name: predawn-learns-left;
+  }
+  .predawn .guest .left .hand {
+    animation-name: predawn-learns-left-hand;
+  }
+  .predawn .guest .fan {
+    animation-name: predawn-learns-fan;
+  }
+  .predawn .guest .fan .blade0 {
+    animation-name: predawn-learns-blade0;
+  }
+  .predawn .guest .fan .blade1 {
+    animation-name: predawn-learns-blade1;
+  }
+  .predawn .guest .fan .blade2 {
+    animation-name: predawn-learns-blade2;
+  }
+  .predawn .guest .fan .blade3 {
+    animation-name: predawn-learns-blade3;
+  }
+  .predawn .guest .fan .blade4 {
+    animation-name: predawn-learns-blade4;
+  }
+  .predawn .near .head {
+    animation-name: predawn-nods;
+  }
+  .predawn .guest .head {
+    animation-name: predawn-nods-back;
+  }
+  .predawn .asleep {
+    animation-name: predawn-cat-sleeps;
+  }
+  .predawn .awake {
+    animation-name: predawn-cat-up;
+  }
+  .predawn .back {
+    animation-name: predawn-cat-back;
+  }
+  .predawn .limb.a {
+    animation-name: predawn-cat-limb-a;
+  }
+  .predawn .limb.b {
+    animation-name: predawn-cat-limb-b;
+  }
+  .predawn .asleep .fur {
+    animation: doze 2.6s ease-in-out infinite alternate;
+  }
+}

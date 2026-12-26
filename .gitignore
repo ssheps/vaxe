@@ -10,3 +10,6 @@ node_modules/
 next-env.d.ts
 
 /.agents/
+
+# storyboards of art/watch.mjs
+/frontend/apps/web/art/film/

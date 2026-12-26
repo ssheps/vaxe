@@ -1,36 +1,34 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import { useLanguage } from "../../i18n/language";
 import { MoonFace, SunFace, MoonSmile } from "./sun-faces";
-import {
-  clockText,
-  finish,
-  minutesIn,
-  type Daylight,
-  type SunDay,
-} from "./sun-model";
+import { clockText, minutesIn, type Daylight, type SunDay } from "./sun-model";
 
-export function useCityMinutes(zone: string | undefined) {
-  const read = () => (zone ? minutesIn(zone, new Date()) : null);
-  const [minutes, set] = useState(read);
-  useEffect(() => {
-    if (!zone) return;
-    const timer = setInterval(() => set(minutesIn(zone, new Date())), 10000);
-    return () => clearInterval(timer);
-  }, [zone]);
-  return minutes;
+const clock = (tick: () => void) => {
+  const timer = setInterval(tick, 10000);
+  return () => clearInterval(timer);
+};
+/** The page is drawn on the server with its time and goes on with the guest's. */
+export function useCityMinutes(zone: string, opened = 0) {
+  const now = useCallback(() => minutesIn(zone, new Date()), [zone]);
+  return useSyncExternalStore(clock, now, () => opened);
 }
 
-/** The light in the city and whether the chosen plan ends before dark. */
+/** How much light the city has left. */
 export function DaylightStrip({
   sun,
   light,
   minutes,
-  duration,
 }: {
   sun: SunDay | null;
   light: Daylight;
-  minutes: number | null;
-  duration: number;
+  minutes: number;
 }) {
   const text = useLanguage().t.sun;
   const [smiling, smile] = useState(false);
@@ -49,7 +47,7 @@ export function DaylightStrip({
       .join(" ");
   }
   function headline() {
-    if (!sun || minutes === null) return "";
+    if (!sun) return "";
     if (sun.status !== "normal")
       return sun.status === "polar_day" ? text.polarDay : text.polarNight;
     if (phase === "predawn") return text.toRise.replace("{time}", span());
@@ -62,10 +60,6 @@ export function DaylightStrip({
       ? text.duskUntil.replace("{time}", clockText(sun.dusk))
       : text.sunriseAt.replace("{time}", clockText(sun.sunrise));
   }
-  const end =
-    sun && (phase === "late" || phase === "golden")
-      ? finish(sun, left, duration)
-      : null;
   const title = headline();
   return (
     <div
@@ -103,19 +97,7 @@ export function DaylightStrip({
             style={{ "--at": progress * 100 + "%" } as CSSProperties}
           />
         )}
-        <small>
-          {end
-            ? {
-                light: text.fitsLight,
-                dusk: text.fitsDusk,
-                dark: text.fitsDark,
-              }[end]
-            : minutes !== null &&
-              (phase === "night" ? text.nightNow : text.now).replace(
-                "{time}",
-                clockText(minutes),
-              )}
-        </small>
+        <small>{text.now.replace("{time}", clockText(minutes))}</small>
       </div>
     </div>
   );

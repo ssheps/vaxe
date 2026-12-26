@@ -61,8 +61,7 @@ final readonly class PostgresLocationDirectory implements LocationDirectory
         }
         $result = [];
         foreach ($rows as $row) {
-            $asset = $row['cover_hash'] ? '/media/city-views/'.$row['cover_hash'].'.webp'
-                : ($row['slug'] === 'nha-trang' ? '/nha-trang.webp' : null);
+            $asset = $row['cover_hash'] ? '/media/city-views/'.$row['cover_hash'].'.webp' : null;
             $result[] = new LocationMatch(
                 $row['id'], $row['slug'], $row['city'], $row['time_zone'], $row['code'], $row['country'],
                 (bool) $row['active'], $row['cover_template'], $asset, (bool) $row['ambiguous'],
