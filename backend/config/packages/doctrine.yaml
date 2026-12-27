@@ -9,7 +9,7 @@ doctrine:
                 # either here or in the DATABASE_URL env var (see .env file)
                 #server_version: '16'
 
-                schema_filter: '~^(?!(?:locality_areas|support_audit|generation_briefs|generation_batches|generation_jobs|generation_inbox|generation_artifacts|city_requests|city_preparations|city_configs|accounts|account_identities|account_sessions|sign_in_codes|photos|events|event_participants|event_comments|event_likes|event_reports|letters|demo_identities|demo_grants|demo_mailboxes|spatial_ref_sys)$)~'
+                schema_filter: '~^(?!(?:locality_areas|support_audit|generation_briefs|generation_batches|generation_jobs|generation_inbox|generation_artifacts|city_requests|city_preparations|city_configs|city_places|accounts|account_identities|account_sessions|sign_in_codes|photos|events|event_participants|event_comments|event_likes|event_reports|letters|demo_identities|demo_grants|demo_mailboxes|spatial_ref_sys)$)~'
                 # A position can occur in a bound PostGIS parameter. Do not record SQL payloads.
                 logging: false
                 profiling: false
