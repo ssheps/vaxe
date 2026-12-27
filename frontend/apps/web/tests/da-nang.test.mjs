@@ -4,7 +4,7 @@ import test from "node:test";
 import { motion } from "../art/motion.mjs";
 import * as cat from "../art/cat.mjs";
 import * as sweeping from "../art/sweeping.mjs";
-import { above, onPicture, pose } from "../features/city/da-nang/camera.ts";
+import { above, onPicture, pose } from "../features/city/scene/camera.ts";
 import * as day from "../features/city/da-nang/day-path.ts";
 import * as evening from "../features/city/da-nang/evening-path.ts";
 import { light, shadow } from "../features/city/da-nang/lamplight.ts";

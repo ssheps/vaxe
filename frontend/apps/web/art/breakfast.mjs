@@ -3,7 +3,7 @@
  * Lengths are units of a drawn person, the feet are at 0, 0 and the third number
  * is how far towards the viewer. Angles are those of CSS: 0 hangs down.
  */
-import { onPicture, smooth } from "../features/city/da-nang/camera.ts";
+import { onPicture, smooth } from "../features/city/scene/camera.ts";
 import {
   FIRST,
   HERE,

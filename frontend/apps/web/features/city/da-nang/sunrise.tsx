@@ -10,7 +10,7 @@ import {
   Profile,
   SleepingCat,
   Swinging,
-} from "./people";
+} from "../scene/people";
 import { Company, Layer, Stage } from "./stage";
 import { actors } from "./sunrise-path.ts";
 import "./sunrise.css";

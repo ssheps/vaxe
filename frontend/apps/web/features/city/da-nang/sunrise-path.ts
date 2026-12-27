@@ -3,7 +3,7 @@
  * bench with their packs, a neighbour on her way from the market gives them bánh
  * mì, a girl runs past. Hands and bread are counted in art/breakfast.mjs.
  */
-import { journey, smooth, type Spot } from "./camera.ts";
+import { journey, smooth, type Spot } from "../scene/camera.ts";
 
 const TURN: [number, number] = [8, 3900];
 const BEHIND: [number, number] = [216, 5700];

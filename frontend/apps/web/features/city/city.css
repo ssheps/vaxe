@@ -1567,10 +1567,13 @@
       flex: 1 1 100%;
     }
   }
-  /* On a phone the part of the day is the picture: the scene fills the top of the
-     card with the clock in its sky, and what to do lies on a sheet under it. */
-  @media (max-width: 760px) {
+  /* On a phone and on an upright tablet the part of the day is the picture: the
+     scene fills the top of the card with the clock in its sky, and what to do lies
+     on a sheet under it. The same widths are in backdrop.tsx. */
+  @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
     .geo-plan[data-light] {
+      --to: 180deg;
+      align-items: flex-start;
       --scene: max(250px, 62vw, min(50svh, 96vw));
       --sheet: color-mix(in srgb, var(--a) 45%, #fffdf8);
       min-height: calc(var(--scene) + 230px);
@@ -1580,10 +1583,12 @@
       background-color: var(--sheet);
       .panorama {
         inset: 0 0 auto;
+        width: 100%;
         height: var(--scene);
         mask-image: none;
       }
       .intro {
+        width: 100%;
         gap: 10px;
         padding-top: 14px;
       }
@@ -1629,6 +1634,27 @@
       /* A finger moves the cards itself. */
       .idea-arrows {
         display: none;
+      }
+    }
+    @media (min-width: 761px) {
+      .geo-plan[data-light] {
+        min-height: calc(var(--scene) + 250px);
+        padding-bottom: 28px;
+        .intro {
+          gap: 14px;
+          padding-top: 24px;
+        }
+        .daylight {
+          height: calc(var(--scene) - 38px);
+          gap: 14px;
+        }
+        .daylight-bar {
+          max-width: 180px;
+        }
+        .sky {
+          width: 60px;
+          height: 60px;
+        }
       }
     }
     @media (max-width: 355px) {

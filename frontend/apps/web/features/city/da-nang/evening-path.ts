@@ -1,5 +1,5 @@
 /** Evening: one friend waits by the lamp, two more come, the three walk away. */
-import { EYE, FAR, FOCUS, LANE, smooth, type Spot } from "./camera.ts";
+import { EYE, FAR, FOCUS, LANE, smooth, type Spot } from "../scene/camera.ts";
 import { light } from "./lamplight.ts";
 
 // Seconds. The cat runs twice while the friends walk once.

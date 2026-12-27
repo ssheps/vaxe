@@ -1,13 +1,6 @@
-import type { ComponentType } from "react";
-import dynamic from "next/dynamic";
-import type { Drawn, Place } from "../places";
+import type { Place } from "../places";
+import { later } from "../scene/later";
 import { blurs } from "./blurs";
-
-type Scene = Promise<{ default: Drawn }>;
-
-/** A guest loads only the scene of this hour. Without it the empty promenade stays. */
-const later = (load: () => Scene): ComponentType<{ left: number }> =>
-  dynamic(() => load().catch(() => ({ default: () => null })), { ssr: false });
 
 export const daNang: Place = {
   blurs,

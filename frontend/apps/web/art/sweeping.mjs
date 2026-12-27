@@ -13,7 +13,7 @@ import {
   onPicture,
   pose,
   smooth,
-} from "../features/city/da-nang/camera.ts";
+} from "../features/city/scene/camera.ts";
 import { LIES } from "./cat.mjs";
 import { lamps, light } from "../features/city/da-nang/lamplight.ts";
 import {

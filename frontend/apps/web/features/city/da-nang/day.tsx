@@ -11,7 +11,7 @@ import {
   Profile,
   Shadow,
   SleepingCat,
-} from "./people";
+} from "../scene/people";
 import { Company, Layer, Stage } from "./stage";
 import "./day.css";
 

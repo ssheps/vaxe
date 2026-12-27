@@ -54,7 +54,7 @@
   opacity: 0;
 }
 /* On a phone the colours go down, and the dawn may not shine from under the river. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   .geo-plan[data-light="predawn"]:has(.da-nang) {
     --c: #7b6890;
   }

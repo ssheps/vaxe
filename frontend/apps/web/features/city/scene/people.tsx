@@ -49,6 +49,23 @@ function Leg({ x, side }: { x: number; side: "a" | "b" }) {
   );
 }
 
+/** A leg with a knee: the thigh hangs from the hip, the shin from the knee. */
+export function BentLeg({ side, x }: { side: "a" | "b"; x: number }) {
+  return (
+    <g transform={`translate(${x} -41)`}>
+      <g className={`thigh ${side}`}>
+        <path className="legs" d="M0 0V18" />
+        <g transform="translate(0 18)">
+          <g className="shin">
+            <path className="legs" d="M0 0V18" />
+            <path className="shoes" d="M0 20.4h.1" />
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
 export function Coat() {
   return (
     <>

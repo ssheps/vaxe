@@ -7,7 +7,7 @@ import {
   Profile,
   Shadows,
   SleepingCat,
-} from "./people";
+} from "../scene/people";
 import { actors } from "./predawn-path.ts";
 import { Company, Layer, Stage } from "./stage";
 import "./predawn.css";

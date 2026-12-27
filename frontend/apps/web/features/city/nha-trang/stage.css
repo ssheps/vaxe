@@ -1,0 +1,64 @@
+@keyframes nha-trang-swash {
+  from {
+    opacity: 0;
+    transform: translate(-11px, -3px);
+  }
+  45%,
+  60% {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+    transform: translate(5px, 1px);
+  }
+}
+/* Whoever comes or hides goes behind the corner bush, whatever his layer. */
+.nha-trang .bush {
+  z-index: 20;
+}
+.nha-trang .swash {
+  fill: var(--foam);
+  opacity: 0.4;
+}
+.nha-trang .shell {
+  fill: #e2402f;
+}
+.nha-trang .limbs {
+  stroke: #b52d2b;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nha-trang .look {
+  stroke: #33241d;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+/* Everybody is barefoot or in sandals. */
+.nha-trang .calf {
+  stroke: var(--skin);
+  stroke-width: 6.6;
+  stroke-linecap: round;
+}
+.nha-trang .shoes {
+  stroke: var(--skin);
+}
+.nha-trang .sole {
+  stroke: #2450a8;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+.nha-trang .strap {
+  stroke: #fff3dc;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The sea breathes on its own, not in step with the people. */
+  .nha-trang .swash {
+    animation: nha-trang-swash 6.4s ease-in-out infinite;
+  }
+  .nha-trang .swash.later {
+    animation-delay: -3.2s;
+  }
+}

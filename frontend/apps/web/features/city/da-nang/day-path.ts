@@ -8,7 +8,7 @@ import {
   near,
   smooth,
   type Spot,
-} from "./camera.ts";
+} from "../scene/camera.ts";
 
 /** The support of the bridge on this bank, in the units of the drawing. */
 export const PIER = { x: 820, width: 18, foot: 241 };

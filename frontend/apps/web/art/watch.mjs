@@ -29,6 +29,13 @@ export const SCENES = {
   golden: { hour: "16:57" },
   golden2: { hour: "17:07", name: "golden", part: 1 },
   golden3: { hour: "17:17", name: "golden", part: 2 },
+  // Nha Trang. Before sunset: 25, 15 and 5 minutes.
+  bathing: { city: "nha-trang", hour: "06:10", name: "sunrise" },
+  mermaid: { city: "nha-trang", hour: "10:00", name: "day" },
+  crossfit: { city: "nha-trang", hour: "02:00", name: "night" },
+  castle: { city: "nha-trang", hour: "17:03", name: "golden" },
+  castle2: { city: "nha-trang", hour: "17:13", name: "golden", part: 1 },
+  castle3: { city: "nha-trang", hour: "17:23", name: "golden", part: 2 },
   // What the hands may not let go of.
   night: {
     hour: "02:00",
@@ -40,14 +47,22 @@ export const SCENES = {
     ],
   },
 };
+const CITIES = {
+  "da-nang": { label: "Дананг · Вьетнам", look: (name) => name },
+  "nha-trang": {
+    label: "Нячанг · Вьетнам",
+    look: (name) => `nha-trang-${name}`,
+  },
+};
 const ORIGIN = process.env.STAND ?? "http://localhost:8080/";
 export const launch = () =>
   chromium.launch({
     args: ["--host-resolver-rules=MAP localhost:8080 nginx:80"],
   });
 
-/** The scene in Da Nang, stopped. */
+/** The scene in its city, stopped. */
 export async function visit(browser, scene, width = 1280) {
+  const { city = "da-nang", name = scene } = SCENES[scene];
   const page = await browser.newPage({
     viewport: { width, height: 900 },
     deviceScaleFactor: width < 700 ? 2 : 1.5,
@@ -57,13 +72,14 @@ export async function visit(browser, scene, width = 1280) {
   await page.goto(ORIGIN);
   await page
     .locator(".picker select")
-    .selectOption({ label: "Дананг · Вьетнам" });
-  const name = SCENES[scene].name ?? scene;
-  await page.locator(`.da-nang.${name}[data-ready]`).waitFor();
+    .selectOption({ label: CITIES[city].label });
+  await page
+    .locator(`.living.${CITIES[city].look(name)}[data-ready]`)
+    .waitFor();
   await page.locator(".brand-intro").waitFor({ state: "hidden" });
   await page.waitForTimeout(900);
   const { loop, from } = await page.evaluate(() => {
-    const css = getComputedStyle(document.querySelector(".da-nang"));
+    const css = getComputedStyle(document.querySelector(".living"));
     const read = (name) => parseFloat(css.getPropertyValue(name));
     return { loop: read("--loop"), from: -read("--from") };
   });
@@ -73,7 +89,7 @@ export async function visit(browser, scene, width = 1280) {
 /** Every movement of the page at one moment of the loop. */
 const seek = (ms) =>
   document
-    .querySelector(".da-nang")
+    .querySelector(".living")
     .getAnimations({ subtree: true })
     .forEach((one) => {
       one.pause();
@@ -83,8 +99,8 @@ const clock = (t, { loop, from }) => ((t - from + loop) % loop) * 1000;
 
 /** Joints, feet and places of everyone, twenty times a second. */
 export async function sample(browser, scene) {
-  const { name = scene, part = 0 } = SCENES[scene];
-  const path = await import(`../features/city/da-nang/${name}-path.ts`);
+  const { city = "da-nang", name = scene, part = 0 } = SCENES[scene];
+  const path = await import(`../features/city/${city}/${name}-path.ts`);
   const actors = path.actors ?? path.casts[part];
   const { page, loop, from } = await visit(browser, scene);
   const step = 0.05;
@@ -117,7 +133,7 @@ export async function sample(browser, scene) {
 
 /** Runs in the page. */
 function measure({ times, held }) {
-  const root = document.querySelector(".da-nang");
+  const root = document.querySelector(".living");
   // Who stands now would stand all the time.
   root
     .querySelectorAll("[data-stands]")
@@ -146,9 +162,9 @@ function measure({ times, held }) {
     const tool = held.find(([hands]) => arm.matches(hands))?.[1];
     const friend = hand.closest(".friend");
     // Someone who turns has two bodies, each with its own arms.
-    const coats = [...friend.querySelectorAll(".coat")];
-    const body =
-      coats.find((coat) => coat.parentElement.contains(arm)) ?? coats[0];
+    let whole = arm.parentElement;
+    while (!whole.querySelector(".coat")) whole = whole.parentElement;
+    const body = whole.querySelector(".coat");
     return {
       hand,
       arm,

@@ -353,19 +353,30 @@ test("unknown cookie defaults to Russian and retry uses selected language", asyn
   await scan(page);
 });
 
-test("Nha Trang starts empty: its own light, the common promenade, no old card", async (t) => {
-  for (const [width, time, phase] of [
-    [390, "02:00", "night"],
-    [390, "10:00", "day"],
-    [1440, "19:30", "evening"],
+test("Nha Trang starts empty: its own light, its own beach, no old card", async (t) => {
+  for (const [width, time, phase, scenes] of [
+    [390, "02:00", "night", 1],
+    [390, "10:00", "day", 1],
+    [1440, "19:30", "evening", 0],
   ]) {
     const page = await open(t, width);
     await page.unroute(endpoint);
     await page.clock.setFixedTime(new Date(`2026-12-20T${time}:00+07:00`));
     await openNhaTrang(page);
-    await page.locator(`.geo-plan[data-light="${phase}"] .promenade`).waitFor();
+    const card = page.locator(`.geo-plan[data-light="${phase}"]`);
+    await card.locator(".backdrop[data-ready]").waitFor();
+    const picture = await card
+      .locator(".scenery")
+      .evaluate((image) => image.currentSrc);
+    const whole = width < 761 ? "-whole" : "";
+    assert.ok(picture.endsWith(`/nha-trang-${phase}${whole}.webp`), picture);
     await page.locator(".idea").first().waitFor();
     assert.equal(await page.locator(".story, .reward").count(), 0);
+    if (scenes) await card.locator(".promenade[data-ready]").waitFor();
+    // Without a scene nothing moves, so there is nothing to stop.
+    assert.equal(await page.locator(".promenade").count(), scenes);
+    if (!scenes)
+      assert.equal(await page.locator(".scene-pause").isVisible(), false);
     assert.equal(await page.title(), "Нячанг · vaxe");
     await scan(page);
   }
@@ -536,6 +547,16 @@ test("the first card follows the daylight of the city", async (t) => {
   await strip.getByText("В городе 16:00").waitFor();
   assert.equal(await strip.locator(".sky").count(), 0);
 });
+
+/** The server knows the sun of today, these scenes need the sun of their own day. */
+async function sunOf(page, sun) {
+  await page.route("**/locations/*", async (route) => {
+    const body = await located(route);
+    await route.fulfill({
+      json: body.city ? { ...body, city: { ...body.city, sun } } : body,
+    });
+  });
+}
 
 async function openDaNang(page) {
   await page.goto(origin);
@@ -754,6 +775,14 @@ for (const [width, height] of [
 
 test("the closer the sunset, the more people dance and the longer the dragon shines", async (t) => {
   const page = await open(t, 1440);
+  await sunOf(page, {
+    date: "2026-12-20",
+    status: "normal",
+    dawn: "2026-12-20T05:45:30+07:00",
+    sunrise: "2026-12-20T06:09:18+07:00",
+    sunset: "2026-12-20T17:19:45+07:00",
+    dusk: "2026-12-20T17:43:30+07:00",
+  });
   await page.clock.setFixedTime(new Date("2026-12-20T16:52:00+07:00"));
   await openDaNang(page);
   const seen = async () => {
@@ -778,6 +807,202 @@ test("the closer the sunset, the more people dance and the longer the dragon shi
   assert.ok(found[0].share < 0.3 && found[2].share > 0.8);
   assert.ok(found[0].share < found[1].share);
 });
+
+test("at sunrise in Nha Trang the still picture tells the story", async (t) => {
+  const page = await open(t, 390);
+  await page.unroute(endpoint);
+  await page.clock.setFixedTime(new Date("2026-12-23T06:15:00+07:00"));
+  await openNhaTrang(page);
+  const scene = page.locator(".nha-trang-sunrise[data-ready]");
+  await scene.waitFor();
+  assert.equal(await scene.locator(".company").count(), 4);
+  // He stands in the sea and does not dare, both sandals wait on the sand.
+  const shown = await scene.evaluate((el) => {
+    const seen = (name) =>
+      window.getComputedStyle(el.querySelector(name)).opacity === "1";
+    return {
+      sandals: [".sandals .slipper.a", ".sandals .slipper.b"].filter(seen),
+      others: [".hero .slipper.a", ".loot", ".dropped", ".drops"].filter(seen),
+      heads: [".ahead", ".seaward", ".landward"].filter(seen),
+    };
+  });
+  assert.deepEqual(shown, {
+    sandals: [".sandals .slipper.a", ".sandals .slipper.b"],
+    others: [],
+    heads: [".seaward"],
+  });
+  const box = (name) => scene.locator(name).first().boundingBox();
+  // No crab yet: it is behind the bush.
+  const [crab, bush] = [await box(".crab"), await box(".bush")];
+  assert.ok(crab.x > bush.x);
+});
+
+test("by day in Nha Trang the still picture shows a whole mermaid", async (t) => {
+  const page = await open(t, 390);
+  await page.unroute(endpoint);
+  await page.clock.setFixedTime(new Date("2026-12-23T10:00:00+07:00"));
+  await openNhaTrang(page);
+  const scene = page.locator(".nha-trang-day[data-ready]");
+  await scene.waitFor();
+  assert.equal(await scene.locator(".company").count(), 3);
+  assert.equal(
+    await scene.evaluate((el) =>
+      [".hero .walks", ".hero .works"]
+        .map((one) => window.getComputedStyle(el.querySelector(one)).opacity)
+        .join(),
+    ),
+    "0,1",
+  );
+  const box = (name) => scene.locator(name).first().boundingBox();
+  const [fin, hero, crab, buried] = [
+    await box(".grows"),
+    await box(".hero .works"),
+    await box(".crab"),
+    await box(".buried .people"),
+  ];
+  assert.ok(fin.height > 12 && fin.x + fin.width < hero.x + 12);
+  // The crab is on the belly, and the whole mermaid is in the picture.
+  assert.ok(crab.y + crab.height < buried.y + buried.height - 4);
+  assert.ok(buried.x > 40 && hero.x + hero.width < 380);
+});
+
+test("at night in Nha Trang the still picture shows the training", async (t) => {
+  const page = await open(t, 390);
+  await page.unroute(endpoint);
+  await page.clock.setFixedTime(new Date("2026-12-23T02:00:00+07:00"));
+  await openNhaTrang(page);
+  const scene = page.locator(".nha-trang-night[data-ready]");
+  await scene.waitFor();
+  assert.equal(await scene.locator(".athlete").count(), 9);
+  assert.equal(await scene.locator(".friend").count(), 0);
+  // Every crab throws a shadow of its own shape.
+  assert.equal(await scene.locator(".athlete > svg > .shade").count(), 9);
+  const boxes = await scene.locator(".athlete").evaluateAll((all) =>
+    all.map((one) => {
+      const { x, y, right, bottom } = one.getBoundingClientRect();
+      const seen = (name, how) => {
+        const el = one.querySelector(name);
+        return el && window.getComputedStyle(el)[how];
+      };
+      return {
+        x,
+        y,
+        right,
+        bottom,
+        faces: seen(".faces", "opacity"),
+        runs: seen(".runs", "visibility"),
+      };
+    }),
+  );
+  const card = await page.locator(".geo-plan").boundingBox();
+  for (const { x, right, faces, runs } of boxes) {
+    assert.ok(x > card.x && right < card.x + card.width + 4, `${x} ${right}`);
+    assert.equal(runs, "hidden");
+    assert.ok(faces === null || faces === "0");
+  }
+  // The coach is the first one and the biggest but for those in front.
+  assert.ok(boxes[0].right - boxes[0].x > 45);
+});
+
+test("an upright tablet has the scene on top, a lying one beside the text", async (t) => {
+  const page = await open(t, 820);
+  await page.unroute(endpoint);
+  await page.clock.setFixedTime(new Date("2026-12-23T06:15:00+07:00"));
+  for (const [width, height, top] of [
+    [768, 1024, true],
+    [1000, 1180, true],
+    [900, 700, false],
+    [1024, 1366, false],
+  ]) {
+    await page.setViewportSize({ width, height });
+    if (page.url() === "about:blank") await openNhaTrang(page);
+    else await page.reload();
+    await page.locator(".promenade[data-ready]").waitFor();
+    const name = `${width}x${height}`;
+    const picture = await page
+      .locator(".scenery")
+      .evaluate((image) => image.currentSrc);
+    assert.equal(picture.endsWith("-whole.webp"), top, name);
+    const box = (one) => page.locator(one).first().boundingBox();
+    const [title, card, hero] = [
+      await box(".geo-plan h1"),
+      await box(".geo-plan"),
+      await box(".nha-trang-sunrise .hero .coat"),
+    ];
+    assert.equal(title.y > hero.y + hero.height, top, name);
+    if (top) {
+      // The title and the first ideas are seen without scrolling.
+      const idea = await box(".idea");
+      assert.ok(idea.y + idea.height < height, name);
+      assert.ok(hero.x > card.x + 60, name);
+    }
+    await scan(page);
+  }
+  // The form opens over the scene.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.locator(".idea").first().click();
+  await page.locator(".ev-new").waitFor();
+  await scan(page);
+});
+
+test("the closer the sunset in Nha Trang, the more builders and the higher the tower", async (t) => {
+  const page = await open(t, 1440);
+  // With notes it is not an empty city.
+  await page.unroute(endpoint);
+  await sunOf(page, {
+    date: "2026-12-23",
+    status: "normal",
+    dawn: "2026-12-23T05:36:58+07:00",
+    sunrise: "2026-12-23T05:59:54+07:00",
+    sunset: "2026-12-23T17:24:23+07:00",
+    dusk: "2026-12-23T17:47:19+07:00",
+  });
+  const found = [];
+  for (const time of ["17:01", "17:11", "17:21"]) {
+    await page.clock.setFixedTime(new Date(`2026-12-23T${time}:00+07:00`));
+    if (found.length) await page.reload();
+    else await openNhaTrang(page);
+    await page.locator(".nha-trang-golden[data-ready]").waitFor();
+    found.push({
+      people: await page.locator(".nha-trang-golden .company").count(),
+      top: await page
+        .locator(".tower:has(.crab)")
+        .evaluate((el) => +el.style.getPropertyValue("--top")),
+    });
+  }
+  assert.deepEqual(
+    found.map(({ people }) => people),
+    [2, 3, 5],
+  );
+  assert.ok(found[0].top < found[1].top && found[1].top < found[2].top);
+});
+
+// The empty promenade moves its things on a phone; it must not move a head.
+for (const [city, scene, time] of [
+  ["Нячанг · Вьетнам", ".nha-trang-golden", "17:11"],
+  ["Дананг · Вьетнам", ".golden", "16:57"],
+  ["Дананг · Вьетнам", ".day", "10:00"],
+])
+  test(`on a phone heads stay on the bodies, ${scene}`, async (t) => {
+    const page = await open(t, 390);
+    await page.unroute(endpoint);
+    await page.clock.setFixedTime(new Date(`2026-12-23T${time}:00+07:00`));
+    await page.goto(origin);
+    await page.locator(".picker select").selectOption({ label: city });
+    await page.locator(`${scene}[data-ready]`).waitFor();
+    const off = await page.locator(`${scene} .aside`).evaluateAll((heads) =>
+      heads.map((head) => {
+        const middle = (el) => {
+          const { x, width } = el.getBoundingClientRect();
+          return x + width / 2;
+        };
+        const coat = head.closest(".friend").querySelector(".coat");
+        return Math.abs(middle(head) - middle(coat));
+      }),
+    );
+    assert.ok(off.length > 0);
+    for (const far of off) assert.ok(far < 16, `${far}px`);
+  });
 
 test("a place without a checked coast keeps the sketchbook", async (t) => {
   const page = await open(t, 390);

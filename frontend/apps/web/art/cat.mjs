@@ -3,7 +3,7 @@
  * drawn cat, it looks to the right, the ground is at 0. A foot that stands does
  * not slide: its place is counted from the way the cat has gone.
  */
-import { smooth } from "../features/city/da-nang/camera.ts";
+import { smooth } from "../features/city/scene/camera.ts";
 
 /** Where the legs are fixed: h is hind, f is fore, the second n is near. */
 export const HIPS = { hf: -11, ff: 12, hn: -14, fn: 14.5 };

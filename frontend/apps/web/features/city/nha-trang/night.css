@@ -1,0 +1,107 @@
+@import "./night-motion.css";
+
+.geo-plan .nha-trang-night {
+  --dark: #262b5c;
+  --foam: #8fa3d8;
+}
+.nha-trang-night .athlete {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8.7273%;
+  transform-origin: 50% 85.714%;
+  --shell: #d9603f;
+  --leg: #a8443a;
+}
+.nha-trang-night .little {
+  --shell: #d99a55;
+  --leg: #ab6f41;
+}
+.nha-trang-night .athlete svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.nha-trang-night :is(.heap, .heap svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* The heap is of the same sand, only its side to the lamp is lighter. */
+.nha-trang-night .dune {
+  fill: #6b6389;
+}
+.nha-trang-night .crest {
+  fill: #84778b;
+}
+.nha-trang-night .ripples {
+  stroke: #565180;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+/* No outlines and no gloss: flat pieces of one colour, as the people have. */
+.nha-trang-night .body {
+  fill: color-mix(in srgb, var(--shell) calc(var(--light) * 100%), var(--dark));
+}
+.nha-trang-night .limb {
+  fill: color-mix(in srgb, var(--leg) calc(var(--light) * 100%), var(--dark));
+}
+.nha-trang-night .under {
+  fill: var(--dark);
+  opacity: 0.26;
+}
+.nha-trang-night .lamplit {
+  fill: #ffd99a;
+  opacity: calc(var(--light) * 0.4);
+}
+/* The grain of the picture, coarser: it moves together with the crab. */
+.nha-trang-night .specks {
+  stroke: #ffdcae;
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  opacity: calc(var(--light) * 0.36);
+}
+.nha-trang-night .band {
+  fill: color-mix(in srgb, #4fa899 calc(var(--light) * 100%), var(--dark));
+}
+.nha-trang-night .pupil {
+  stroke: #1f1a33;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+/* One flat silhouette, without what is painted on the crab. */
+.nha-trang-night .shade {
+  opacity: 0.42;
+}
+.nha-trang-night .shade path {
+  fill: var(--dark);
+}
+.nha-trang-night .shade :is(.under, .lamplit, .specks, .band, .pupil, .runs) {
+  display: none;
+}
+.nha-trang-night .runs {
+  visibility: hidden;
+}
+@keyframes nha-trang-night-scuttle {
+  from {
+    transform: translateX(-1.6px) skewX(14deg);
+  }
+  to {
+    transform: translateX(1.6px) skewX(-14deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nha-trang-night .step {
+    animation: nha-trang-night-scuttle 0.16s steps(2, jump-none) infinite
+      alternate;
+  }
+  .nha-trang-night .step.b {
+    animation-direction: alternate-reverse;
+  }
+  /* In a shadow this thin nobody sees the legs run or a claw click. */
+  .nha-trang-night .athlete .shade :is(.rests, .finger) {
+    animation: none;
+  }
+}

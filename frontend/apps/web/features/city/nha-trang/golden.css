@@ -1,0 +1,80 @@
+@import "./golden-motion.css";
+
+.geo-plan .nha-trang-golden {
+  --dark: #6b4258;
+  --foam: #ffedd2;
+  --trousers: #3f3f72;
+}
+.nha-trang-golden .tower {
+  position: absolute;
+  inset: 0;
+}
+.nha-trang-golden .tower svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* The sun is low on the right. */
+.nha-trang-golden .lit {
+  fill: #ffcf73;
+  opacity: 0.55;
+  transform: scaleX(-1);
+}
+.nha-trang-golden .hero {
+  --trousers: #2f4f7c;
+}
+.nha-trang-golden .first {
+  --trousers: #7c4a63;
+}
+.nha-trang-golden .aunt {
+  --trousers: #2f6f7c;
+}
+.nha-trang-golden .last {
+  --trousers: #35305c;
+}
+.nha-trang-golden .hat {
+  fill: #ffe2a4;
+}
+.nha-trang-golden .hat-shade {
+  fill: #e2a765;
+}
+.nha-trang-golden .ribbon {
+  stroke: #c2455a;
+  stroke-width: 1.4;
+}
+.nha-trang-golden :is(.sand, .grain) {
+  fill: #ffdca4;
+  stroke: #c48766;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.nha-trang-golden .sand.dim {
+  fill: #b9775f;
+}
+.nha-trang-golden .grain {
+  fill: #d99f76;
+}
+.nha-trang-golden .cut {
+  stroke: #96584f;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.nha-trang-golden .door {
+  fill: #743f52;
+}
+.nha-trang-golden .ground {
+  fill: var(--dark);
+  opacity: 0.26;
+}
+/* The still picture: the one who came works with the others. */
+.nha-trang-golden .walks,
+.nha-trang-golden .grain {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nha-trang-golden .stays .friend {
+    animation: none;
+  }
+}

@@ -380,7 +380,7 @@
 }
 
 /* On a phone the clock is in the sky, the gulls fly under it. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   .day .flock {
     translate: 0 7%;
   }
