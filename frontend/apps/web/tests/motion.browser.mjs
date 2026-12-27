@@ -9,7 +9,9 @@ before(async () => {
 });
 after(async () => browser?.close());
 
-for (const scene of Object.keys(SCENES))
+// Only crabs train there: nha-trang.test.mjs checks how they move.
+const people = Object.keys(SCENES).filter((scene) => scene !== "crossfit");
+for (const scene of people)
   test(`bodies in the ${scene} move as bodies can`, async () => {
     const samples = await sample(browser, scene);
     assert.ok(samples.rows.length > 1000);
