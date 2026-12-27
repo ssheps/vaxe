@@ -14,8 +14,11 @@ make check
 ```
 
 `make init` собирает и запускает контейнеры, затем отдельно запускает
-`make migrate` и `make fixtures`. Для уже запущенного окружения после обновления зависимостей
-выполните `docker compose exec backend composer install`, затем `make migrate`.
+`make migrate`, `make fixtures`, `make city-configs` и `make city-places`. Для уже запущенного окружения
+после обновления зависимостей выполните `docker compose exec backend composer install` и
+`docker compose exec frontend pnpm install`, затем `make migrate`, `make city-configs` и `make city-places`.
+Предпоследняя команда проверяет `backend/resources/city-configs` и загружает конфиги городов, последняя —
+улицы, дома и места для поиска адреса из `backend/resources/city-places` (данные © OpenStreetMap, ODbL).
 Для локальной демонстрации нужны фикстуры. При первом запуске Docker
 загружает образы и зависимости из lock-файлов. На это может уйти несколько минут.
 
@@ -24,11 +27,20 @@ make check
 | [localhost:8080](http://localhost:8080/) | Next.js, стартовая страница |
 | [localhost:8080/api/health](http://localhost:8080/api/health) | Проверка HTTP через Nginx и Symfony |
 | [Заметки города](http://localhost:8080/api/v1/cities/nha-trang/notes) | До трёх заметок из PostgreSQL. Фикстуры создают только города, заметок в них нет. |
+| [localhost:8080/admin](http://localhost:8080/admin) | Админка: просмотр конфигов городов. Ключ — `ADMIN_KEY` в `backend/.env.local`, без него подходит `DOCS_API_KEY` |
 | [localhost:8081](http://localhost:8081/) | Kafbat UI для локальной Kafka |
 
 Порты можно изменить через `HTTP_PORT` и `KAFKA_UI_PORT` в корневом файле
 `.env`. Порты опубликованы только на 127.0.0.1. Доступ по HTTP, пароли
 для разработки и Kafka с одним брокером предназначены для локальной машины.
+
+## Демо входа и событий
+
+`VAXE_DEMO=1` в корневом `.env` включает вымышленные аккаунты Google и Apple и почту, из которой ничего не уходит.
+После правки выполните `make up`. Каждый браузер, в том числе окно инкогнито и телефон, получает своих людей.
+Кнопка «Демо» справа внизу показывает письма этого браузера. При `APP_ENV=prod` демо не работает.
+
+`make phone` открывает сайт всей домашней сети и печатает адрес для телефона, `make phone-off` закрывает его.
 
 ## База знаний vaxe-doc
 

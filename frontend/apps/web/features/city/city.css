@@ -1411,8 +1411,7 @@
     padding: 0;
   }
   .event-form small,
-  .first-note small,
-  .event-card small {
+  .first-note small {
     font-size: 13px;
     line-height: 1.4;
     color: inherit;
@@ -1432,28 +1431,6 @@
     .event-form
     [role="alert"] {
     color: #ffd3a8;
-  }
-  .event-row {
-    display: grid;
-    grid-template-columns: 150px minmax(0, 1fr);
-    gap: 10px;
-  }
-  .event-inline {
-    display: flex;
-    gap: 8px;
-  }
-  .event-card {
-    display: grid;
-    gap: 4px;
-    width: 100%;
-    max-width: 420px;
-    padding: 18px 20px;
-    border-radius: 20px;
-    color: var(--ink);
-    background: #fff9e5;
-  }
-  .event-card strong {
-    font-size: 19px;
   }
   .text-button {
     min-height: 32px;
@@ -1569,16 +1546,6 @@
       min-height: 520px;
       align-items: flex-start;
     }
-    .geo-plan[data-busy] {
-      min-height: 0;
-      padding-bottom: 0;
-    }
-    .geo-plan[data-busy] .panorama {
-      display: none;
-    }
-    .geo-plan[data-busy] .intro {
-      padding-bottom: 22px;
-    }
     .first-steps {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1596,9 +1563,6 @@
       padding: 14px;
       font-size: 15px;
     }
-    .event-row {
-      grid-template-columns: 142px minmax(0, 1fr);
-    }
     .city-request .primary {
       flex: 1 1 100%;
     }
@@ -1606,7 +1570,7 @@
   /* On a phone the part of the day is the picture: the scene fills the top of the
      card with the clock in its sky, and what to do lies on a sheet under it. */
   @media (max-width: 760px) {
-    .geo-plan[data-light]:not([data-busy]) {
+    .geo-plan[data-light] {
       --scene: max(250px, 62vw, min(50svh, 96vw));
       --sheet: color-mix(in srgb, var(--a) 45%, #fffdf8);
       min-height: calc(var(--scene) + 230px);
@@ -1668,7 +1632,7 @@
       }
     }
     @media (max-width: 355px) {
-      .geo-plan[data-light]:not([data-busy]) {
+      .geo-plan[data-light] {
         .sky {
           width: 32px;
           height: 32px;
@@ -1682,7 +1646,7 @@
       }
     }
     :is([data-light="predawn"], [data-light="evening"], [data-light="night"]) {
-      &.geo-plan:not([data-busy]) {
+      &.geo-plan {
         --sheet: var(--a);
       }
     }

@@ -1,0 +1,5 @@
+# Lets a phone in the same Wi-Fi open the local site: make phone. Everybody in that network can open it too.
+services:
+  nginx:
+    ports:
+      - "${PHONE_HOST:?Run make phone}:${HTTP_PORT:-8080}:80"

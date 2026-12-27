@@ -14,6 +14,8 @@ import { keep, type Opening } from "./kept-city";
 import { useLocation } from "./use-location";
 import { useDebug } from "../debug/debug";
 import { CityHero, Hero } from "./city-hero";
+import { EventsBelow, EventsProvider } from "../events/city-events";
+import { AccountButton } from "../events/account";
 import { FirstNote } from "./first-note";
 import { CityRequest } from "./city-request";
 import { debugFeed, useNotes } from "./use-notes";
@@ -130,11 +132,13 @@ function ActiveCity({
     keep(byHand ? JSON.parse(kept) : null);
   }, [byHand, kept]);
   const waiting = feed.content === "unknown";
-  // Kept in memory only: one address serves the event and the note.
+  // Kept in memory only.
   const [email, register] = useState("");
   if (feed.content === "notes") return <CityPreview city={city} feed={feed} />;
+  // Google and Apple send the person back to a new page, which must know the city.
+  const leaving = () => keep(JSON.parse(kept));
   return (
-    <>
+    <EventsProvider city={city} unavailable={reset} leaving={leaving}>
       <HeaderControls>
         <button className="location" onClick={reset}>
           <MapPin />
@@ -142,18 +146,14 @@ function ActiveCity({
           <ChevronDown />
         </button>
         <LanguagePicker />
+        <AccountButton leaving={leaving} />
       </HeaderControls>
       <main className="wrap geo-entry">
         <p className="visually-hidden" role="status">
           {waiting ? t.loading : ""}
         </p>
-        <CityHero
-          city={city}
-          opened={opening?.minutes}
-          waiting={waiting}
-          email={email}
-          register={register}
-        />
+        <CityHero city={city} opened={opening?.minutes} waiting={waiting} />
+        {!waiting && <EventsBelow />}
         {!waiting && (
           <div className="first-steps">
             <FirstNote email={email} register={register} />
@@ -161,6 +161,6 @@ function ActiveCity({
           </div>
         )}
       </main>
-    </>
+    </EventsProvider>
   );
 }

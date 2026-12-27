@@ -1,0 +1,257 @@
+.admin {
+  --line: #e9e8e3;
+  --muted: #656868;
+  --accent: #00756a;
+  min-height: 100vh;
+  color: #171a1c;
+  background: #fdfcf9;
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.admin :focus-visible {
+  outline: 3px solid #00998a;
+  outline-offset: 2px;
+}
+.admin h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.2;
+}
+.admin h2 {
+  margin: 40px 0 12px;
+  font-size: 21px;
+}
+.admin h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.admin p {
+  margin: 8px 0 12px;
+}
+.admin a {
+  color: var(--accent);
+}
+.admin code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #f0efe9;
+  font-size: 0.85em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.admin-button,
+.admin-primary {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.admin-primary:disabled {
+  opacity: 0.6;
+}
+.admin-notice {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 18vh 20px 40px;
+}
+.admin-notice input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 9px 12px;
+  border: 1px solid #8b8e8e;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}
+.admin-notice label {
+  display: block;
+  margin-top: 20px;
+  font-weight: 700;
+}
+.admin-notice [role="alert"] {
+  color: #a3271b;
+  font-weight: 700;
+}
+.admin-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.admin-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100vh;
+  padding: 24px 12px;
+  border-right: 1px solid var(--line);
+  background: #fff;
+}
+.admin-side > * {
+  padding: 0 12px;
+}
+.admin-side > strong {
+  font-size: 19px;
+}
+.admin-side nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0;
+}
+.admin-side ul {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+.admin-side li a {
+  display: block;
+  padding: 8px;
+  border-radius: 10px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.admin-side li a:hover {
+  background: #f7f6f1;
+}
+.admin-side li a[aria-current] {
+  background: #dff3f0;
+}
+.admin-side small {
+  display: block;
+  color: #535656;
+  font-size: 13px;
+  font-weight: 500;
+}
+.admin-layout > main {
+  padding: 32px clamp(16px, 4vw, 56px) 64px;
+}
+.admin article {
+  max-width: 940px;
+}
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin dl,
+.admin dd {
+  margin: 0;
+}
+.admin dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.admin-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding-top: 20px;
+}
+.admin-facts dd {
+  font-weight: 700;
+}
+.admin-order {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
+}
+.admin-order ol {
+  margin: 6px 0 0;
+  padding-left: 22px;
+}
+.admin-template {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.admin-template p {
+  color: var(--muted);
+}
+.admin-template p strong {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 10px;
+  border-radius: 10px;
+  background: #fbe3a4;
+  color: #4b3b08;
+  font-size: 14px;
+}
+.admin-scroll {
+  overflow-x: auto;
+}
+.admin table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15px;
+}
+.admin :is(th, td) {
+  padding: 7px 12px 7px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.admin tr > :first-child {
+  width: 118px;
+}
+.admin th {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.admin details {
+  margin-top: 40px;
+}
+.admin summary {
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin pre {
+  max-height: 480px;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 10px;
+  background: #f3f2ed;
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .admin-side {
+    position: static;
+    height: auto;
+    gap: 8px;
+    padding: 16px 4px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .admin-side ul {
+    display: flex;
+    overflow-x: auto;
+  }
+  .admin-side li {
+    flex: none;
+  }
+}

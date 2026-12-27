@@ -21,6 +21,10 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    App\Service\AdminAccess:
+        arguments:
+            $key: '%env(default:admin.docs_key:ADMIN_KEY)%'
+
     App\Service\EditorialEvent:
         public: true
 
@@ -31,8 +35,17 @@ when@dev: &fixtures
             autowire: true
             autoconfigure: true
 
-when@test: *fixtures
+when@test:
+    <<: *fixtures
+    parameters:
+        photos.directory: '%kernel.cache_dir%/photos'
 
 parameters:
+    # Outside public: only PHP hands photos out.
+    photos.directory: '%kernel.project_dir%/var/photos'
+    # Until ADMIN_KEY is set, the admin area opens with the key of vaxe-doc.
+    admin.docs_key: '%env(DOCS_API_KEY)%'
+    env(ADMIN_KEY): ''
+    env(VAXE_DEMO): '0'
     env(VAXE_ARTICLE_MODEL): 'disabled'
     env(VAXE_COVER_WORKER): '0'

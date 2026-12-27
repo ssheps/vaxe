@@ -83,7 +83,8 @@ test("a returning guest gets the place and the words with the page itself", asyn
   // No code and no answers from the server: only what is in the page.
   await page.locator(".backdrop .scenery").waitFor();
   await page.locator(".geo-plan h1").waitFor();
-  assert.equal(await page.locator(".idea").count(), 6);
+  // Ideas and events come from the server later; their place is already taken.
+  assert.ok((await page.locator(".ev-wait").boundingBox()).height > 150);
   assert.match(
     await page.locator(".backdrop .blur").getAttribute("style"),
     /data:image\/webp/,

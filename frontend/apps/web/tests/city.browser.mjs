@@ -29,7 +29,9 @@ async function located(route) {
   const url = route.request().url().replace("localhost:8080", "nginx");
   const key = url + (route.request().postData() ?? "");
   if (!seen.has(key)) {
-    const response = await route.fetch({ url });
+    // The server refuses a request that comes from another site.
+    const headers = { ...route.request().headers(), origin: "http://nginx" };
+    const response = await route.fetch({ url, headers });
     assert.equal(response.status(), 200, url);
     seen.set(key, await response.json());
   }
@@ -54,6 +56,10 @@ async function open(t, width = 390) {
     route.fulfill({ json: await located(route) }),
   );
   await serveNotes(page);
+  // Real events have their own tests; here the city has none.
+  await page.route("**/cities/*/events", (route) =>
+    route.fulfill({ json: { events: [], yours: [] } }),
+  );
   return page;
 }
 
@@ -540,81 +546,6 @@ async function openDaNang(page) {
   await page.locator(".brand-intro").waitFor({ state: "hidden" });
 }
 
-for (const width of [320, 390, 1440]) {
-  test(
-    "a guest's event asks for an email, then for a contact at " + width,
-    async (t) => {
-      const page = await open(t, width);
-      await openDaNang(page);
-      const sent = [];
-      page.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
-      const button = (name) => page.getByRole("button", { name, exact: true });
-      const heading = (name) => page.getByRole("heading", { name, level: 1 });
-      const card = page.locator(".geo-plan");
-
-      await page.locator(".idea.own").click();
-      await button("Сохранить событие").press("Enter");
-      await page.getByText("Напиши, что делаем.").waitFor();
-      await button("Площадка, ведущий или билеты").click();
-      await page.getByText(/Квиз или мастер-класс/).waitFor();
-      assert.equal(await button("Сохранить событие").count(), 0);
-      await scan(page);
-      await button("Назад").click();
-
-      await page.locator(".idea.yoga").click();
-      await heading("Новое событие").waitFor();
-      assert.equal(
-        await page.getByLabel("Что делаем").inputValue(),
-        "Йога на природе",
-      );
-      await page.getByLabel("Где примерно").fill("У моря");
-      await scan(page);
-      await button("Сохранить событие").click();
-
-      const ask = heading("Зарегистрируйся, чтобы создать событие");
-      await ask.waitFor();
-      assert.ok(await ask.evaluate((el) => el === document.activeElement));
-      await button("Назад").click();
-      assert.equal(
-        await page.getByLabel("Где примерно").inputValue(),
-        "У моря",
-      );
-      await button("Сохранить событие").click();
-      await button("Создать событие").click();
-      await card.getByText("Проверь адрес почты.").waitFor();
-      await scan(page);
-      await card.getByLabel("Почта").fill("guest@example.com");
-      await button("Создать событие").click();
-
-      await heading("Событие создано").waitFor();
-      await card.getByText("Пока его видишь только ты.").waitFor();
-      await button("Опубликовать").click();
-      await card.getByText("Проверь ник или номер.").waitFor();
-      await scan(page);
-      await button("Zalo").click();
-      await card.getByLabel("Zalo: Номер телефона").fill("+84 90 123 45 67");
-      await button("Опубликовать").click();
-      await heading("Событие опубликовано").waitFor();
-      await scan(page);
-
-      // The same email is enough for a note.
-      await page.locator(".first-note textarea").fill("Рынок под крышей");
-      await button("Написать").click();
-      await page.getByRole("heading", { name: "Заметка готова" }).waitFor();
-      assert.doesNotMatch(
-        await page.evaluate(() => JSON.stringify(localStorage)),
-        /guest@|123/,
-      );
-      assert.deepEqual(sent, []);
-
-      await page.reload();
-      await heading("Событие опубликовано").waitFor();
-      await button("Удалить событие").click();
-      await page.locator(".idea").first().waitFor();
-    },
-  );
-}
-
 test("a first note needs an email and no contact", async (t) => {
   const page = await open(t, 390);
   await openDaNang(page);
@@ -740,8 +671,7 @@ test("the walk by the sea changes with the light and can be stopped", async (t) 
 
   // The scene waits while the guest fills in the form.
   await page.locator(".idea").first().click();
-  await page.getByRole("heading", { name: "Новое событие" }).waitFor();
-  await page.locator(".geo-plan[data-busy]").waitFor();
+  await page.locator(".ev-dialog").waitFor();
   assert.equal(await moving(), 0);
 });
 
@@ -819,10 +749,6 @@ for (const [width, height] of [
       "da-nang-late-front.webp",
       "da-nang-late-whole.webp",
     ]);
-    // The form needs the room more than the scene does.
-    await page.locator(".idea").first().click();
-    await page.locator(".backdrop").waitFor({ state: "hidden" });
-    assert.equal(await page.locator(".panorama:visible").count(), 0);
   });
 }
 

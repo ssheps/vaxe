@@ -463,7 +463,7 @@
   width: 16px;
   height: 16px;
 }
-.geo-plan:is(.waiting, [data-busy]) .scene-pause,
+.geo-plan.waiting .scene-pause,
 .geo-plan:not(:has(.promenade)) .scene-pause {
   display: none;
 }
@@ -553,7 +553,8 @@
     animation: wheel 2.4s linear infinite;
   }
   /* Nothing moves beside a form or after the guest asks for quiet. */
-  .geo-plan:is([data-busy], [data-still]) .promenade * {
+  .geo-plan[data-still] .promenade *,
+  body:has(dialog[open]) .promenade * {
     animation-play-state: paused !important;
   }
 }

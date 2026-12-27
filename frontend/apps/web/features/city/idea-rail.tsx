@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -7,32 +7,55 @@ import {
   Flower2,
   GlassWater,
   Plus,
+  Sparkles,
   Sunrise,
+  Waves,
+  type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "../../i18n/language";
-import { usualTime, type Kind } from "./event-model";
-import type { SunDay } from "./sun-model";
+import type { Template } from "./city-config";
+import { usualTime } from "./event-model";
+import { clockText, type SunDay } from "./sun-model";
 
-const icons = {
+const icons: Record<string, LucideIcon> = {
   sit: GlassWater,
   games: Dices,
   coffee: Coffee,
   dawn: Sunrise,
   yoga: Flower2,
-  own: Plus,
+  sup: Waves,
 };
+
+/** An idea from the config of the city, or null for the guest's own one. */
+export function IdeaButton({
+  template,
+  sun,
+  pick,
+}: {
+  template: Template | null;
+  sun: SunDay | null;
+  pick: () => void;
+}) {
+  const text = useLanguage().t.start;
+  const Icon = template ? (icons[template.icon] ?? Sparkles) : Plus;
+  return (
+    <button className={"idea " + (template?.code ?? "own")} onClick={pick}>
+      <Icon />
+      <span>{template?.label ?? text.own}</span>
+      <small>
+        {template ? clockText(usualTime(template.time, sun)) : text.ownHint}
+      </small>
+    </button>
+  );
+}
 
 /** Moves by one card every six seconds and stays still once the guest touches it. */
 export function IdeaRail({
-  order,
-  sun,
   still,
-  pick,
+  children,
 }: {
-  order: Kind[];
-  sun: SunDay | null;
   still: boolean;
-  pick: (kind: Kind) => void;
+  children: ReactNode[];
 }) {
   const text = useLanguage().t.start;
   const rail = useRef<HTMLUListElement>(null);
@@ -71,20 +94,9 @@ export function IdeaRail({
       onWheel={stop}
     >
       <ul ref={rail}>
-        {order.map((kind) => {
-          const Icon = icons[kind];
-          return (
-            <li key={kind}>
-              <button className={"idea " + kind} onClick={() => pick(kind)}>
-                <Icon />
-                <span>{text[kind]}</span>
-                <small>
-                  {kind === "own" ? text.ownHint : usualTime(kind, sun)}
-                </small>
-              </button>
-            </li>
-          );
-        })}
+        {children.map((card, i) => (
+          <li key={i}>{card}</li>
+        ))}
       </ul>
       <div className="idea-arrows">
         <button

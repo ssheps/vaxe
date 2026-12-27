@@ -6,8 +6,10 @@ namespace App\Http;
 
 use App\Dto\ApiError;
 use App\Dto\ApiResult;
+use App\Exception\AdminDenied;
 use App\Exception\CityNotFound;
 use App\Exception\LocationError;
+use App\Exception\RequestDenied;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
@@ -41,6 +43,8 @@ final readonly class ApiResponseListener
         $error = $event->getThrowable();
         [$status, $code] = match (true) {
             $error instanceof LocationError => [$error->status, $error->reason],
+            $error instanceof RequestDenied => [$error->status, $error->reason],
+            $error instanceof AdminDenied => [Response::HTTP_UNAUTHORIZED, 'unauthorized'],
             $error instanceof CityNotFound => [Response::HTTP_NOT_FOUND, 'city_not_found'],
             $error instanceof HttpExceptionInterface => [$error->getStatusCode(), 'http_'.$error->getStatusCode()],
             default => [Response::HTTP_INTERNAL_SERVER_ERROR, 'internal_error'],

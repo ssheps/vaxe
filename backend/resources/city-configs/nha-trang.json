@@ -1,0 +1,104 @@
+{
+  "scene": null,
+  "templates": {
+    "sit": {},
+    "games": {},
+    "coffee": {},
+    "dawn": {},
+    "yoga": {}
+  },
+  "places": [
+    {
+      "name": {
+        "ru": "Башня Чамхыонг",
+        "en": "Tram Huong Tower",
+        "vi": "Tháp Trầm Hương"
+      },
+      "lat": 12.2406,
+      "lng": 109.1969
+    },
+    {
+      "name": {
+        "ru": "Рынок Дам",
+        "en": "Dam Market",
+        "vi": "Chợ Đầm"
+      },
+      "lat": 12.2553,
+      "lng": 109.1917
+    },
+    {
+      "name": {
+        "ru": "Башни По Нагар",
+        "en": "Po Nagar Towers",
+        "vi": "Tháp Bà Ponagar"
+      },
+      "lat": 12.2653,
+      "lng": 109.1951
+    },
+    {
+      "name": {
+        "ru": "Мыс Хон Чонг",
+        "en": "Hon Chong",
+        "vi": "Hòn Chồng"
+      },
+      "lat": 12.2727,
+      "lng": 109.2065
+    },
+    {
+      "name": {
+        "ru": "Парк Йерсена",
+        "en": "Yersin Park",
+        "vi": "Công viên Yersin"
+      },
+      "lat": 12.2589,
+      "lng": 109.1986
+    }
+  ],
+  "areas": {
+    "sea": {
+      "name": {
+        "ru": "Центр, у моря",
+        "en": "Centre, by the sea",
+        "vi": "Trung tâm, gần biển"
+      },
+      "lat": 12.24,
+      "lng": 109.195
+    },
+    "market": {
+      "name": {
+        "ru": "Центр, у рынка Дам",
+        "en": "Centre, near Dam Market",
+        "vi": "Trung tâm, gần Chợ Đầm"
+      },
+      "lat": 12.254,
+      "lng": 109.191
+    },
+    "north": {
+      "name": {
+        "ru": "Север, за рекой",
+        "en": "North, across the river",
+        "vi": "Phía bắc, bên kia sông"
+      },
+      "lat": 12.278,
+      "lng": 109.2
+    },
+    "west": {
+      "name": {
+        "ru": "Западная часть",
+        "en": "West side",
+        "vi": "Phía tây"
+      },
+      "lat": 12.25,
+      "lng": 109.172
+    },
+    "south": {
+      "name": {
+        "ru": "Южная часть",
+        "en": "South side",
+        "vi": "Phía nam"
+      },
+      "lat": 12.213,
+      "lng": 109.205
+    }
+  }
+}

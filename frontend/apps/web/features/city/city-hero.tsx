@@ -1,15 +1,10 @@
-import {
-  useCallback,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Play } from "lucide-react";
 import { useLanguage } from "../../i18n/language";
 import { debugMinutes, debugSun, useDebug } from "../debug/debug";
 import { useLocalState } from "../use-local-state";
 import { DaylightStrip, useCityMinutes } from "./daylight";
-import { EventStarter } from "./event-starter";
+import { SceneEvents, useCrowded } from "../events/city-events";
 import type { City } from "./locations";
 import { Backdrop } from "./backdrop";
 import { placeOf } from "./places";
@@ -26,13 +21,14 @@ const saving = () =>
 export function Hero({
   light,
   city,
-  busy,
+  low,
   still,
   children,
 }: {
   light?: Daylight;
   city?: City;
-  busy?: boolean;
+  /** A strip over the feed of a lively city. */
+  low?: boolean;
   still?: boolean;
   children?: ReactNode;
 }) {
@@ -52,7 +48,7 @@ export function Hero({
       className={"welcome geo-plan" + (children ? "" : " waiting")}
       data-light={light?.phase}
       data-place={place ? "" : undefined}
-      data-busy={busy || undefined}
+      data-low={low || undefined}
       data-still={still || undefined}
     >
       {coast ? (
@@ -89,14 +85,10 @@ export function CityHero({
   city: known,
   opened,
   waiting,
-  email,
-  register,
 }: {
   city: City;
   opened?: number | undefined;
   waiting: boolean;
-  email: string;
-  register: (email: string) => void;
 }) {
   const { t } = useLanguage();
   const debug = useDebug();
@@ -107,26 +99,18 @@ export function CityHero({
     useCityMinutes(city.timeZone, opened),
   );
   const light = daylight(city.sun, minutes);
-  const [busy, set] = useState(false);
-  const onStep = useCallback((value: boolean) => set(value), []);
+  const low = useCrowded();
   const { value: still, save } = useLocalState(
     "vaxe.still-scene.v1",
     false,
     (raw) => raw === "true",
   );
   return (
-    <Hero light={light} city={city} busy={busy} still={still}>
+    <Hero light={light} city={city} low={low} still={still}>
       {!waiting && (
         <>
           <DaylightStrip sun={city.sun} light={light} minutes={minutes} />
-          <EventStarter
-            city={city}
-            phase={light.phase}
-            email={email}
-            register={register}
-            still={still}
-            onStep={onStep}
-          />
+          <SceneEvents phase={light.phase} still={still} />
           {hasPromenade(city) && (
             <button
               className="scene-pause"

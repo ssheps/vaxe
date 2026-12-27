@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   devIndicators: false,
+  // The dev server refuses its scripts to unknown hosts, and a phone comes by the address of the computer.
+  allowedDevOrigins: process.env.PHONE_HOST ? [process.env.PHONE_HOST] : [],
   agentRules: false,
   experimental: { agentUpgrade: false },
   // The names of pictures do not change with their content: a day is safe, and

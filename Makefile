@@ -1,9 +1,11 @@
-.PHONY: init docs-export docs-import docs-init docs-migrate migrate fixtures test backend-check frontend-check frontend-e2e motion up down logs ps check
+.PHONY: phone phone-off init docs-export docs-import docs-init docs-migrate migrate fixtures city-configs city-places city-places-fetch test backend-check frontend-check frontend-e2e motion up down logs ps check
 
 init:
 	docker compose up -d --build --wait
 	$(MAKE) migrate
 	$(MAKE) fixtures
+	$(MAKE) city-configs
+	$(MAKE) city-places
 	$(MAKE) docs-init
 
 # Knowledge base. Its database and migrations are independent of the product.
@@ -29,6 +31,23 @@ migrate:
 fixtures:
 	docker compose exec -T backend php bin/console doctrine:fixtures:load --append --group=AppFixtures --no-interaction
 
+# Run after every edit of backend/resources/city-configs, on production too.
+city-configs:
+	docker compose exec -T backend php bin/console vaxe:city-config:import
+
+# Streets, houses and places for the address search, from backend/resources/city-places.
+city-places:
+	docker compose exec -T backend php bin/console vaxe:city-places:import
+
+# Asks OpenStreetMap again: make city-places-fetch CITY=da-nang BOX=15.95,108.10,16.16,108.32 (south, west, north, east)
+OVERPASS = curl -sSf --max-time 150 https://overpass-api.de/api/interpreter
+city-places-fetch:
+	@test -n "$(CITY)" -a -n "$(BOX)" || (echo "CITY and BOX are needed" && exit 1)
+	mkdir -p backend/var/osm
+	$(OVERPASS) -o backend/var/osm/$(CITY)-ways.json --data-urlencode 'data=[out:json][timeout:120];way[highway][name]($(BOX));out tags geom;'
+	$(OVERPASS) -o backend/var/osm/$(CITY)-points.json --data-urlencode 'data=[out:json][timeout:120];(nwr["addr:housenumber"]["addr:street"]($(BOX));nwr[name][~"^(amenity|shop|tourism|leisure|natural|office|historic)$$"~"."]($(BOX)););out tags center;'
+	docker compose exec -T backend php -d memory_limit=1G bin/console vaxe:city-places:pack $(CITY) var/osm/$(CITY)-ways.json var/osm/$(CITY)-points.json
+
 TEST_CONSOLE = docker compose exec -T -e APP_ENV=test backend php bin/console
 
 test:
@@ -49,6 +68,16 @@ backend-check: test
 
 up:
 	docker compose up -d --wait
+
+# Opens the site to the local network, so use it at home and close it afterwards.
+PHONE_HOST = $(shell ipconfig getifaddr en0 2>/dev/null)
+phone:
+	@test -n "$(PHONE_HOST)" || (echo "No Wi-Fi address found" && exit 1)
+	PHONE_HOST=$(PHONE_HOST) docker compose -f compose.yaml -f compose.phone.yaml up -d --no-deps --wait frontend nginx
+	@echo "Open on the phone: http://$(PHONE_HOST):$${HTTP_PORT:-8080}"
+
+phone-off:
+	docker compose up -d --no-deps --wait frontend nginx
 
 down:
 	docker compose down
@@ -75,6 +104,7 @@ motion:
 check: backend-check frontend-check
 	docker compose exec -T nginx wget -qO- http://127.0.0.1/api/v2/ru/cities/nha-trang/notes | grep -q '"items":'
 	docker compose exec -T nginx wget -qO- http://127.0.0.1/api/v1/cities/nha-trang/notes | grep -q '"items":'
+	docker compose exec -T nginx wget -qO- http://127.0.0.1/api/v2/ru/cities/da-nang/config | grep -q '"scene":"da-nang"'
 	docker compose config --quiet
 	docker compose exec -T nginx nginx -t
 	docker compose exec -T nginx wget -qO /dev/null http://127.0.0.1/

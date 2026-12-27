@@ -1,0 +1,227 @@
+{
+  "templates": {
+    "sit": {
+      "icon": "sit",
+      "time": "19:30",
+      "light": false,
+      "label": {
+        "ru": "Посидеть вечером",
+        "en": "An evening out",
+        "vi": "Ngồi chơi buổi tối"
+      },
+      "title": {
+        "ru": "Го посидеть вечером",
+        "en": "Let's hang out in the evening",
+        "vi": "Buổi tối đi ngồi chơi nhé"
+      },
+      "phrases": [
+        {
+          "ru": "Каждый платит за себя",
+          "en": "Everyone pays for themselves",
+          "vi": "Ai ăn nấy trả"
+        },
+        {
+          "ru": "Можно прийти с другом",
+          "en": "Bring a friend",
+          "vi": "Có thể rủ thêm bạn"
+        },
+        {
+          "ru": "Просто поболтать",
+          "en": "Just to chat",
+          "vi": "Chỉ để trò chuyện"
+        }
+      ]
+    },
+    "games": {
+      "icon": "games",
+      "time": "18:00",
+      "light": false,
+      "label": {
+        "ru": "Настолки",
+        "en": "Board games",
+        "vi": "Board game"
+      },
+      "title": {
+        "ru": "Го на настолки",
+        "en": "Let's play board games",
+        "vi": "Đi chơi board game nhé"
+      },
+      "phrases": [
+        {
+          "ru": "Игры с меня",
+          "en": "I'll bring the games",
+          "vi": "Mình mang game"
+        },
+        {
+          "ru": "Правила объясню",
+          "en": "I'll explain the rules",
+          "vi": "Mình sẽ giải thích luật"
+        },
+        {
+          "ru": "Приноси свою игру",
+          "en": "Bring your own game",
+          "vi": "Mang theo game của bạn"
+        },
+        {
+          "ru": "Можно опоздать",
+          "en": "It's fine to be late",
+          "vi": "Đến muộn cũng được"
+        }
+      ]
+    },
+    "coffee": {
+      "icon": "coffee",
+      "time": "09:00",
+      "light": false,
+      "label": {
+        "ru": "Завтрак и кофе",
+        "en": "Breakfast and coffee",
+        "vi": "Bữa sáng và cà phê"
+      },
+      "title": {
+        "ru": "Го на завтрак",
+        "en": "Let's have breakfast",
+        "vi": "Đi ăn sáng nhé"
+      },
+      "phrases": [
+        {
+          "ru": "Каждый платит за себя",
+          "en": "Everyone pays for themselves",
+          "vi": "Ai ăn nấy trả"
+        },
+        {
+          "ru": "Без ноутбуков",
+          "en": "No laptops",
+          "vi": "Không laptop"
+        },
+        {
+          "ru": "Новичкам в городе рады",
+          "en": "New in town? Welcome",
+          "vi": "Chào đón người mới đến"
+        }
+      ]
+    },
+    "dawn": {
+      "icon": "dawn",
+      "time": "dawn",
+      "light": true,
+      "label": {
+        "ru": "Встретить рассвет",
+        "en": "Meet the sunrise",
+        "vi": "Đón bình minh"
+      },
+      "title": {
+        "ru": "Го встречать рассвет",
+        "en": "Let's meet the sunrise",
+        "vi": "Đi đón bình minh nhé"
+      },
+      "phrases": [
+        {
+          "ru": "Кофе в термосе с меня",
+          "en": "I'll bring coffee in a flask",
+          "vi": "Mình mang cà phê"
+        },
+        {
+          "ru": "Можно молчать",
+          "en": "Silence is fine",
+          "vi": "Im lặng cũng được"
+        },
+        {
+          "ru": "Потом завтрак",
+          "en": "Breakfast afterwards",
+          "vi": "Sau đó đi ăn sáng"
+        }
+      ]
+    },
+    "yoga": {
+      "icon": "yoga",
+      "time": "07:00",
+      "light": true,
+      "label": {
+        "ru": "Йога на природе",
+        "en": "Yoga outdoors",
+        "vi": "Yoga ngoài trời"
+      },
+      "title": {
+        "ru": "Го на йогу",
+        "en": "Let's do yoga",
+        "vi": "Đi tập yoga nhé"
+      },
+      "phrases": [
+        {
+          "ru": "Возьми коврик",
+          "en": "Bring a mat",
+          "vi": "Mang theo thảm tập"
+        },
+        {
+          "ru": "Подойдёт новичкам",
+          "en": "Good for beginners",
+          "vi": "Phù hợp người mới"
+        },
+        {
+          "ru": "Занимаемся без тренера",
+          "en": "No instructor",
+          "vi": "Tập không có huấn luyện viên"
+        }
+      ]
+    },
+    "sup": {
+      "icon": "sup",
+      "time": "06:30",
+      "light": true,
+      "label": {
+        "ru": "Покататься на сапах",
+        "en": "Paddleboarding",
+        "vi": "Chèo SUP"
+      },
+      "title": {
+        "ru": "Го на сапы",
+        "en": "Let's go paddleboarding",
+        "vi": "Đi chèo SUP nhé"
+      },
+      "phrases": [
+        {
+          "ru": "Доску каждый берёт сам",
+          "en": "Everyone rents their own board",
+          "vi": "Mỗi người tự thuê ván"
+        },
+        {
+          "ru": "Нужно уметь плавать",
+          "en": "You need to be able to swim",
+          "vi": "Cần biết bơi"
+        },
+        {
+          "ru": "Идём, если море спокойное",
+          "en": "Only if the sea is calm",
+          "vi": "Chỉ đi khi biển lặng"
+        }
+      ]
+    }
+  },
+  "order": {
+    "morning": [
+      "coffee",
+      "sup",
+      "games",
+      "yoga",
+      "sit",
+      "dawn"
+    ],
+    "evening": [
+      "sit",
+      "games",
+      "dawn",
+      "coffee",
+      "sup",
+      "yoga"
+    ],
+    "night": [
+      "dawn",
+      "coffee",
+      "sup",
+      "yoga",
+      "games",
+      "sit"
+    ]
+  }
+}

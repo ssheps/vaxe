@@ -4,6 +4,8 @@ import { LocationEntry } from "../features/city/location-entry";
 import { keptCookie } from "../features/city/kept-city";
 import { parseKept } from "../features/city/locations";
 import { minutesIn } from "../features/city/sun-model";
+import { MeProvider } from "../features/events/use-me";
+import { DemoTray } from "../features/demo/tray";
 import { DebugLoader } from "../features/debug/debug-loader";
 
 export default async function Home() {
@@ -16,7 +18,10 @@ export default async function Home() {
   };
   const page = (
     <div className="city-preview">
-      <LocationEntry opening={opening} />
+      <MeProvider>
+        <LocationEntry opening={opening} />
+        <DemoTray />
+      </MeProvider>
     </div>
   );
   return process.env.VAXE_DEBUG === "1" ? (

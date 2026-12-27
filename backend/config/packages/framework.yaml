@@ -3,6 +3,10 @@ framework:
     secret: '%env(APP_SECRET)%'
 
     exceptions:
+        App\Exception\AdminDenied:
+            log_level: info
+        App\Exception\RequestDenied:
+            log_level: info
         App\Exception\LocationError:
             log_level: info
         App\Exception\CityNotFound:

@@ -1,0 +1,18 @@
+{
+  "code.subject": "{code} là mã đăng nhập vaxe",
+  "code.body": "Mã của bạn: {code}. Mã có hiệu lực trong 10 phút. Nếu không phải bạn, hãy xóa thư này.",
+  "first.subject": "Có người sẽ đến! {title}",
+  "first.body": "Người đầu tiên đã tham gia “{title}”. Hãy cho biết cách nhận ra bạn: đặc điểm, ảnh, Telegram, WhatsApp hoặc mạng xã hội. Chỉ người tham gia mới thấy.",
+  "first_known.subject": "Có người sẽ đến! {title}",
+  "first_known.body": "Người đầu tiên đã tham gia “{title}”. Mọi người đã biết cách tìm bạn.",
+  "request.subject": "{name} muốn tham gia “{title}”",
+  "request.body": "{name} muốn đến “{title}”. Hãy mở sự kiện và trả lời: trước đó địa điểm vẫn được ẩn.",
+  "accepted.subject": "Bạn được mời: {title}",
+  "accepted.body": "Người tổ chức đã đồng ý. Gặp nhau ngày {date} lúc {time}. Địa điểm chính xác có trên trang sự kiện.",
+  "declined.subject": "Hẹn dịp khác: {title}",
+  "declined.body": "Người tổ chức chưa thể nhận bạn vào “{title}”. Trong thành phố còn sự kiện khác, hãy xem nhé.",
+  "cancelled.subject": "Đã hủy: {title}",
+  "cancelled.body": "Người tổ chức đã hủy “{title}”, dự kiến ngày {date} lúc {time}. Bạn không cần đến.",
+  "met.subject": "Mọi người đã gặp nhau chứ? {title}",
+  "met.body": "Hãy cho biết “{title}” diễn ra thế nào. {author} có thể tạo sự kiện mới khi ít nhất một người trả lời “Có, đã gặp”."
+}

@@ -1,0 +1,18 @@
+{
+  "code.subject": "{code} is your vaxe sign-in code",
+  "code.body": "Your code is {code}. It works for 10 minutes. If it was not you, just delete this letter.",
+  "first.subject": "Someone is coming! {title}",
+  "first.body": "The first person has joined “{title}”. Tell them how to find you: what you look like, a photo, Telegram, WhatsApp or a social link. Only participants will see it.",
+  "first_known.subject": "Someone is coming! {title}",
+  "first_known.body": "The first person has joined “{title}”. Participants already know how to find you.",
+  "request.subject": "{name} asks to join “{title}”",
+  "request.body": "{name} wants to come to “{title}”. Open the event and answer: until then the place stays hidden.",
+  "accepted.subject": "You are in: {title}",
+  "accepted.body": "The author has accepted you. The meeting is on {date} at {time}. The exact place is on the event page.",
+  "declined.subject": "Not this time: {title}",
+  "declined.body": "The author could not take you to “{title}”. There are other events in the city, have a look.",
+  "cancelled.subject": "Cancelled: {title}",
+  "cancelled.body": "The author has cancelled “{title}”, planned for {date} at {time}. There is no need to come.",
+  "met.subject": "Did you meet? {title}",
+  "met.body": "Tell us how “{title}” went. {author} can create new events once at least one participant answers “Yes, we met”."
+}

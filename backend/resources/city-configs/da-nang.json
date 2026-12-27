@@ -1,0 +1,96 @@
+{
+  "scene": "da-nang",
+  "templates": {
+    "sit": {},
+    "games": {},
+    "coffee": {},
+    "dawn": {},
+    "yoga": {},
+    "sup": {
+      "months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  },
+  "places": [
+    {
+      "name": {
+        "ru": "Мост Дракона",
+        "en": "Dragon Bridge",
+        "vi": "Cầu Rồng"
+      },
+      "lat": 16.0606,
+      "lng": 108.224
+    },
+    {
+      "name": {
+        "ru": "Парк APEC",
+        "en": "APEC Park",
+        "vi": "Công viên APEC"
+      },
+      "lat": 16.0586,
+      "lng": 108.2233
+    },
+    {
+      "name": {
+        "ru": "Пляж Микхе",
+        "en": "My Khe Beach",
+        "vi": "Bãi biển Mỹ Khê"
+      },
+      "lat": 16.0722,
+      "lng": 108.2465
+    },
+    {
+      "name": {
+        "ru": "Парк Бьендонг",
+        "en": "Bien Dong Park",
+        "vi": "Công viên Biển Đông"
+      },
+      "lat": 16.0681,
+      "lng": 108.2459
+    },
+    {
+      "name": {
+        "ru": "Рынок Хан",
+        "en": "Han Market",
+        "vi": "Chợ Hàn"
+      },
+      "lat": 16.0683,
+      "lng": 108.2244
+    }
+  ],
+  "areas": {
+    "river": {
+      "name": {
+        "ru": "Центр, у реки Хан",
+        "en": "Centre, by the Han River",
+        "vi": "Trung tâm, gần sông Hàn"
+      },
+      "lat": 16.065,
+      "lng": 108.2225
+    },
+    "between": {
+      "name": {
+        "ru": "Между рекой и морем",
+        "en": "Between the river and the sea",
+        "vi": "Giữa sông và biển"
+      },
+      "lat": 16.067,
+      "lng": 108.235
+    },
+    "sea": {
+      "name": {
+        "ru": "У моря",
+        "en": "By the sea",
+        "vi": "Gần biển"
+      },
+      "lat": 16.07,
+      "lng": 108.2465
+    }
+  }
+}
