@@ -12,7 +12,7 @@ import {
   ROUND,
   WELCOME,
 } from "../features/city/da-nang/predawn-path.ts";
-import { smooth } from "../features/city/da-nang/camera.ts";
+import { smooth } from "../features/city/scene/camera.ts";
 import { arm } from "./sweeping.mjs";
 
 /** A blade is a fifth of the open fan, 33 cm long. */

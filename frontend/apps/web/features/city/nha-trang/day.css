@@ -1,0 +1,75 @@
+@import "./day-motion.css";
+
+.geo-plan .nha-trang-day {
+  --dark: #3d4a68;
+  --foam: #fffdf4;
+  --trousers: #2f4f7c;
+}
+.nha-trang-day .girl {
+  --trousers: #7a4a86;
+}
+.nha-trang-day .man {
+  --trousers: #35506e;
+}
+.nha-trang-day .buried,
+.nha-trang-day .buried svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.nha-trang-day .buried {
+  --light: 1;
+  --hair: #b8562c;
+  --skin: #e9b48c;
+}
+/* Wet sand is darker than the beach around it. */
+.nha-trang-day :is(.sand, .grain) {
+  fill: #e3b074;
+  stroke: #a8713f;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.nha-trang-day .sand.dim {
+  fill: #c08a52;
+  stroke: none;
+}
+.nha-trang-day .cut {
+  stroke: #96602f;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.nha-trang-day .ground {
+  fill: var(--dark);
+  opacity: 0.22;
+}
+.nha-trang-day .shell-of-sea {
+  fill: #ff9d8a;
+  stroke: #c95f58;
+  stroke-width: 0.8;
+}
+.nha-trang-day .free {
+  stroke: var(--skin);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.nha-trang-day .hat {
+  fill: #ffe6ae;
+}
+.nha-trang-day .hat-shade {
+  fill: #e8b87c;
+}
+.nha-trang-day .ribbon {
+  stroke: #1f9c98;
+  stroke-width: 1.4;
+}
+/* The still picture: the fin is ready and everybody is glad. */
+.nha-trang-day :is(.walks, .grain) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nha-trang-day .stays .friend {
+    animation: none;
+  }
+}

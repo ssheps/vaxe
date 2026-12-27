@@ -3,7 +3,7 @@
  * a fan of their own, gets a place, falls behind, catches up, and all four walk
  * away together. How the bodies and the fans move is counted in art/fans.mjs.
  */
-import type { Spot } from "./camera.ts";
+import type { Spot } from "../scene/camera.ts";
 import * as lamplight from "./lamplight.ts";
 
 /** Seconds: one round of the exercise, its last part is a rest. */

@@ -10,7 +10,7 @@ import {
   above,
   onPicture,
   smooth,
-} from "../features/city/da-nang/camera.ts";
+} from "../features/city/scene/camera.ts";
 import {
   CATCH,
   FALLS,

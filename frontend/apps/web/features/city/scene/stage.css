@@ -26,35 +26,35 @@
 }
 
 /* Everyone walks on the way to one far point, so nothing slides past the cards. */
-.geo-plan .da-nang {
+.geo-plan .living {
   --trousers: #2c2c5a;
   --skin: #d99a6c;
   opacity: 0;
 }
-.da-nang[data-ready] {
+.living[data-ready] {
   opacity: 1;
 }
-.da-nang :is(.stage > svg, .company svg) {
+.living :is(.stage > svg, .company svg) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
 }
-.da-nang .gleam {
+.living .gleam {
   stroke: var(--gleam);
   stroke-width: 2;
   opacity: 0.8;
 }
 /* The corner bush once more, in front of everyone who passes behind it. */
-.da-nang .bush {
+.living .bush {
   position: absolute;
   right: 0;
   bottom: 0;
   width: 15.909%;
   height: 27.083%;
 }
-.da-nang .company {
+.living .company {
   position: absolute;
   inset: 0;
   transform-origin: 90.909% 52.865%;
@@ -113,10 +113,10 @@
   stroke-linecap: round;
   opacity: var(--light);
 }
-.da-nang .shade {
+.living .shade {
   stop-color: var(--dark);
 }
-.da-nang :is(.touch, .cat-shadow) {
+.living :is(.touch, .cat-shadow) {
   fill: var(--dark);
   opacity: 0.32;
 }
@@ -127,17 +127,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .geo-plan .da-nang[data-ready] {
+  .geo-plan .living[data-ready] {
     animation: arrive 0.7s backwards;
   }
   /* The guest must not miss what happens while the picture is on its way. */
-  .da-nang:not([data-ready]) * {
+  .living:not([data-ready]) * {
     animation-play-state: paused !important;
   }
-  .da-nang .gleam {
+  .living .gleam {
     animation: shimmer 4.6s ease-in-out infinite alternate;
   }
-  .da-nang .gleam.later {
+  .living .gleam.later {
     animation-delay: -4.6s;
   }
   .company .leg {

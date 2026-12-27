@@ -9,7 +9,7 @@ import {
   Profile,
   Shadow,
   Swinging,
-} from "./people";
+} from "../scene/people";
 import { Company, Layer, Stage } from "./stage";
 import "./late.css";
 

@@ -1,6 +1,14 @@
 import { Cat } from "./cat";
 import { actors } from "./evening-path.ts";
-import { Arm, Coat, Legs, Nape, Person, Profile, Shadows } from "./people";
+import {
+  Arm,
+  Coat,
+  Legs,
+  Nape,
+  Person,
+  Profile,
+  Shadows,
+} from "../scene/people";
 import { Company, Layer, Stage } from "./stage";
 import "./evening.css";
 

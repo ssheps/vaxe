@@ -3,7 +3,14 @@
  * girl who passes by, she plays with them and goes on. Who stands where and when
  * is here, the flight and the kicks are counted in art/shuttle.mjs.
  */
-import { PERSON, along, cast, journey, smooth, type Spot } from "./camera.ts";
+import {
+  PERSON,
+  along,
+  cast,
+  journey,
+  smooth,
+  type Spot,
+} from "../scene/camera.ts";
 
 const TURN: [number, number] = [8, 3900];
 const BEHIND: [number, number] = [216, 5700];

@@ -9,6 +9,7 @@ import {
 } from "./golden-path.ts";
 import {
   Arm,
+  BentLeg,
   Coat,
   Fade,
   Legs,
@@ -17,7 +18,7 @@ import {
   Profile,
   Shadow,
   Swinging,
-} from "./people";
+} from "../scene/people";
 import { Company, Layer, Stage } from "./stage";
 import "./golden.css";
 
@@ -155,8 +156,8 @@ function Dancer({ who, comes }: { who: Who; comes: boolean }) {
       <Person coat={coat} hair={hair} {...(skin && { skin })}>
         <g className="dances">
           <g className="follows">{cast}</g>
-          <Leg side="a" x={-4.2} />
-          <Leg side="b" x={4.2} />
+          <BentLeg side="a" x={-4.2} />
+          <BentLeg side="b" x={4.2} />
           <g className="leans">
             {body(
               <>
@@ -194,22 +195,6 @@ function Dancer({ who, comes }: { who: Who; comes: boolean }) {
         )}
       </Person>
     </Company>
-  );
-}
-
-function Leg({ side, x }: { side: "a" | "b"; x: number }) {
-  return (
-    <g transform={`translate(${x} -41)`}>
-      <g className={`thigh ${side}`}>
-        <path className="legs" d="M0 0V18" />
-        <g transform="translate(0 18)">
-          <g className="shin">
-            <path className="legs" d="M0 0V18" />
-            <path className="shoes" d="M0 20.4h.1" />
-          </g>
-        </g>
-      </g>
-    </g>
   );
 }
 

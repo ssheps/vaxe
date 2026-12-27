@@ -1,0 +1,99 @@
+@import "./sunrise-motion.css";
+
+@keyframes nha-trang-sunrise-bobs {
+  from {
+    transform: translateY(-1.4px);
+  }
+  to {
+    transform: translateY(2px);
+  }
+}
+@keyframes nha-trang-sunrise-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.geo-plan .nha-trang-sunrise {
+  --dark: #6b5470;
+  --foam: #fff8ea;
+  --trousers: #2f4f7c;
+}
+.nha-trang-sunrise .sand,
+.nha-trang-sunrise .sand svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* The sandals lie in front of who stands behind them. */
+.nha-trang-sunrise .sand {
+  z-index: 9;
+}
+.nha-trang-sunrise .ripple {
+  stroke: var(--foam);
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
+.nha-trang-sunrise .wide {
+  opacity: 0.4;
+  transform: scale(1.5);
+}
+.nha-trang-sunrise .hat {
+  fill: #ffe6ae;
+}
+.nha-trang-sunrise .hat-shade {
+  fill: #e8b87c;
+}
+.nha-trang-sunrise .ribbon {
+  stroke: #1f9c98;
+  stroke-width: 1.4;
+}
+.nha-trang-sunrise :is(.far, .aunt, .near) .touch {
+  opacity: 0;
+}
+.nha-trang-sunrise :is(.crest, .drop, .crown) {
+  stroke: var(--foam);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nha-trang-sunrise .drop {
+  stroke-width: 3.2;
+}
+/* The still picture: he does not dare, both sandals wait on the sand. */
+.nha-trang-sunrise :is(.ahead, .landward, .loot, .dropped, .drops),
+.nha-trang-sunrise .hero .slipper {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nha-trang-sunrise .swash {
+    animation-delay: var(--from);
+  }
+  .nha-trang-sunrise .swash.later {
+    animation-delay: calc(var(--from) - 3.2s);
+  }
+  .nha-trang-sunrise :is(.far, .aunt, .near) .friend {
+    animation: none;
+  }
+  .nha-trang-sunrise .bobs {
+    animation: nha-trang-sunrise-bobs 1.6s ease-in-out infinite alternate;
+  }
+  .nha-trang-sunrise .aunt .bobs {
+    animation-delay: -0.7s;
+  }
+  .nha-trang-sunrise .far .bobs {
+    animation-delay: -1.2s;
+  }
+  .nha-trang-sunrise .ripple {
+    animation: nha-trang-sunrise-ripple 2.6s ease-out infinite;
+  }
+  .nha-trang-sunrise .ripple.wide {
+    animation-delay: -1.3s;
+  }
+}

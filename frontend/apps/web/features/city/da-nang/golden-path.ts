@@ -4,7 +4,14 @@
  * the ring is full and the dragon is alight. In every part one more comes up.
  * How they dance is counted in art/dance.mjs.
  */
-import { PERSON, along, cast, journey, smooth, type Spot } from "./camera.ts";
+import {
+  PERSON,
+  along,
+  cast,
+  journey,
+  smooth,
+  type Spot,
+} from "../scene/camera.ts";
 
 /** Seconds: a hundred beats a minute, a phrase is sixteen of them. */
 export const BEAT = 0.6;

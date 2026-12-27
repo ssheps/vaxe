@@ -468,7 +468,8 @@
   display: none;
 }
 @media (max-width: 760px) {
-  .promenade .aside {
+  /* Only the empty promenade: in a scene this is a head turned aside. */
+  .promenade:not(.place) .aside {
     translate: 90px 0;
   }
   .scene-pause {

@@ -8,7 +8,7 @@ import {
   PERSON,
   UNIT,
   WIDTH,
-} from "../features/city/da-nang/camera.ts";
+} from "../features/city/scene/camera.ts";
 
 /** Metres in one unit of the ground and in one unit of a drawn person. */
 export const METRE = PERSON / 1.65;

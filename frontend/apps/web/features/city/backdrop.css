@@ -37,7 +37,10 @@
     mask-image: linear-gradient(to right, transparent 31%, #000 46%);
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
+  .geo-plan .place {
+    mask-image: none;
+  }
   .geo-plan .place .stage {
     /* The painted water ends at 385 of 880: a wide card needs a bigger picture. */
     height: max(100%, 74vw);

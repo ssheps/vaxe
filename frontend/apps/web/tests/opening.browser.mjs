@@ -233,6 +233,30 @@ for (const engine of Object.keys(engines))
     }
   });
 
+for (const engine of Object.keys(engines))
+  test(`Nha Trang at all parts of the day in ${engine}`, async (t) => {
+    const page = await visit(t, engine);
+    await at(page, "10:00");
+    await choose(page, "Нячанг · Вьетнам");
+    for (const [phase, time] of Object.entries(TIMES)) {
+      await at(page, time);
+      await page.reload();
+      await page
+        .locator(`.geo-plan[data-light="${phase}"] .backdrop[data-ready]`)
+        .waitFor();
+      if (!["night", "sunrise", "day", "golden"].includes(phase)) continue;
+      const scene = page.locator(`.nha-trang-${phase}[data-ready]`);
+      await scene.waitFor();
+      const moves = await scene.evaluate(
+        (el) =>
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) => a.playState === "running").length,
+      );
+      assert.ok(moves > 10);
+    }
+  });
+
 /** The face is on the back of the moon and shows only when the guest touches it. */
 async function moonShows(page, phase) {
   await page.locator(".brand-intro").waitFor({ state: "hidden" });

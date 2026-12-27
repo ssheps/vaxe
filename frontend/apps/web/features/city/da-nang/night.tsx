@@ -8,7 +8,7 @@ import {
   Person,
   Shadows,
   SittingCat,
-} from "./people";
+} from "../scene/people";
 import { Scenery } from "../backdrop";
 import { Company, Layer, Stage } from "./stage";
 import "./night.css";

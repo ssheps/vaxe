@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { check } from "../art/anatomy.mjs";
-import { pose } from "../features/city/da-nang/camera.ts";
+import { pose } from "../features/city/scene/camera.ts";
 
 const STEP = 0.05;
 /** A walker in the light who takes a step twice in 1.12 s and holds a cup. */

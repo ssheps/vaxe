@@ -6,7 +6,7 @@
  * are units of a drawn person, angles are those of CSS.
  */
 import { BEAT, LOOP, PHRASE } from "../features/city/da-nang/golden-path.ts";
-import { smooth } from "../features/city/da-nang/camera.ts";
+import { smooth } from "../features/city/scene/camera.ts";
 import { bend, between, poses, reach } from "./limbs.mjs";
 
 // ————— The feet.

@@ -47,6 +47,10 @@ export function Backdrop({
   );
 }
 
+/** A phone or an upright tablet; the same widths are in the styles. */
+const UPRIGHT =
+  "(max-width: 760px), (max-width: 1000px) and (orientation: portrait)";
+
 /** On a phone the scene fills the card, so its left side does not melt away. */
 export function Scenery({
   name,
@@ -61,7 +65,7 @@ export function Scenery({
 }) {
   return (
     <picture>
-      <source media="(max-width: 760px)" srcSet={`/${name}-whole.webp`} />
+      <source media={UPRIGHT} srcSet={`/${name}-whole.webp`} />
       <Image
         className={"scenery " + className}
         src={`/${name}.webp`}

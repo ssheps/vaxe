@@ -12,7 +12,7 @@ import {
   cast,
   smooth,
   type Spot,
-} from "./camera.ts";
+} from "../scene/camera.ts";
 
 export const lamps: Spot[] = [0.98, 0.56, 0.37].map((size) => {
   const s = (151 * size) / EYE;

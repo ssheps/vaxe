@@ -3,7 +3,7 @@
  * cat. A swing of the broom, two steps, a swing again: everything follows this
  * beat. How the broom and the leaves move is counted in art/sweeping.mjs.
  */
-import { FOCUS, above, smooth, type Spot } from "./camera.ts";
+import { FOCUS, above, smooth, type Spot } from "../scene/camera.ts";
 import { light } from "./lamplight.ts";
 
 /** Seconds: a whole beat, and how long the broom works on the ground in it. */

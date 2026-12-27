@@ -2,7 +2,7 @@
  * Arms and legs in space. Lengths are units of a drawn person, the third number
  * is how far towards the front. Angles are those of CSS: 0 hangs down.
  */
-import { smooth } from "../features/city/da-nang/camera.ts";
+import { smooth } from "../features/city/scene/camera.ts";
 
 /** Goes through [second, ...values] and rests at every one of them. */
 export function keyed(keys, t) {

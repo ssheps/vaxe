@@ -56,14 +56,14 @@ export function Hero({
       data-still={still || undefined}
     >
       {coast ? (
-        place && Scene ? (
+        place ? (
           <Backdrop
             key={light.phase}
             name={city.slug + "-" + light.phase}
             blur={place.blurs[light.phase]}
             dark={dark}
           >
-            {!lean && <Scene left={light.left} />}
+            {Scene && !lean && <Scene left={light.left} />}
           </Backdrop>
         ) : (
           <Promenade light={light} />

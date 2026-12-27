@@ -1,12 +1,11 @@
 /**
- * Turns the drawing of art/da-nang.mjs into pictures for the site:
- * public/da-nang-<time>.webp, its corner bush and the front of the bench.
+ * Turns the drawing of a place, art/<city>.mjs, into pictures for the site:
+ * public/<city>-<time>.webp, the same for a phone and its corner bush.
  *
- * Run: node art/paint.mjs [time ...] [--to folder]
+ * Run: node art/paint.mjs <city> [time ...] [--to folder]
  */
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { TIMES, draw } from "./da-nang.mjs";
 
 const SCALE = 2;
 /** The parts in front of people are small pieces of the same picture. */
@@ -14,7 +13,8 @@ export const PIECES = {
   front: { x: 740, y: 280, width: 140, height: 104 },
 };
 
-const words = process.argv.slice(2);
+const [city, ...words] = process.argv.slice(2);
+const { TIMES, draw } = await import(`./${city}.mjs`);
 const at = words.indexOf("--to");
 const folder =
   at < 0 ? `${import.meta.dirname}/../public` : words.splice(at, 2)[1];
@@ -50,6 +50,6 @@ async function save(svg, box, name) {
     [svg, box, SCALE],
   );
   const bytes = Buffer.from(url.split(",")[1], "base64");
-  writeFileSync(`${folder}/da-nang-${name}.webp`, bytes);
+  writeFileSync(`${folder}/${city}-${name}.webp`, bytes);
   console.log(`${name} ${Math.round(bytes.length / 1024)} KB`);
 }
