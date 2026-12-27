@@ -1,4 +1,20 @@
-.PHONY: phone phone-off init docs-export docs-import docs-init docs-migrate migrate fixtures city-configs city-places city-places-fetch test backend-check frontend-check frontend-e2e motion up down logs ps check
+# A working copy of a branch has a stand of its own: bin/stand. Its .env sends every command there.
+# Without a stand, or for the knowledge base, a command would miss, so it stops here.
+COPY = $(shell test -f .git && echo yes)
+STAND = $(shell grep -s '^COMPOSE_PROJECT_NAME=' .env)
+GOALS = $(or $(MAKECMDGOALS),init)
+ifeq ($(COPY),yes)
+ifneq ($(filter init docs-%,$(GOALS)),)
+$(error Knowledge base lives on the common stand only. For the stand of this branch run: make stand)
+endif
+ifeq ($(STAND),)
+ifneq ($(filter-out stand stands stand-stop stand-remove,$(GOALS)),)
+$(error This branch has no stand yet. Run: make stand)
+endif
+endif
+endif
+
+.PHONY: stand stands stand-stop stand-remove phone phone-off init docs-export docs-import docs-init docs-migrate migrate fixtures city-configs city-places city-places-fetch test backend-check frontend-check frontend-e2e motion up down logs ps check
 
 init:
 	docker compose up -d --build --wait
@@ -7,6 +23,19 @@ init:
 	$(MAKE) city-configs
 	$(MAKE) city-places
 	$(MAKE) docs-init
+
+# Rules: bin/docs read rules-branches
+stand:
+	@bin/stand up
+
+stands:
+	@bin/stand list
+
+stand-stop:
+	@bin/stand stop "$(NAME)"
+
+stand-remove:
+	@bin/stand remove "$(NAME)" "$(SURE)"
 
 # Knowledge base. Its database and migrations are independent of the product.
 DOCS_MIGRATE = doctrine:migrations:migrate --configuration=packages/documents/migrations.yaml --em=docs --no-interaction --allow-no-migration
@@ -74,7 +103,7 @@ PHONE_HOST = $(shell ipconfig getifaddr en0 2>/dev/null)
 phone:
 	@test -n "$(PHONE_HOST)" || (echo "No Wi-Fi address found" && exit 1)
 	PHONE_HOST=$(PHONE_HOST) docker compose -f compose.yaml -f compose.phone.yaml up -d --no-deps --wait frontend nginx
-	@echo "Open on the phone: http://$(PHONE_HOST):$${HTTP_PORT:-8080}"
+	@echo "Open on the phone: http://$(PHONE_HOST):$$(docker compose port nginx 80 | head -n 1 | sed 's/.*://')"
 
 phone-off:
 	docker compose up -d --no-deps --wait frontend nginx
@@ -111,7 +140,9 @@ check: backend-check frontend-check
 	docker compose exec -T nginx wget -qO- http://127.0.0.1/api/health | grep -q '"status":"ok"'
 	docker compose exec -T backend php bin/console dbal:run-sql "SELECT postgis_version(), '[1,2]'::vector"
 	docker compose exec -T redis redis-cli ping | grep -q PONG
-	docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+	# Stands of branches do without Kafka.
+	! docker compose config --services | grep -qx kafka || \
+		docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
 
 WEB_CATALOG = frontend/apps/web/i18n/catalog.ts
 .PHONY: translations translations-check

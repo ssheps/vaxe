@@ -1,5 +1,5 @@
-name: vaxe
-
+# No name here: Compose takes the name of the folder, so a command from a working copy
+# of a branch cannot reach the common stand of the main folder.
 services:
   nginx:
     image: nginx:stable-alpine

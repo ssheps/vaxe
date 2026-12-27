@@ -1,0 +1,11 @@
+# The stand of a branch, next to the common one: make stand. bin/stand names this file in .env of the working copy.
+services:
+  postgres:
+    # The common stand holds 5132.
+    ports: !reset []
+  kafka:
+    profiles: [kafka]
+  kafka-ui:
+    profiles: [kafka]
+    ports: !override
+      - "127.0.0.1::8080"

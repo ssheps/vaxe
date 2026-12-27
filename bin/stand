@@ -1,0 +1,202 @@
+#!/bin/sh
+# Stands of branches, each with its own containers, database and port. Rules: bin/docs read rules-branches.
+set -eu
+
+usage() {
+  cat >&2 <<'TEXT'
+make stand                       поднять или обновить стенд этой ветки
+make stands                      все стенды: адрес, ветка, память
+make stand-stop [NAME=vaxe-…]    остановить, данные остаются
+make stand-remove [NAME=vaxe-…]  показать, что исчезнет; SURE=yes удаляет вместе с базой
+TEXT
+  exit 2
+}
+fail() {
+  printf '%s\n' "$@" >&2
+  exit 1
+}
+
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+main=$(cd "$(dirname "$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)")" && pwd -P)
+COMMON=vaxe
+FIRST_PORT=8091
+LAST_PORT=8099
+AT_ONCE=2
+
+setting() { # <name>
+  [ ! -f "$root/.env" ] || sed -n "s/^$1=//p" "$root/.env" | tail -n 1
+}
+label() { # <container> <name>
+  docker inspect "$1" --format "{{index .Config.Labels \"com.docker.compose.$2\"}}"
+}
+# Every stand has exactly one nginx, running or not.
+gates() { # [docker ps options]
+  docker ps "$@" --filter label=com.docker.compose.service=nginx --format '{{.ID}}' |
+    while read -r gate; do
+      case $(label "$gate" project) in "$COMMON" | "$COMMON"-*) echo "$gate" ;; esac
+    done
+}
+port_of() { # <container>
+  docker inspect "$1" --format '{{range .HostConfig.PortBindings}}{{(index . 0).HostPort}}{{end}}'
+}
+gate_of() { # <stand>
+  docker ps --all --quiet --filter "label=com.docker.compose.project=$1" --filter label=com.docker.compose.service=nginx
+}
+gigabytes() { # <stand>
+  running=$(docker ps --quiet --filter "label=com.docker.compose.project=$1")
+  [ -n "$running" ] || { echo 0; return; }
+  # shellcheck disable=SC2086
+  docker stats --no-stream --format '{{.MemUsage}}' $running | awk '
+    { size = $1 + 0; if ($1 ~ /GiB/) size *= 1024; if ($1 ~ /KiB/) size /= 1024; sum += size }
+    END { printf "%.1f", sum / 1024 }'
+}
+free_port() {
+  taken=" $(gates --all | while read -r gate; do port_of "$gate"; done | tr '\n' ' ') "
+  port=$FIRST_PORT
+  while [ "$port" -le "$LAST_PORT" ]; do
+    case $taken in
+      *" $port "*) ;;
+      *) nc -z 127.0.0.1 "$port" 2>/dev/null || { echo "$port"; return; } ;;
+    esac
+    port=$((port + 1))
+  done
+  fail "Порты $FIRST_PORT–$LAST_PORT заняты. Удалите ненужный стенд: make stands."
+}
+
+up() {
+  [ "$root" != "$main" ] || fail "Это основная папка, здесь общий стенд: make up."
+  branch=$(git -C "$root" branch --show-current)
+  [ -n "$branch" ] || fail "Рабочая копия стоит без ветки. Заведите её: git switch --no-track -c feature/… origin/main"
+  printf '%s\n' "$branch" | grep -Eq '^(feature|fix|debt|scene)/[a-z0-9]+(-[a-z0-9]+)*$' || fail \
+    "Имя ветки «$branch» не по правилам. Нужно feature/, fix/, debt/ или scene/ и что меняем, например feature/event-chat." \
+    "Переименовать: git branch -m feature/…"
+  # A renamed branch keeps its stand and its data.
+  name=$(setting COMPOSE_PROJECT_NAME)
+  name=${name:-$COMMON-${branch#*/}}
+  [ "$name" != "$COMMON" ] || fail "В .env рабочей копии указан общий стенд. Удалите строку COMPOSE_PROJECT_NAME."
+
+  gate=$(gate_of "$name")
+  if [ -n "$gate" ] && [ "$(label "$gate" project.working_dir)" != "$root" ]; then
+    fail "Стенд $name уже занят другой папкой: $(label "$gate" project.working_dir)"
+  fi
+  others=$(gates | while read -r one; do
+    project=$(label "$one" project)
+    case $project in ("$COMMON" | "$name") ;; (*) echo "$project" ;; esac
+  done)
+  if [ "$(printf '%s' "$others" | grep -c .)" -ge "$AT_ONCE" ]; then
+    fail "Уже работают стендов веток: $AT_ONCE. Больше не помещается в память." "$others" \
+      "Остановите тот, с которым сейчас не работают: make stand-stop NAME=…"
+  fi
+
+  if [ -z "$(setting COMPOSE_PROJECT_NAME)" ]; then
+    port=$(free_port)
+    cat >>"$root/.env" <<TEXT
+# stand
+COMPOSE_PROJECT_NAME=$name
+COMPOSE_FILE=compose.yaml:compose.stand.yaml
+HTTP_PORT=$port
+VAXE_DEBUG=1
+VAXE_DEMO=1
+# end of stand
+TEXT
+  fi
+  port=$(setting HTTP_PORT)
+  # Packages of the main folder are taken as they are, lock files then correct the difference.
+  for packages in frontend/.pnpm-store backend/vendor; do
+    if [ ! -e "$root/$packages" ] && [ -d "$main/$packages" ]; then
+      cp -Rc "$main/$packages" "$root/$packages" 2>/dev/null || rm -rf "${root:?}/$packages"
+    fi
+  done
+
+  echo "Стенд $name, ветка $branch"
+  cd "$root"
+  # New containers read the current .env, nginx settings and lock files.
+  docker compose up -d --build --wait --force-recreate nginx backend frontend
+  make --no-print-directory migrate fixtures city-configs city-places
+  docker compose exec -T frontend sh -c 'cd apps/web && node_modules/.bin/next typegen'
+  # The first visit compiles the page. Without it the first tests fail on time.
+  for _ in 1 2; do
+    curl --silent --show-error --fail --max-time 120 --output /dev/null "http://localhost:$port/"
+  done
+  echo
+  echo "Готов: http://localhost:$port · $branch · $(gigabytes "$name") ГБ памяти"
+}
+
+list() {
+  gates --all | while read -r gate; do
+    project=$(label "$gate" project)
+    folder=$(label "$gate" project.working_dir)
+    if [ ! -d "$folder" ]; then
+      branch=- gone=", папки уже нет"
+    else
+      branch=$(git -C "$folder" branch --show-current 2>/dev/null || true)
+      gone=
+      [ -n "$branch" ] || { branch=-; gone=", ветки уже нет"; }
+    fi
+    if [ "$(docker inspect "$gate" --format '{{.State.Running}}')" = true ]; then
+      state="работает, $(gigabytes "$project") ГБ"
+    else
+      state="остановлен $(docker inspect "$gate" --format '{{.State.FinishedAt}}' | cut -c1-10)"
+    fi
+    printf '%s\thttp://localhost:%s\t%s\t%s\n' "$project" "$(port_of "$gate")" "$branch" "$state$gone"
+  done | sort | column -t -s "$(printf '\t')"
+}
+
+chosen() { # [stand]
+  name=${1:-$(setting COMPOSE_PROJECT_NAME)}
+  [ -n "$name" ] || fail "У этой папки нет стенда. Выберите из списка make stands: NAME=vaxe-…"
+  case $name in
+    "$COMMON") fail "Это общий стенд, на нём база знаний. Эта команда его не трогает." ;;
+    "$COMMON"-*) ;;
+    *) fail "Стенды веток называются $COMMON-…, а не $name." ;;
+  esac
+  [ -n "$(gate_of "$name")" ] || fail "Стенда $name нет. Список: make stands."
+}
+
+stop() {
+  chosen "${1:-}"
+  docker compose --project-name "$name" stop
+}
+
+# People and what they wrote: the only thing on a stand that cannot be made again.
+written() {
+  base=$(docker ps --all --quiet --filter "label=com.docker.compose.project=$name" --filter label=com.docker.compose.service=postgres)
+  [ -n "$base" ] || { echo "  базы нет"; return; }
+  docker start "$base" >/dev/null
+  tries=0
+  until docker exec "$base" pg_isready -q -h 127.0.0.1 -U vaxe -d vaxe; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 30 ] || { echo "  база не отвечает, посмотреть данные не удалось"; return; }
+    sleep 1
+  done
+  for table in accounts events event_comments notes city_requests; do
+    rows=$(docker exec "$base" psql -U vaxe -d vaxe -Atc "SELECT count(*) FROM $table" 2>/dev/null) || rows="нет таблицы"
+    echo "  $table: $rows"
+  done
+}
+
+remove() {
+  chosen "${1:-}"
+  folder=$(label "$(gate_of "$name")" project.working_dir)
+  if [ "${2:-}" != yes ]; then
+    was=$(docker inspect "$(gate_of "$name")" --format '{{.State.Running}}')
+    echo "Исчезнут контейнеры, база и пакеты стенда $name. В базе:"
+    written
+    [ "$was" = true ] || docker compose --project-name "$name" stop >/dev/null 2>&1
+    fail "Удалить безвозвратно: make stand-remove NAME=$name SURE=yes"
+  fi
+  docker compose --project-name "$name" down --volumes --remove-orphans --rmi local
+  if [ "$folder" != "$main" ] && [ -f "$folder/.env" ] && grep -qx "COMPOSE_PROJECT_NAME=$name" "$folder/.env"; then
+    rest=$(sed '/^# stand$/,/^# end of stand$/d' "$folder/.env")
+    if [ -n "$rest" ]; then printf '%s\n' "$rest" >"$folder/.env"; else rm "$folder/.env"; fi
+  fi
+  echo "Стенд $name удалён."
+}
+
+case ${1:-} in
+  up) up ;;
+  list) list ;;
+  stop) stop "${2:-}" ;;
+  remove) remove "${2:-}" "${3:-}" ;;
+  *) usage ;;
+esac
