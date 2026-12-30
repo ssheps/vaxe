@@ -1,0 +1,48 @@
+# The same commands people run on a stand: bin/docs read rules-review.
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  COMPOSE_PROJECT_NAME: vaxe-ci
+  COMPOSE_FILE: compose.yaml:compose.stand.yaml
+  VAXE_DEMO: "1"
+  XDEBUG_MODE: "off"
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker compose up -d --build --wait nginx backend frontend
+      - run: make migrate fixtures city-configs city-places
+      - run: docker compose exec -T frontend sh -c 'cd apps/web && node_modules/.bin/next typegen'
+      - run: make backend-check
+      - run: docker compose exec -T backend composer audit --locked
+      - run: make frontend-check
+      - run: make http-check
+      - if: failure()
+        run: docker compose logs --tail=200
+  browser:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker compose up -d --build --wait nginx backend frontend
+      - run: make migrate fixtures city-configs city-places
+      # The first visit compiles the page. Without it the first tests fail on time.
+      - run: curl --silent --show-error --fail --max-time 120 --retry 2 --output /dev/null http://localhost:8080/
+      - run: make frontend-e2e
+      - if: failure()
+        run: docker compose logs --tail=200

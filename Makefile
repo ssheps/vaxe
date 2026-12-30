@@ -14,7 +14,7 @@ endif
 endif
 endif
 
-.PHONY: stand stands stand-stop stand-remove phone phone-off init docs-export docs-import docs-init docs-migrate migrate fixtures city-configs city-places city-places-fetch test backend-check frontend-check frontend-e2e motion up down logs ps check
+.PHONY: stand stands stand-stop stand-remove phone phone-off init http-check docs-export docs-import docs-init docs-migrate migrate fixtures city-configs city-places city-places-fetch test backend-check frontend-check frontend-e2e motion up down logs ps check
 
 init:
 	docker compose up -d --build --wait
@@ -130,7 +130,9 @@ frontend-e2e:
 motion:
 	docker compose run --rm --no-deps -T frontend sh -ec 'cd apps/web && node node_modules/playwright/cli.js install --with-deps --only-shell chromium && node art/watch.mjs $(DO)'
 
-check: backend-check frontend-check
+check: backend-check frontend-check http-check
+
+http-check:
 	docker compose exec -T nginx wget -qO- http://127.0.0.1/api/v2/ru/cities/nha-trang/notes | grep -q '"items":'
 	docker compose exec -T nginx wget -qO- http://127.0.0.1/api/v1/cities/nha-trang/notes | grep -q '"items":'
 	docker compose exec -T nginx wget -qO- http://127.0.0.1/api/v2/ru/cities/da-nang/config | grep -q '"scene":"da-nang"'

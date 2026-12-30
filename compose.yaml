@@ -41,6 +41,26 @@ services:
       start_interval: 2s
       start_period: 180s
 
+  # Letters after meetings and the removal of expired data. Unhealthy means that three runs in a row have failed.
+  schedule:
+    build: ./docker/php
+    volumes:
+      - ./backend:/app
+    environment:
+      XDEBUG_MODE: "off"
+      VAXE_DEMO: "${VAXE_DEMO:-0}"
+      DEFAULT_URI: http://localhost:${HTTP_PORT:-8080}
+    depends_on:
+      backend:
+        condition: service_healthy
+    init: true
+    command: ["sh", "-c", "touch /tmp/tended; while :; do php bin/console vaxe:events:tend --no-interaction && touch /tmp/tended; sleep 300; done"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/tended -mmin -16)\""]
+      interval: 60s
+      start_interval: 2s
+      start_period: 30s
+
   frontend:
     build: ./docker/node
     volumes:
