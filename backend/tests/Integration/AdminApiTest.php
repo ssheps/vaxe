@@ -18,7 +18,7 @@ use Symfony\Component\Routing\RouterInterface;
 final class AdminApiTest extends KernelTestCase
 {
     private const string API = '/api/admin/v1';
-    private const string KEY = 'test-only-key';
+    private const string KEY = 'test-only-admin-key';
     private HttpKernelInterface $app;
     private EntityManagerInterface $em;
 
@@ -88,6 +88,8 @@ final class AdminApiTest extends KernelTestCase
     public function testTheKeyOpensAnHttpOnlySession(): void
     {
         self::assertSame([], $this->send('/session', 401, token: 'wrong')->headers->getCookies());
+        self::assertNotSame('', $_ENV['DOCS_API_KEY'] ?? '');
+        $this->send('/session', 401, token: $_ENV['DOCS_API_KEY']);
         $this->send('/session', 422, token: '');
         $response = $this->send('/session', 200, token: self::KEY);
         [$cookie] = $response->headers->getCookies();
@@ -126,6 +128,21 @@ final class AdminApiTest extends KernelTestCase
         self::assertFalse($access->enabled());
         self::assertNull($access->open(''));
         self::assertFalse($access->accepts($this->cookie('now', ' ')));
+    }
+
+    public function testTheKeyOfTheKnowledgeBaseDoesNotReplaceAMissingOne(): void
+    {
+        $keys = [$_ENV['ADMIN_KEY'], $_SERVER['ADMIN_KEY']];
+        $this->em->getConnection()->rollBack();
+        self::ensureKernelShutdown();
+        try {
+            $_ENV['ADMIN_KEY'] = $_SERVER['ADMIN_KEY'] = '';
+            $this->app = self::bootKernel();
+            $this->send('/session', 404, token: $_ENV['DOCS_API_KEY']);
+            $this->send('/cities', 404);
+        } finally {
+            [$_ENV['ADMIN_KEY'], $_SERVER['ADMIN_KEY']] = $keys;
+        }
     }
 
     private function cookie(string $time, string $key = self::KEY): string

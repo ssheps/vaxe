@@ -1,0 +1,28 @@
+.city-preview .legal {
+  display: grid;
+  gap: 14px;
+  max-width: 720px;
+  padding: 24px;
+  overflow-wrap: anywhere;
+  h2 {
+    margin: 14px 0 0;
+    font-size: 20px;
+  }
+  ul,
+  ol {
+    margin: 0;
+    padding-left: 22px;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .legal-draft {
+    width: fit-content;
+    padding: 6px 12px;
+    font-size: 14px;
+    color: var(--ink);
+    background: #ffe6a3;
+    border-radius: 14px;
+  }
+}

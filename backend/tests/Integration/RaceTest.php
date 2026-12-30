@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration;
 
 use App\Service\Auth\Secrets;
+use App\Tests\Fixtures\LegalStubs;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
@@ -34,6 +35,7 @@ final class RaceTest extends TestCase
         }
         $url = (string) preg_replace('~/(\w+)\?~', '/$1_test'.self::DATABASE.'?', $_ENV['DATABASE_URL']);
         self::$db = DriverManager::getConnection((new DsnParser(['postgresql' => 'pdo_pgsql']))->parse($url));
+        LegalStubs::publish(self::$db);
     }
 
     public static function tearDownAfterClass(): void
@@ -48,7 +50,7 @@ final class RaceTest extends TestCase
     }
 
     /** @return array{id: string, token: string} */
-    private function person(): array
+    private function person(bool $accepted = true): array
     {
         $number = ++self::$people;
         $id = sprintf('018f0000-0000-7000-8000-%012d', $number);
@@ -57,6 +59,12 @@ final class RaceTest extends TestCase
             "INSERT INTO account_sessions(token_hash,account_id,expires_at) VALUES(?,?,now()+interval '1 day')",
             [(new Secrets())->hash('token-'.$number), $id],
         );
+        if ($accepted) {
+            self::$db->executeStatement(<<<'SQL'
+                INSERT INTO account_consents(id,account_id,code,version,locale,accepted_at)
+                SELECT gen_random_uuid(),?,code,version,locale,now() FROM legal_documents WHERE locale='ru'
+                SQL, [$id]);
+        }
 
         return ['id' => $id, 'token' => 'token-'.$number];
     }
@@ -161,6 +169,15 @@ final class RaceTest extends TestCase
             $joined['status'] === 200 ? 1 : 0,
             (int) self::$db->fetchOne("SELECT count(*) FROM letters WHERE event_id=? AND kind='cancelled'", [$id]),
         );
+    }
+
+    public function testTwoTabsAcceptTheDocumentsOnce(): void
+    {
+        $person = $this->person(false);
+        $accept = [$person['token'], 'PUT', '/api/v2/me/consents', ['locale' => 'ru', 'consents' => [['code' => 'terms', 'version' => 1], ['code' => 'data', 'version' => 1]]]];
+        self::assertSame([200, 200], array_column($this->atOnce('accounts', $person['id'], [$accept, $accept]), 'status'));
+        self::assertSame(2, (int) self::$db->fetchOne('SELECT count(*) FROM account_consents WHERE account_id=?', [$person['id']]));
+        self::assertSame(1, (int) self::$db->fetchOne("SELECT count(*) FROM letters l JOIN accounts a ON a.email=l.email WHERE a.id=? AND l.kind='welcome'", [$person['id']]));
     }
 
     /** @return array{string, array{id: string, token: string}} */

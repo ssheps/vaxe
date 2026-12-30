@@ -23,7 +23,7 @@ services:
 
     App\Service\AdminAccess:
         arguments:
-            $key: '%env(default:admin.docs_key:ADMIN_KEY)%'
+            $key: '%env(ADMIN_KEY)%'
 
     App\Service\EditorialEvent:
         public: true
@@ -43,8 +43,6 @@ when@test:
 parameters:
     # Outside public: only PHP hands photos out.
     photos.directory: '%kernel.project_dir%/var/photos'
-    # Until ADMIN_KEY is set, the admin area opens with the key of vaxe-doc.
-    admin.docs_key: '%env(DOCS_API_KEY)%'
     env(ADMIN_KEY): ''
     env(VAXE_DEMO): '0'
     env(VAXE_ARTICLE_MODEL): 'disabled'

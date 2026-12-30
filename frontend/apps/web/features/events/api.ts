@@ -3,6 +3,7 @@ import {
   parseCity,
   parseMe,
   parsePost,
+  type Consent,
   type EventPost,
   type Way,
 } from "./model";
@@ -55,6 +56,8 @@ async function call(
 export const loadMe = async () => parseMe(await call("GET", "v2/me"));
 export const rename = async (name: string) =>
   parseMe(await call("PATCH", "v2/me", { name }));
+export const acceptDocuments = async (locale: Locale, consents: Consent[]) =>
+  parseMe(await call("PUT", "v2/me/consents", { locale, consents }));
 export const signOut = () => call("DELETE", "v2/session");
 export const sendCode = (locale: Locale, email: string) =>
   call("POST", `v2/${locale}/auth/email`, { email });

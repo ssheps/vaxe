@@ -54,8 +54,12 @@ export type Account = {
   experienced: boolean;
   busyWith: string | null;
 };
+export type LegalCode = "terms" | "data";
+export type Consent = { code: LegalCode; version: number };
 export type Me = {
   account: Account | null;
+  /** Documents without which the person can only read. */
+  mustAccept: Consent[];
   providers: ("google" | "apple" | "email")[];
   demo: boolean;
 };
@@ -205,10 +209,25 @@ export function parseMe(raw: unknown): Me {
         busyWith: maybe(a.busyWith, str),
       };
     }),
+    mustAccept: list(v.mustAccept, (item) => {
+      const consent = rec(item);
+      return {
+        code: one("terms", "data")(consent.code),
+        version: num(consent.version),
+      };
+    }),
     providers: list(v.providers, one("google", "apple", "email")),
     demo: v.demo === true,
   };
 }
+/** Has signed in, told a name and accepted the documents: may do more than read. */
+export const isMember = (me: Me | null) =>
+  !!me?.account?.name && !me.mustAccept.length;
+/** The server asks to go through the sign-in or to finish it. */
+export const asksToSignIn = (reason: string | null) =>
+  reason === "sign_in_required" ||
+  reason === "name_required" ||
+  reason === "consent_required";
 
 // ---- time of the city
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Controller\Events;
 
 use App\Dto\Done;
+use App\Dto\Entrant;
 use App\Dto\Events\ReportInput;
-use App\Dto\Member;
 use App\Service\Events\Discussion;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -22,11 +22,11 @@ final class ReportEventController
     public function __invoke(
         string $id,
         string $locale,
-        Member $member,
+        Entrant $entrant,
         #[MapRequestPayload(acceptFormat: 'json')] ReportInput $input,
         Discussion $talk,
     ): Done {
-        $talk->report($member->account, $id, $input->reason, $locale);
+        $talk->report($entrant->account, $id, $input->reason, $locale);
 
         return new Done();
     }

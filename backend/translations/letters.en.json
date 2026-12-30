@@ -14,5 +14,7 @@
   "cancelled.subject": "Cancelled: {title}",
   "cancelled.body": "The author has cancelled “{title}”, planned for {date} at {time}. There is no need to come.",
   "met.subject": "Did you meet? {title}",
-  "met.body": "Tell us how “{title}” went. {author} can create new events once at least one participant answers “Yes, we met”."
+  "met.body": "Tell us how “{title}” went. {author} can create new events once at least one participant answers “Yes, we met”.",
+  "welcome.subject": "Welcome to vaxe",
+  "welcome.body": "Your account is ready. You can join an event or invite people to your own.\n\nBefore the first meeting: choose a busy place, tell someone close where you are going, and do not send money to strangers.\n\nThe documents that apply to you.\nTerms of use: {terms}\nConsent to data processing: {data}"
 }

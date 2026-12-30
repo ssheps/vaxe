@@ -33,11 +33,12 @@ final readonly class PostgresAccounts implements AccountStore
         return $this->one('JOIN account_identities i ON i.account_id=a.id WHERE i.provider=? AND i.subject=?', [$provider, $subject]);
     }
 
-    public function add(string $email, ?string $name, string $locale): Account
+    public function add(string $email, ?string $name, string $locale, \DateTimeImmutable $expiresAt): Account
     {
         $this->db->executeStatement(
-            'INSERT INTO accounts(id,email,name,locale) VALUES(?,?,?,?) ON CONFLICT (email) DO NOTHING',
-            [Uuid::v7()->toRfc4122(), $email, $name, $locale],
+            'INSERT INTO accounts(id,email,name,locale,expires_at) VALUES(?,?,?,?,?) ON CONFLICT (email) DO NOTHING',
+            [Uuid::v7()->toRfc4122(), $email, $name, $locale, $expiresAt],
+            [4 => Types::DATETIMETZ_IMMUTABLE],
         );
 
         return $this->byEmail($email) ?? throw new \LogicException('The account has just been saved.');
@@ -59,6 +60,11 @@ final readonly class PostgresAccounts implements AccountStore
     public function lock(string $accountId): void
     {
         $this->db->executeStatement('SELECT 1 FROM accounts WHERE id=? FOR UPDATE', [$accountId]);
+    }
+
+    public function keep(string $accountId): void
+    {
+        $this->db->executeStatement('UPDATE accounts SET expires_at=NULL WHERE id=?', [$accountId]);
     }
 
     public function openSession(string $tokenHash, string $accountId, \DateTimeImmutable $expiresAt): void

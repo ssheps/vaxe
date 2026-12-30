@@ -51,7 +51,7 @@ final readonly class SignInWithProvider
         $account = $this->work->run(function () use ($provider, $identity, $locale) {
             $account = $this->accounts->byIdentity($provider, $identity->subject);
             if (!$account) {
-                $account = $this->accounts->add($identity->email, $identity->name, $locale);
+                $account = $this->accounts->add($identity->email, $identity->name, $locale, $this->sessions->trialEnd());
                 $this->accounts->link($account->id, $provider, $identity->subject);
             }
             if ($account->name === null && $identity->name !== null) {

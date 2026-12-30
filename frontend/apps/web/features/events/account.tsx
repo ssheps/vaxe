@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLanguage } from "../../i18n/language";
 import { EventDialog, StepTitle } from "./dialog";
-import { fill } from "./model";
+import { fill, isMember } from "./model";
 import { SignIn } from "./sign-in";
 import { useMe } from "./use-me";
 
@@ -10,6 +10,7 @@ export function AccountButton({ leaving }: { leaving: () => void }) {
   const { me, leave } = useMe();
   const [open, show] = useState(false);
   const account = me?.account;
+  const member = isMember(me);
   if (!me) return null;
   return (
     <>
@@ -19,10 +20,10 @@ export function AccountButton({ leaving }: { leaving: () => void }) {
       {open && (
         <EventDialog
           size="step"
-          label={account?.name ? e.accountTitle : e.signInTitle}
+          label={member ? e.accountTitle : e.signInTitle}
           close={() => show(false)}
         >
-          {account?.name ? (
+          {account && member ? (
             <div className="ev-step">
               <StepTitle>{account.name}</StepTitle>
               <p>{fill(e.accountNote, { email: account.email })}</p>

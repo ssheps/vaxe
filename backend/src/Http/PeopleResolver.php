@@ -5,25 +5,27 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Dto\Browser;
+use App\Dto\Entrant;
 use App\Dto\Member;
 use App\Dto\Viewer;
 use App\Exception\RequestDenied;
 use App\Service\Auth\Sessions;
+use App\Service\Legal\Consents;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
 final readonly class PeopleResolver implements ValueResolverInterface
 {
-    public function __construct(private Sessions $sessions)
+    public function __construct(private Sessions $sessions, private Consents $consents)
     {
     }
 
-    /** @return iterable<Browser|Viewer|Member> */
+    /** @return iterable<Browser|Viewer|Entrant|Member> */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         $type = $argument->getType();
-        if (!in_array($type, [Browser::class, Viewer::class, Member::class], true)) {
+        if (!in_array($type, [Browser::class, Viewer::class, Entrant::class, Member::class], true)) {
             return [];
         }
         $cookie = static function (string $name) use ($request): ?string {
@@ -39,6 +41,12 @@ final readonly class PeopleResolver implements ValueResolverInterface
             return [new Viewer($account)];
         }
 
-        return [new Member($account ?? throw new RequestDenied('sign_in_required', 401))];
+        $account ??= throw new RequestDenied('sign_in_required', 401);
+        if ($type === Entrant::class) {
+            return [new Entrant($account)];
+        }
+        $this->consents->check($account);
+
+        return [new Member($account)];
     }
 }

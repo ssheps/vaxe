@@ -1059,6 +1059,17 @@
       font-weight: 500;
     }
   }
+  .ev-consent {
+    padding: 4px 0;
+    font-size: 15px;
+    font-weight: 550;
+    line-height: 1.45;
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
   .ev-foot {
     position: sticky;
     z-index: 3;

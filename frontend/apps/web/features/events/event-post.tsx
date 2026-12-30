@@ -17,7 +17,13 @@ import { useCompany } from "./event-card";
 import { Face } from "./face";
 import { HowForm, HowText } from "./how-form";
 import { MapView } from "./map-view";
-import { fill, whenText, type EventPost as Post } from "./model";
+import {
+  asksToSignIn,
+  fill,
+  isMember,
+  whenText,
+  type EventPost as Post,
+} from "./model";
 import { lookOf } from "./pictures";
 import { Share } from "./share";
 import { SignIn } from "./sign-in";
@@ -47,6 +53,7 @@ export function EventPost({
   const [trouble, fail] = useState<string | null>(null);
   const [asking, ask] = useState<"join" | "talk" | null>(null);
   const email = me?.account?.email;
+  const signed = isMember(me);
 
   /** Null when everything went well, or the reason. */
   const act = useCallback(
@@ -91,9 +98,9 @@ export function EventPost({
   }, [load, email]);
 
   async function join() {
-    if (!me?.account?.name) return ask("join");
+    if (!signed) return ask("join");
     const reason = await act((a) => a.join());
-    if (reason === "sign_in_required" || reason === "name_required") {
+    if (asksToSignIn(reason)) {
       await refresh();
       ask("join");
     } else {
@@ -101,7 +108,6 @@ export function EventPost({
       if (reason) void load();
     }
   }
-  const signed = !!me?.account?.name;
   const known = me !== null;
   const fulfil = useEffectEvent(() => {
     const wish = peekWish();

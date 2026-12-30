@@ -7,6 +7,8 @@ import {
   fill,
   parseCard,
   parseMe,
+  isMember,
+  asksToSignIn,
   parsePost,
   readTime,
   uuid,
@@ -106,7 +108,31 @@ test("what is hidden from the viewer stays hidden, damage is refused", () => {
     { photo: "https://example.com/x.jpg" },
   ])
     assert.throws(() => parseCard({ ...card, ...bad }), JSON.stringify(bad));
-  assert.throws(() => parseMe({ account: null, providers: ["vk"] }));
+  const me = { account: null, mustAccept: [], providers: [], demo: false };
+  assert.deepEqual(parseMe(me), me);
+  for (const bad of [
+    { providers: ["vk"] },
+    { mustAccept: [{ code: "ads", version: 1 }] },
+    { mustAccept: undefined },
+  ])
+    assert.throws(() => parseMe({ ...me, ...bad }), JSON.stringify(bad));
+});
+
+test("a person without a name or a consent can only read", () => {
+  const consent = { code: "terms", version: 2 };
+  const me = (name, mustAccept) =>
+    parseMe({
+      account: { name, email: "a@b.c", experienced: false, busyWith: null },
+      mustAccept,
+      providers: [],
+      demo: false,
+    });
+  assert.equal(isMember(null), false);
+  assert.equal(isMember(me(null, [])), false);
+  assert.equal(isMember(me("Аня", [consent])), false);
+  assert.equal(isMember(me("Аня", [])), true);
+  assert.equal(asksToSignIn("consent_required"), true);
+  assert.equal(asksToSignIn("event_started"), false);
 });
 
 test("a draft survives the storage, a damaged one does not", () => {

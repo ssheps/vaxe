@@ -9,7 +9,13 @@ import { EventDialog, StepTitle, Trouble } from "./dialog";
 import { rememberWish, type Draft } from "./draft";
 import { CardFace } from "./event-card";
 import { EventForm, fieldOf, type Errors } from "./event-form";
-import { fill, whenText, type EventPost } from "./model";
+import {
+  asksToSignIn,
+  fill,
+  isMember,
+  whenText,
+  type EventPost,
+} from "./model";
 import { PicturePicker } from "./picture-picker";
 import { lookOf } from "./pictures";
 import { Share } from "./share";
@@ -87,6 +93,7 @@ export function CreateEvent({
   const { me, refresh } = useMe();
   const words = useTrouble();
   const account = me?.account ?? null;
+  const member = isMember(me);
   const [draft, edit] = useState(start);
   const [step, go] = useState<"form" | "ready" | "check" | "done">(
     signedJustNow ? (account ? "check" : "ready") : "form",
@@ -118,7 +125,7 @@ export function CreateEvent({
       if (field) {
         refuse({ [field]: reason });
         go("form");
-      } else if (reason === "sign_in_required" || reason === "name_required") {
+      } else if (asksToSignIn(reason)) {
         await refresh();
         go("ready");
       } else fail(reason);
@@ -128,7 +135,7 @@ export function CreateEvent({
   const begin = useEffectEvent(() => {
     if (step !== "check" || begun.current) return;
     begun.current = true;
-    if (account?.name) void send();
+    if (member) void send();
     else go("ready");
   });
   useEffect(() => {
@@ -156,13 +163,13 @@ export function CreateEvent({
           }}
           config={config}
           now={now}
-          member={!!account?.name}
+          member={member}
           experienced={!!account?.experienced}
           refused={errors}
           submit={() => {
             keep(draft);
             refuse({});
-            if (account?.name) void send();
+            if (member) void send();
             else go("ready");
           }}
         />

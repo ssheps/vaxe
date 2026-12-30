@@ -10,6 +10,7 @@ use App\Repository\PostgresCityConfigs;
 use App\Service\BuildCityConfig;
 use App\Service\CityConfigCache;
 use App\Service\Events\AfterMeetings;
+use App\Tests\Fixtures\LegalStubs;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -42,6 +43,7 @@ final class EventsApiTest extends KernelTestCase
             ['common', 'da-nang'],
         );
         (new PostgresCityConfigs($this->db))->save('da-nang', (new BuildCityConfig())(...$files));
+        LegalStubs::publish($this->db);
         $this->forget();
     }
 
@@ -111,8 +113,17 @@ final class EventsApiTest extends KernelTestCase
         $query = $this->query($back);
         $done = $this->call($who, 'POST', '/api/v2/ru/auth/callback', $query);
         self::assertSame(['/?event=1', true], [$done['returnTo'], $done['named']]);
+        $this->accept($who);
 
         return $this->call($who, 'GET', '/api/v2/me')['account'];
+    }
+
+    private function accept(string $who): void
+    {
+        $documents = $this->call($who, 'GET', '/api/v2/me')['mustAccept'];
+        if ($documents !== []) {
+            self::assertSame([], $this->call($who, 'PUT', '/api/v2/me/consents', ['locale' => 'ru', 'consents' => $documents])['mustAccept']);
+        }
     }
 
     /**
@@ -195,6 +206,7 @@ final class EventsApiTest extends KernelTestCase
         $this->refuse('anya', 'POST', '/api/v2/ru/auth/email/confirm', 422, 'code_wrong', $wrong);
         self::assertFalse($this->call('anya', 'POST', '/api/v2/ru/auth/email/confirm', $right)['named']);
         $this->refuse('anya', 'POST', '/api/v2/ru/auth/email/confirm', 409, 'code_expired', $right);
+        $this->accept('anya');
         $this->refuse('anya', 'POST', self::CITY, 409, 'name_required', $this->input());
         self::assertSame('Аня', $this->call('anya', 'PATCH', '/api/v2/me', ['name' => ' Аня '])['account']['name']);
 
@@ -241,7 +253,7 @@ final class EventsApiTest extends KernelTestCase
         }
         $this->call('tim', 'DELETE', self::EVENT.$id.'/participation');
         $this->call('tim', 'PUT', self::EVENT.$id.'/participation');
-        self::assertSame(['first'], $this->letters('author'));
+        self::assertSame(['first', 'welcome'], $this->letters('author'));
         $own = $this->call('author', 'GET', self::EVENT.$id);
         self::assertSame([true, null, 2], [$own['asksHow'], $own['people'], $own['card']['going']]);
         foreach ([['telegram', 'я'], ['whatsapp', '12'], ['link', 'javascript:alert(1)'], ['link', 'http://a.b'], ['look', ' ']] as [$kind, $value]) {

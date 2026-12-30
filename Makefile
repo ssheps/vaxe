@@ -14,7 +14,7 @@ endif
 endif
 endif
 
-.PHONY: stand stands stand-stop stand-remove phone phone-off init http-check docs-export docs-import docs-init docs-migrate migrate fixtures city-configs city-places city-places-fetch test backend-check frontend-check frontend-e2e motion up down logs ps check
+.PHONY: stand stands stand-stop stand-remove phone phone-off init admin-key legal http-check docs-export docs-import docs-init docs-migrate migrate fixtures city-configs city-places city-places-fetch test backend-check frontend-check frontend-e2e motion up down logs ps check
 
 init:
 	docker compose up -d --build --wait
@@ -22,6 +22,8 @@ init:
 	$(MAKE) fixtures
 	$(MAKE) city-configs
 	$(MAKE) city-places
+	$(MAKE) legal
+	$(MAKE) admin-key
 	$(MAKE) docs-init
 
 # Rules: bin/docs read rules-branches
@@ -67,6 +69,14 @@ city-configs:
 # Streets, houses and places for the address search, from backend/resources/city-places.
 city-places:
 	docker compose exec -T backend php bin/console vaxe:city-places:import
+
+# Agreements people accept, from backend/resources/legal. A published version never changes: add the next one.
+legal:
+	docker compose exec -T backend php bin/console vaxe:legal:import
+
+# The admin area is closed until its own key is set. The key of vaxe-doc does not open it.
+admin-key:
+	docker compose exec -T backend php bin/init-admin-key.php .env.local
 
 # Asks OpenStreetMap again: make city-places-fetch CITY=da-nang BOX=15.95,108.10,16.16,108.32 (south, west, north, east)
 OVERPASS = curl -sSf --max-time 150 https://overpass-api.de/api/interpreter

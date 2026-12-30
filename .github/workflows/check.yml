@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose up -d --build --wait nginx backend frontend
-      - run: make migrate fixtures city-configs city-places
+      - run: make migrate fixtures city-configs city-places legal
       - run: docker compose exec -T frontend sh -c 'cd apps/web && node_modules/.bin/next typegen'
       - run: make backend-check
       - run: docker compose exec -T backend composer audit --locked
@@ -40,7 +40,7 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose up -d --build --wait nginx backend frontend
-      - run: make migrate fixtures city-configs city-places
+      - run: make migrate fixtures city-configs city-places legal
       # The first visit compiles the page. Without it the first tests fail on time.
       - run: curl --silent --show-error --fail --max-time 120 --retry 2 --output /dev/null http://localhost:8080/
       - run: make frontend-e2e

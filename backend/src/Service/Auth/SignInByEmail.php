@@ -58,7 +58,7 @@ final readonly class SignInByEmail
         }
         $this->codes->forget($email);
 
-        return $this->sessions->open($this->accounts->byEmail($email) ?? $this->accounts->add($email, null, $locale));
+        return $this->sessions->open($this->accounts->byEmail($email) ?? $this->accounts->add($email, null, $locale, $this->sessions->trialEnd()));
     }
 
     /** Six digits are easy to guess from a plain hash. */

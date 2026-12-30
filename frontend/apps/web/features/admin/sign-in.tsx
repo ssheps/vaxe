@@ -36,8 +36,7 @@ export function SignIn({ done }: { done: () => void }) {
           />
         </label>
         <p>
-          Это ADMIN_KEY из backend/.env.local. Если его там нет, подойдёт ключ
-          vaxe-doc, DOCS_API_KEY.
+          Это ADMIN_KEY из backend/.env.local. Ключ vaxe-doc сюда не подходит.
         </p>
         {error && <p role="alert">{error}</p>}
         <button className="admin-primary" disabled={busy}>

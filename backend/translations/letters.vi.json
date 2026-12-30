@@ -14,5 +14,7 @@
   "cancelled.subject": "Đã hủy: {title}",
   "cancelled.body": "Người tổ chức đã hủy “{title}”, dự kiến ngày {date} lúc {time}. Bạn không cần đến.",
   "met.subject": "Mọi người đã gặp nhau chứ? {title}",
-  "met.body": "Hãy cho biết “{title}” diễn ra thế nào. {author} có thể tạo sự kiện mới khi ít nhất một người trả lời “Có, đã gặp”."
+  "met.body": "Hãy cho biết “{title}” diễn ra thế nào. {author} có thể tạo sự kiện mới khi ít nhất một người trả lời “Có, đã gặp”.",
+  "welcome.subject": "Chào mừng bạn đến với vaxe",
+  "welcome.body": "Tài khoản đã sẵn sàng. Bạn có thể tham gia sự kiện hoặc rủ mọi người đến sự kiện của mình.\n\nTrước buổi gặp đầu tiên: hãy chọn nơi đông người, báo cho người thân biết bạn đi đâu và đừng chuyển tiền cho người lạ.\n\nCác văn bản áp dụng cho bạn.\nThỏa thuận người dùng: {terms}\nĐồng ý xử lý dữ liệu: {data}"
 }

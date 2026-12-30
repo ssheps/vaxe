@@ -93,7 +93,23 @@ async function pass(page, provider) {
   await account.click();
   await scan(page);
   await button(page, "Продолжить").click();
+  await welcome(page);
   return email;
+}
+/** The step of everybody new: a name and two ticks nobody has put in advance. */
+async function welcome(page, name) {
+  await page.getByRole("heading", { name: "Как тебя зовут?" }).waitFor();
+  const field = page.getByLabel("Имя");
+  if (name) await field.fill(name);
+  else assert.notEqual(await field.inputValue(), "", "the provider told it");
+  const ticks = page.locator(".ev-consent input");
+  assert.equal(await ticks.count(), 2);
+  for (const tick of await ticks.all()) {
+    assert.equal(await tick.isChecked(), false);
+    await tick.check();
+  }
+  await scan(page);
+  await button(page, "Готово").click();
 }
 /** Any idea opens the form, in an empty city and in a lively one. */
 async function begin(page) {
@@ -377,14 +393,59 @@ test("a guest signs in with a code from a letter and gets a name", async (t) => 
   if (code !== "000000")
     await page.getByRole("alert").filter({ hasText: /\S/ }).waitFor();
   await page.getByLabel("Код из письма").fill(code);
-  await page.getByRole("heading", { name: "Как тебя зовут?" }).waitFor();
-  await scan(page);
-  await page.getByLabel("Имя").fill("Лена");
-  await button(page, "Продолжить").click();
+  await welcome(page, "Лена");
   await button(page, "Лена").click();
   await button(page, "Выйти").click();
   await button(page, "Войти").waitFor();
 });
+
+for (const width of [320, 1440])
+  test(`nothing is written until the documents are accepted, ${width}`, async (t) => {
+    if (!demo) return t.skip("VAXE_DEMO is off");
+    const page = await person(t, width);
+    await begin(page);
+    await page.getByLabel("Название").fill("Кофе после согласия");
+    await page.locator(".ev-where .ev-chips button").first().click();
+    await button(page, "Создать").click();
+    await button(page, "Продолжить с Google").click();
+    await page.locator(".idp li button").first().click();
+    await button(page, "Продолжить").click();
+    await page.getByRole("heading", { name: "Как тебя зовут?" }).waitFor();
+
+    // Both omissions are named, and nothing goes to the server.
+    const sent = [];
+    page.on("request", (request) => {
+      if (/PATCH|PUT|POST/.test(request.method())) sent.push(request.url());
+    });
+    await button(page, "Готово").click();
+    await page.getByText("Без Соглашения можно только смотреть").waitFor();
+    await page.getByText("аккаунт не заработает").waitFor();
+    await scan(page);
+    await page.locator(".ev-consent input").first().check();
+    await button(page, "Готово").click();
+    assert.equal(await page.getByText("Без Соглашения").count(), 0);
+    assert.deepEqual(sent, []);
+
+    // The document opens apart from the form.
+    const [text] = await Promise.all([
+      page.context().waitForEvent("page"),
+      page.getByRole("link", { name: "Соглашение" }).click(),
+    ]);
+    await text.getByRole("heading", { name: /^Соглашение/ }).waitFor();
+    assert.match(text.url(), /\/legal\/terms\/\d+$/);
+    await scan(text);
+    await text.close();
+
+    // "Not now" leaves a guest with the draft.
+    await button(page, "Не сейчас").click();
+    await button(page, "Продолжить с Google").waitFor();
+    const me = await page.evaluate(async () =>
+      (await fetch("/api/v2/me")).json(),
+    );
+    assert.equal(me.account, null);
+    await page.keyboard.press("Escape");
+    await page.locator(".ev-mine strong").getByText("Кофе после").waitFor();
+  });
 
 test("a draft waits for the guest, and a full city becomes a feed", async (t) => {
   const page = await person(t, 390);

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useLanguage } from "../../i18n/language";
 import {
+  acceptDocuments,
   confirmCode,
   leaveFor,
   loadMe,
@@ -9,7 +10,7 @@ import {
   sendCode,
 } from "./api";
 import { StepTitle, Trouble } from "./dialog";
-import { fill } from "./model";
+import { fill, isMember, type LegalCode } from "./model";
 import { useMe } from "./use-me";
 import { useTrouble } from "./use-trouble";
 
@@ -44,7 +45,7 @@ export const AppleMark = () => (
   </svg>
 );
 
-/** Google, Apple or a code from a letter; then a name if nobody has told it. */
+/** Google, Apple or a code from a letter; then a name and the documents, once. */
 export function SignIn({
   title,
   note,
@@ -67,7 +68,7 @@ export function SignIn({
   const e = t.events;
   const { me, update } = useMe();
   const words = useTrouble();
-  const nameless = !!me?.account && me.account.name === null;
+  const unfinished = !!me?.account && !isMember(me);
   const [step, go] = useState<"choose" | "code">("choose");
   const [email, type] = useState("");
   const [code, enter] = useState("");
@@ -103,10 +104,10 @@ export function SignIn({
       await confirmCode(locale, email.trim(), value);
       const known = await loadMe();
       update(known);
-      if (known.account?.name) done();
+      if (isMember(known)) done();
     });
 
-  if (nameless) return <NameForm done={done} />;
+  if (unfinished) return <WelcomeForm done={done} />;
   if (step === "code")
     return (
       <div className="ev-step">
@@ -203,25 +204,48 @@ export function SignIn({
   );
 }
 
-function NameForm({ done }: { done: () => void }) {
-  const e = useLanguage().t.events;
-  const { update } = useMe();
+const refusals = { terms: "refuseTerms", data: "refuseData" } as const;
+
+function WelcomeForm({ done }: { done: () => void }) {
+  const { t, locale } = useLanguage();
+  const e = t.events;
+  const { me, update, refresh, leave } = useMe();
   const words = useTrouble();
-  const [name, type] = useState("");
+  // Google and Apple have told a name, it can be changed.
+  const [name, type] = useState(me?.account?.name ?? "");
+  const [agreed, agree] = useState<string[]>([]);
+  const [busy, wait] = useState(false);
   const [trouble, fail] = useState<string | null>(null);
+  const [missed, miss] = useState<LegalCode[]>([]);
+  const documents = me?.mustAccept ?? [];
+  // A new version needs a new tick.
+  const key = (one: { code: string; version: number }) =>
+    one.code + one.version;
+
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
+    const left = documents.filter((one) => !agreed.includes(key(one)));
+    miss(left.map((one) => one.code));
+    fail(null);
+    if (left.length) return;
+    wait(true);
     try {
-      update(await rename(name.trim()));
+      const named = await rename(name.trim());
+      update(
+        documents.length ? await acceptDocuments(locale, documents) : named,
+      );
       done();
     } catch (error) {
       const reason = reasonOf(error);
       fail(reason === "http_422" ? e.nameError : words(reason));
+      if (reason === "consent_outdated") await refresh();
+      wait(false);
     }
   }
   return (
     <form className="ev-step" noValidate onSubmit={(event) => void save(event)}>
-      <StepTitle>{e.nameTitle}</StepTitle>
+      <StepTitle key="name">{e.nameTitle}</StepTitle>
       <p>{e.nameNote}</p>
       <input
         className="ev-field"
@@ -237,7 +261,60 @@ function NameForm({ done }: { done: () => void }) {
         }}
       />
       <Trouble id="name-error" text={trouble} />
-      <button className="ev-dark">{e.next}</button>
+      {documents.map((one) => (
+        <div key={key(one)}>
+          <label className="ev-check ev-consent">
+            <input
+              type="checkbox"
+              checked={agreed.includes(key(one))}
+              aria-invalid={missed.includes(one.code)}
+              aria-describedby={one.code + "-error"}
+              onChange={(event) => {
+                const on = event.target.checked;
+                agree((old) =>
+                  on
+                    ? [...old, key(one)]
+                    : old.filter((other) => other !== key(one)),
+                );
+                miss((old) => old.filter((code) => code !== one.code));
+              }}
+            />
+            <Agreement code={one.code} version={one.version} />
+          </label>
+          <Trouble
+            id={one.code + "-error"}
+            text={missed.includes(one.code) ? e[refusals[one.code]] : null}
+          />
+        </div>
+      ))}
+      <button className="ev-dark" disabled={busy}>
+        {e.finish}
+      </button>
+      <button
+        type="button"
+        className="ev-link"
+        disabled={busy}
+        onClick={() => void leave()}
+      >
+        {e.later}
+      </button>
     </form>
+  );
+}
+
+/** "I accept {document}." with a link in the middle. The page with the form stays open. */
+function Agreement({ code, version }: { code: LegalCode; version: number }) {
+  const e = useLanguage().t.events;
+  const [before = "", after = ""] = (
+    code === "terms" ? e.agreeTerms : e.agreeData
+  ).split("{document}");
+  return (
+    <span>
+      {before}
+      <a href={`/legal/${code}/${version}`} target="_blank" rel="noreferrer">
+        {code === "terms" ? e.termsName : e.dataName}
+      </a>
+      {after}
+    </span>
   );
 }

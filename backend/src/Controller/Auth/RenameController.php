@@ -6,7 +6,7 @@ namespace App\Controller\Auth;
 
 use App\Dto\Auth\Me;
 use App\Dto\Auth\NameInput;
-use App\Dto\Member;
+use App\Dto\Entrant;
 use App\Service\Auth\ShowMe;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,10 +18,10 @@ final class RenameController
         methods: ['PATCH'],
     )]
     public function __invoke(
-        Member $member,
+        Entrant $entrant,
         #[MapRequestPayload(acceptFormat: 'json')] NameInput $input,
         ShowMe $me,
     ): Me {
-        return $me->rename($member->account, $input->name);
+        return $me->rename($entrant->account, $input->name);
     }
 }

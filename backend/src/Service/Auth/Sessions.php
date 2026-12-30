@@ -11,6 +11,7 @@ use Psr\Clock\ClockInterface;
 final readonly class Sessions
 {
     private const string LIFETIME = '+30 days';
+    private const string TRIAL = '+1 day';
 
     public function __construct(private AccountStore $accounts, private Secrets $secrets, private ClockInterface $clock)
     {
@@ -23,6 +24,12 @@ final readonly class Sessions
         $this->accounts->openSession($this->secrets->hash($token), $account->id, $expiresAt);
 
         return new SignedIn($token, $expiresAt->getTimestamp(), $account, $returnTo);
+    }
+
+    /** An account without consents is not kept longer than this. */
+    public function trialEnd(): \DateTimeImmutable
+    {
+        return $this->clock->now()->modify(self::TRIAL);
     }
 
     public function accountOf(#[\SensitiveParameter] ?string $token): ?Account

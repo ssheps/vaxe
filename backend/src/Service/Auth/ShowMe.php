@@ -9,6 +9,7 @@ use App\Dto\Auth\Me;
 use App\Exception\RequestDenied;
 use App\Service\Demo\DemoMode;
 use App\Service\Events\Newcomers;
+use App\Service\Legal\Consents;
 use App\Service\Letters;
 use App\Service\Moderation\KindText;
 
@@ -21,6 +22,7 @@ final readonly class ShowMe
         private Newcomers $newcomers,
         private AccountStore $accounts,
         private KindText $kind,
+        private Consents $consents,
     ) {
     }
 
@@ -33,6 +35,7 @@ final readonly class ShowMe
                 'experienced' => $this->newcomers->isExperienced($account->id),
                 'busyWith' => $this->newcomers->busyWith($account->id),
             ],
+            $account === null ? [] : $this->consents->missing($account->id),
             [...($this->provider->enabled() ? IdentityProvider::NAMES : []), ...($this->letters->enabled() ? ['email'] : [])],
             $this->demo->enabled(),
         );

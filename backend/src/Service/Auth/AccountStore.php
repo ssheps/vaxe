@@ -14,8 +14,13 @@ interface AccountStore
 
     public function byIdentity(string $provider, string $subject): ?Account;
 
-    /** Returns the existing account when somebody else has just taken the address. */
-    public function add(string $email, ?string $name, string $locale): Account;
+    /**
+     * Returns the existing account when somebody else has just taken the address.
+     * A new one disappears at the given time unless it is kept.
+     */
+    public function add(string $email, ?string $name, string $locale, \DateTimeImmutable $expiresAt): Account;
+
+    public function keep(string $accountId): void;
 
     public function link(string $accountId, string $provider, string $subject): void;
 

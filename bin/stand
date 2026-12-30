@@ -112,7 +112,7 @@ TEXT
   cd "$root"
   # New containers read the current .env, nginx settings and lock files.
   docker compose up -d --build --wait --force-recreate nginx backend frontend
-  make --no-print-directory migrate fixtures city-configs city-places
+  make --no-print-directory migrate fixtures city-configs city-places legal admin-key
   docker compose up -d --build --wait --force-recreate schedule
   docker compose exec -T frontend sh -c 'cd apps/web && node_modules/.bin/next typegen'
   # The first visit compiles the page. Without it the first tests fail on time.

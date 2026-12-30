@@ -11,7 +11,7 @@ import { useLanguage } from "../../i18n/language";
 import { useLocalState } from "../use-local-state";
 import { eventApi, loadMe, signOut } from "./api";
 import { likesKey, noLikes, parseLikes } from "./draft";
-import type { Me } from "./model";
+import { isMember, type Me } from "./model";
 
 type Session = {
   /** Null until the server has answered. */
@@ -48,7 +48,8 @@ export function MeProvider({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", look);
     return () => document.removeEventListener("visibilitychange", look);
   }, [refresh]);
-  const signed = !!me?.account;
+  // The server refuses likes until the documents are accepted.
+  const signed = isMember(me);
   useEffect(() => {
     if (!signed || !likes.length) return;
     void Promise.allSettled(
