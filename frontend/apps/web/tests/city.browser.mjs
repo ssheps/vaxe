@@ -2,6 +2,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { pick } from "./pick.mjs";
 import { chromium } from "playwright";
 
 const require = createRequire(import.meta.url);
@@ -65,9 +66,7 @@ async function open(t, width = 390) {
 
 async function openNhaTrang(page) {
   await page.goto(origin);
-  await page
-    .locator(".picker select")
-    .selectOption({ label: "Нячанг · Вьетнам" });
+  await pick(page, page.locator(".picker .select-field"), "Нячанг · Вьетнам");
   await page.locator(".picker").waitFor({ state: "hidden" });
 }
 
@@ -130,7 +129,7 @@ test("the opening star lands on the logo and respects reduced motion", async (t)
 test("display type loads and English card titles fit at narrow widths", async (t) => {
   const page = await open(t, 320);
   await openNhaTrang(page);
-  await page.locator(".language select").selectOption("en");
+  await pick(page, page.locator(".language .select-field"), "en");
   const titles = page.locator('.story-title[lang="en"]');
   await titles.first().waitFor();
   const family = (el) => window.getComputedStyle(el).fontFamily;
@@ -288,7 +287,24 @@ test("unfamiliar art, long content and repeated paragraphs", async (t) => {
       .evaluate((el) => el.scrollWidth <= el.clientWidth),
   );
   await page.getByText("Собрать компанию").click();
-  assert.equal(await page.locator("form select").first().inputValue(), "Новый");
+  const interest = page.getByRole("combobox", { name: "Интерес" });
+  assert.equal(await interest.textContent(), "Новый");
+  // The list is open over the dialog, and Escape closes only the list.
+  await interest.focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("option", { name: "Кофе" }).waitFor();
+  await scan(page);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getByRole("listbox").count(), 0);
+  assert.equal(await page.getByRole("dialog").count(), 1);
+  // A letter goes to the option, as in a native list.
+  await interest.dispatchEvent("keydown", { key: "к" });
+  await page.keyboard.press("Enter");
+  assert.equal(await interest.textContent(), "Кофе");
+  assert.equal(
+    await interest.evaluate((el) => el === document.activeElement),
+    true,
+  );
 });
 
 for (const width of [320, 1440]) {
@@ -297,13 +313,13 @@ for (const width of [320, 1440]) {
     async (t) => {
       const page = await open(t, width);
       await openNhaTrang(page);
-      const language = page.locator(".language select");
+      const language = page.locator(".language .select-field");
       const click = (name) =>
         page.getByRole("button", { name, exact: true }).click();
       await page.locator(".story").first().waitFor();
       await click("Кофе");
       await click("Сохранить заметку");
-      await language.selectOption("en");
+      await pick(page, language, "en");
       await page.getByText("Coffee, ice and lots of condensed milk").waitFor();
       assert.equal(await page.locator(".story").count(), 1);
       assert.equal(await page.locator("html").getAttribute("lang"), "en");
@@ -318,17 +334,17 @@ for (const width of [320, 1440]) {
       );
       await page.locator("form input").fill("Alex + Sam");
       await click("Sign in to demo and create meetup");
-      await language.selectOption("vi");
+      await pick(page, language, "vi");
       await page.getByText("Cà phê, đá và thật nhiều sữa đặc").waitFor();
       await page.getByText("Chiều nay · Cà phê · Dùng thử").waitFor();
       await scan(page);
       const response = await page.reload();
       assert.match(await response.text(), /<html lang="vi"/);
       await page.getByText("Alex + Sam").waitFor();
-      assert.equal(await language.inputValue(), "vi");
+      assert.match(await language.textContent(), /^VI/);
       await click("Đã lưu");
       await page.locator(".story").waitFor();
-      await language.selectOption("ru");
+      await pick(page, language, "ru");
       await page.getByText("Кофе, лёд и много сгущёнки").waitFor();
       assert.equal(await page.locator(".story").count(), 1);
       await click("Сбросить");
@@ -344,7 +360,7 @@ test("unknown cookie defaults to Russian and retry uses selected language", asyn
   await openNhaTrang(page);
   await page.getByText("Сейчас в городе тихо").waitFor();
   await page.route("**/api/v2/en/**", (r) => r.fulfill({ status: 503 }));
-  await page.locator(".language select").selectOption("en");
+  await pick(page, page.locator(".language .select-field"), "en");
   await page.getByText("Couldn’t load the notes.").waitFor();
   await page.unrouteAll();
   await serveNotes(page);
@@ -387,11 +403,9 @@ test("Nha Trang starts empty: its own light, its own beach, no old card", async 
 test("city directory, empty city and browser coordinates", async (t) => {
   const page = await open(t, 390);
   await page.goto(origin);
-  await page.locator(".picker select:not(:disabled)").waitFor();
+  await page.locator(".picker .select-field:not(:disabled)").waitFor();
   await scan(page);
-  await page
-    .locator(".picker select")
-    .selectOption({ label: "Дананг · Вьетнам" });
+  await pick(page, page.locator(".picker .select-field"), "Дананг · Вьетнам");
   await page.locator(".geo-plan[data-light] h1").waitFor();
   assert.equal(await page.locator(".idea").count(), 6);
   await page.locator(".location").click();
@@ -414,9 +428,7 @@ test("a quiet city takes an address instead of promising company", async (t) => 
     await route.continue();
   });
   await page.goto(origin);
-  await page
-    .locator(".picker select")
-    .selectOption({ label: "Дананг · Вьетнам" });
+  await pick(page, page.locator(".picker .select-field"), "Дананг · Вьетнам");
   await page.getByRole("status").filter({ hasText: "Загружаем" }).waitFor();
   assert.equal(await page.getByText("Основатель района").count(), 0);
   release();
@@ -461,7 +473,7 @@ test("a quiet city takes an address instead of promising company", async (t) => 
   await page.route("**/cities/da-nang/notes", (r) =>
     r.fulfill({ status: 503 }),
   );
-  await page.locator(".language select").selectOption("en");
+  await pick(page, page.locator(".language .select-field"), "en");
   await page.getByRole("heading", { name: "Deal!" }).waitFor();
   assert.equal(await page.getByText("District founder").count(), 0);
 });
@@ -489,9 +501,7 @@ test("the first card follows the daylight of the city", async (t) => {
   const strip = page.locator(".daylight");
   await at("16:00");
   await page.goto(origin);
-  await page
-    .locator(".picker select")
-    .selectOption({ label: "Дананг · Вьетнам" });
+  await pick(page, page.locator(".picker .select-field"), "Дананг · Вьетнам");
 
   await heading("Ещё светло").waitFor();
   await strip.getByText("Света осталось 1 ч 19 мин").waitFor();
@@ -530,7 +540,7 @@ test("the first card follows the daylight of the city", async (t) => {
   await page.reload();
   await heading("Ещё светло").waitFor();
   for (const locale of ["vi", "en", "ru"]) {
-    await page.locator(".language select").selectOption(locale);
+    await pick(page, page.locator(".language .select-field"), locale);
     await page.locator('html[lang="' + locale + '"]').waitFor();
     for (const width of [320, 768, 1440]) {
       await page.setViewportSize({ width, height: 844 });
@@ -560,9 +570,7 @@ async function sunOf(page, sun) {
 
 async function openDaNang(page) {
   await page.goto(origin);
-  await page
-    .locator(".picker select")
-    .selectOption({ label: "Дананг · Вьетнам" });
+  await pick(page, page.locator(".picker .select-field"), "Дананг · Вьетнам");
   await page.locator(".idea").first().waitFor();
   await page.locator(".brand-intro").waitFor({ state: "hidden" });
 }
@@ -735,7 +743,7 @@ for (const [width, height] of [
     await page.clock.setFixedTime(new Date("2026-12-20T16:00:00+07:00"));
     await openDaNang(page);
     for (const language of ["ru", "en", "vi"]) {
-      await page.locator(".language select").selectOption(language);
+      await pick(page, page.locator(".language .select-field"), language);
       await page.locator(`html[lang="${language}"]`).waitFor();
       await page.locator(".da-nang[data-ready]").waitFor();
       const at = await page.evaluate(() => {
@@ -988,7 +996,7 @@ for (const [city, scene, time] of [
     await page.unroute(endpoint);
     await page.clock.setFixedTime(new Date(`2026-12-23T${time}:00+07:00`));
     await page.goto(origin);
-    await page.locator(".picker select").selectOption({ label: city });
+    await pick(page, page.locator(".picker .select-field"), city);
     await page.locator(`${scene}[data-ready]`).waitFor();
     const off = await page.locator(`${scene} .aside`).evaluateAll((heads) =>
       heads.map((head) => {
@@ -1022,6 +1030,83 @@ test("a place without a checked coast keeps the sketchbook", async (t) => {
   );
 });
 
+test("the debug panel puts the guest into any city", async (t) => {
+  const page = await open(t, 390);
+  await page.goto(origin);
+  await page.locator(".picker .select-field:not(:disabled)").waitFor();
+  const toggle = page.getByRole("button", { name: /^Панель отладки/ });
+  if (!(await toggle.count())) return t.skip("VAXE_DEBUG is off");
+  await toggle.click();
+  const place = page.getByRole("combobox", { name: "Город или страна" });
+  const go = async (words) => {
+    await place.click();
+    await page.keyboard.type(words);
+    await page.keyboard.press("Enter");
+  };
+  const here = page.locator(".location");
+  const far = page.getByRole("heading", { name: "Сюда мы ещё не доехали" });
+  await place.click();
+  await scan(page);
+  await page.keyboard.type("нячанг");
+  assert.equal(await page.getByRole("option").count(), 1);
+  await page.keyboard.press("Enter");
+  await here.getByText("Нячанг").waitFor();
+  await place.click();
+  await page.keyboard.type("абракадабра");
+  await page.getByText("Такого места в списке нет").waitFor();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  assert.equal(await place.inputValue(), "Нячанг · Вьетнам");
+  // A country shows its cities.
+  await place.click();
+  await page.keyboard.type("китай");
+  await page.getByRole("option", { name: "Шанхай" }).waitFor();
+  await page.getByRole("option", { name: "Пекин" }).click();
+  await far.waitFor();
+  await scan(page);
+  // The same trip of somebody who has been in a supported city.
+  await go("Дананг");
+  await here.getByText("Дананг").waitFor();
+  await page.getByLabel("Уже был в нашем городе").check();
+  await go("Пекин");
+  await page.getByText("Показываем последний город: Дананг").waitFor();
+  assert.equal(await far.count(), 0);
+  await scan(page);
+  // The browser remembers nothing of this game.
+  const cookies = await page.context().cookies();
+  assert.ok(!cookies.some((c) => c.name === "vaxe-city"));
+  await page.getByRole("button", { name: "Вернуть настоящее место" }).click();
+  await page.getByRole("button", { name: "Определить город" }).waitFor();
+});
+
+test("the debug panel remembers the place only when asked", async (t) => {
+  const page = await open(t, 390);
+  await page.goto(origin);
+  await page.locator(".picker .select-field:not(:disabled)").waitFor();
+  const toggle = page.getByRole("button", { name: /^Панель отладки/ });
+  if (!(await toggle.count())) return t.skip("VAXE_DEBUG is off");
+  const place = page.getByRole("combobox", { name: "Город или страна" });
+  const keep = page.getByLabel("Запомнить место");
+  const far = page.getByRole("heading", { name: "Сюда мы ещё не доехали" });
+  await toggle.click();
+  await place.click();
+  await page.keyboard.type("Пекин");
+  await page.keyboard.press("Enter");
+  await far.waitFor();
+  await keep.check();
+  await page.reload();
+  await far.waitFor();
+  await toggle.click();
+  assert.equal(await place.inputValue(), "Пекин · Китай");
+  assert.equal(await keep.isChecked(), true);
+  await keep.uncheck();
+  // The place is forgotten for the next time, but stays for now.
+  assert.equal(await place.inputValue(), "Пекин · Китай");
+  await page.reload();
+  await page.getByRole("button", { name: "Определить город" }).waitFor();
+  assert.equal(await far.count(), 0);
+});
+
 test("the debug panel shows any part of the day", async (t) => {
   const page = await open(t, 390);
   await openDaNang(page);
@@ -1050,17 +1135,77 @@ test("the debug panel shows any part of the day", async (t) => {
   await scan(page);
   await page.getByRole("slider").fill("180");
   await card.getByText("В городе 03:00").waitFor();
-  await click("Полярный день");
-  await card.getByText("Сегодня солнце не садится").waitFor();
-  await click("Загрузка");
-  await page.locator(".geo-plan.waiting").waitFor();
-  await click("Ошибка");
-  await page
-    .getByRole("button", { name: "Попробовать снова" })
-    .first()
-    .waitFor();
-  await click("Вернуть как есть");
-  await page.locator(".idea").first().waitFor();
   await page.keyboard.press("Escape");
   await page.locator(".debug-body").waitFor({ state: "detached" });
+});
+
+test("a hundred cities: the closest three as buttons, the rest by typing", async (t) => {
+  const page = await open(t, 390);
+  const city = (id, name, slug) => ({
+    id,
+    name,
+    slug,
+    timeZone: "Asia/Ho_Chi_Minh",
+    autoDetect: true,
+  });
+  await page.route("**/locations/supported", async (route) => {
+    const { countries } = JSON.parse(JSON.stringify(await located(route)));
+    const made = Array.from({ length: 98 }, (_, i) =>
+      city(1000 + i, `Город ${i + 1}`, `city-${i + 1}`),
+    );
+    countries[0].cities.push(...made.slice(0, 49));
+    countries.push({ code: "GE", name: "Грузия", cities: made.slice(49) });
+    await route.fulfill({ json: { countries } });
+  });
+  await page.route("**/locations/resolve", async (route) => {
+    if (route.request().postDataJSON().source === "manual")
+      return route.fallback();
+    await route.fulfill({
+      json: {
+        decision: "decline",
+        reason: "outside_coverage",
+        source: "browser",
+        country: null,
+        city: null,
+        nearest: [1007, 1055, 1003],
+      },
+    });
+  });
+  await page.context().grantPermissions(["geolocation"], { origin });
+  await page
+    .context()
+    .setGeolocation({ latitude: 39.904, longitude: 116.407, accuracy: 25 });
+  await page.goto(origin);
+  const card = page.locator(".far");
+  await card.getByRole("heading", { name: "Ближайшие к тебе" }).waitFor();
+  assert.deepEqual(
+    await card.locator(".geo-actions .primary").allInnerTexts(),
+    ["Город 8", "Город 56", "Город 4"],
+  );
+  const field = card.getByRole("combobox", { name: "Найти другой город" });
+  await field.click();
+  assert.equal(await page.getByRole("option").count(), 100);
+  await scan(page);
+  await page.keyboard.type("атлантида");
+  await page.getByText("Такого города у нас пока нет").waitFor();
+  await field.fill("danang");
+  assert.deepEqual(await page.getByRole("option").allInnerTexts(), [
+    "Дананг\nВьетнам",
+  ]);
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+      `${width}`,
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await field.press("Enter");
+  await page.locator(".location").getByText("Дананг").click();
+  // Without a place the same list is searched from the first screen.
+  await page.getByRole("combobox", { name: "Найти город" }).click();
+  await page.keyboard.type("грузия");
+  assert.equal(await page.getByRole("option").count(), 49);
 });

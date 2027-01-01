@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  cityFor,
+  offer,
+  parseNearest,
   measurement,
   parseDirectory,
   parseDecision,
@@ -46,6 +49,47 @@ test("manual decision validates city, source and public image paths", () => {
       ),
     );
   }
+});
+test("a refusal tells the place without vaxe from an unclear one", () => {
+  const refuse = (reason) =>
+    parseDecision(
+      {
+        source: "browser",
+        decision: "decline",
+        reason,
+        country: null,
+        city: null,
+      },
+      "browser",
+    );
+  assert.equal(refuse("outside_coverage"), "outside");
+  assert.equal(refuse("low_accuracy"), "unsure");
+  assert.equal(refuse("ambiguous_location"), "unsure");
+});
+test("a supported place wins, any other keeps the last supported city", () => {
+  const [nhaTrang, daNang] = [{ id: 1 }, { id: 2 }];
+  assert.equal(cityFor(daNang, nhaTrang), daNang);
+  assert.equal(cityFor("outside", nhaTrang), nhaTrang);
+  assert.equal(cityFor("outside", null), "outside");
+  // An unclear reading says nothing about the place.
+  assert.equal(cityFor("unsure", nhaTrang), "unsure");
+});
+test("a guest outside gets a few close cities, never the whole long list", () => {
+  const cities = (count) =>
+    Array.from({ length: count }, (_, i) => ({ id: i + 1 }));
+  const shown = (count, nearest) => {
+    const { cities: near, more } = offer(cities(count), nearest);
+    return [near.map(({ id }) => id), more];
+  };
+  assert.deepEqual(shown(2, [2, 1]), [[2, 1], false]);
+  // A city without an area is never close, but a short list shows it as well.
+  assert.deepEqual(shown(3, [3]), [[3, 1, 2], false]);
+  assert.deepEqual(shown(100, [70, 8, 31]), [[70, 8, 31], true]);
+  // The directory may already be without a city that was close.
+  assert.deepEqual(shown(100, [170, 8]), [[8], true]);
+  assert.deepEqual(shown(100, []), [[], true]);
+  assert.deepEqual(parseNearest({ nearest: [3, "4", 1, 2, 9] }), [3, 1, 2]);
+  assert.deepEqual(parseNearest({}), []);
 });
 test("empty catalog, duplicates, invalid timezone and traversal", () => {
   assert.deepEqual(parseDirectory({ countries: [] }), []);

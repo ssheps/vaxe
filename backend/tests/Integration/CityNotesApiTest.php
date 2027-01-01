@@ -245,6 +245,47 @@ final class CityNotesApiTest extends KernelTestCase
         $this->request('/api/v2/en/cities/nha-trang/notes', 404);
     }
 
+    public function testAFarGuestIsOfferedTheClosestCitiesOfALongList(): void
+    {
+        $db = $this->em->getConnection();
+        $count = static fn (int $from, int $to): int => (int) $db->executeStatement(<<<'SQL'
+            INSERT INTO localities (country_code, slug, name_ru, name_en, time_zone, is_supported, is_listed)
+            SELECT 'VN', 'city-' || n, 'Город ' || n, 'City ' || n, 'Asia/Ho_Chi_Minh', true, true
+            FROM generate_series(CAST(? AS int), CAST(? AS int)) n
+            SQL, [$from, $to]);
+        $count(1, 98);
+        // Two cities per degree to the north of Da Nang, the last ten without an area.
+        $db->executeStatement(<<<'SQL'
+            INSERT INTO locality_areas (locality_id, revision, source, license, reviewer, approved_at, active, shape)
+            SELECT id, 1, 'test', 'test', 'test', now(), true,
+                ST_Multi(ST_MakeEnvelope(108, 20 + n * 0.5, 108.1, 20.1 + n * 0.5, 4326))
+            FROM (SELECT id, CAST(substr(slug, 6) AS int) AS n FROM localities WHERE slug LIKE 'city-%') made
+            WHERE n <= 88
+            SQL);
+        $listed = function (): array {
+            $body = (string) $this->request('/api/v2/ru/locations/supported')->getContent();
+
+            return array_column(json_decode($body, true, flags: JSON_THROW_ON_ERROR)['countries'][0]['cities'], 'slug', 'id');
+        };
+        $slugs = $listed();
+        self::assertCount(100, $slugs);
+        $from = fn (float $lat, float $lng): array => $this->resolve(json_encode([
+            'source' => 'browser', 'latitude' => $lat, 'longitude' => $lng, 'accuracyMeters' => 105,
+            'capturedAt' => gmdate('Y-m-d\TH:i:s.000\Z'),
+        ], JSON_THROW_ON_ERROR));
+        $offered = static fn (array $decision): array => array_map(static fn (int $id): string => $slugs[$id], $decision['nearest']);
+        self::assertSame(['city-40', 'city-41', 'city-39'], $offered($from(40.2, 108.05)));
+        self::assertSame(['nha-trang', 'da-nang', 'city-1'], $offered($from(1.35, 103.82)));
+        self::assertSame([], $from(12.245, 109.194)['nearest']);
+        $db->executeStatement("SET LOCAL vaxe.reason = 'integration'");
+        $db->executeStatement("UPDATE localities SET is_listed=false WHERE slug='city-40'");
+        self::assertSame(['city-41', 'city-39', 'city-42'], $offered($from(40.2, 108.05)));
+        $count(99, 499);
+        self::assertCount(500, $listed());
+        $count(500, 500);
+        $this->request('/api/v2/ru/locations/supported', 503);
+    }
+
     public function testMalformedLocations(): void
     {
         foreach (['{"cityId":"1","source":"manual"}','{"source":"manual","cityId":1,"cityId":2}',

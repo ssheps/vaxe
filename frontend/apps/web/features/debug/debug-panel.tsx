@@ -2,9 +2,11 @@
 import "./debug.css";
 import { useState, type ReactNode } from "react";
 import { Bug, X } from "lucide-react";
+import { useLocalState } from "../use-local-state";
 import { clockText, type Phase } from "../city/sun-model";
 import { DebugContext, real, type Debug } from "./debug";
-import { forget } from "./forget";
+import { keptSpotKey, pack, parseKeptSpot, unpack } from "./kept-spot";
+import { SpotPicker } from "./spot-picker";
 
 const phases: Record<Phase, string> = {
   night: "Ночь",
@@ -15,30 +17,23 @@ const phases: Record<Phase, string> = {
   golden: "Закат",
   evening: "Вечер",
 };
-const suns: Record<Debug["sun"], string> = {
-  real: "Как есть",
-  none: "Нет данных",
-  polar_day: "Полярный день",
-  polar_night: "Полярная ночь",
-};
-const feeds: Record<Debug["feed"], string> = {
-  real: "Как есть",
-  loading: "Загрузка",
-  empty: "Пусто",
-  error: "Ошибка",
-};
 
 /**
  * An internal tool, in Russian only. The server sends it when VAXE_DEBUG=1.
- * A reload brings the real state back.
+ * A reload brings the real state back, except for a place asked to be remembered.
  */
 export function DebugPanel({ children }: { children: ReactNode }) {
-  const [debug, set] = useState(real);
+  const [played, set] = useState(real);
+  const { value: kept, save } = useLocalState(keptSpotKey, null, parseKeptSpot);
+  const debug = kept ? { ...played, ...unpack(kept) } : played;
   const [open, show] = useState(false);
   const { clock } = debug;
-  const change = (next: Partial<Debug>) => set({ ...debug, ...next });
-  const changed =
-    clock !== null || debug.sun !== "real" || debug.feed !== "real";
+  const change = (next: Partial<Debug>) => {
+    const changed = { ...debug, ...next };
+    set(changed);
+    if (kept) save(pack(changed));
+  };
+  const changed = clock !== null || debug.spot !== null;
   return (
     <DebugContext.Provider value={debug}>
       {children}
@@ -67,8 +62,6 @@ export function DebugPanel({ children }: { children: ReactNode }) {
               title="Время суток"
               options={phases}
               value={typeof clock === "string" ? clock : null}
-              // Without a sunrise the city has no parts of the day.
-              disabled={debug.sun !== "real"}
               pick={(phase) => change({ clock: phase })}
             />
             <label>
@@ -87,26 +80,16 @@ export function DebugPanel({ children }: { children: ReactNode }) {
                 onChange={(e) => change({ clock: Number(e.target.value) })}
               />
             </label>
-            <Choice
-              title="Солнце"
-              options={suns}
-              value={debug.sun}
-              pick={(sun) => change({ sun, clock: null })}
+            <SpotPicker
+              debug={debug}
+              change={change}
+              kept={kept !== null}
+              keep={(on) => {
+                // The place stays on the screen when it is not remembered any more.
+                set(debug);
+                save(on ? pack(debug) : null);
+              }}
             />
-            <Choice
-              title="Лента города"
-              options={feeds}
-              value={debug.feed}
-              pick={(feed) => change({ feed })}
-            />
-            <div className="debug-end">
-              <button onClick={() => set(real)}>Вернуть как есть</button>
-              <button onClick={forget}>Забыть меня</button>
-            </div>
-            <small>
-              «Забыть меня» удалит из этого браузера город, событие, планы и
-              закладки vaxe.
-            </small>
           </div>
         )}
       </aside>
@@ -118,17 +101,15 @@ function Choice<T extends string>({
   title,
   options,
   value,
-  disabled = false,
   pick,
 }: {
   title: string;
   options: Record<T, string>;
   value: T | null;
-  disabled?: boolean;
   pick: (value: T) => void;
 }) {
   return (
-    <fieldset disabled={disabled}>
+    <fieldset>
       <legend>{title}</legend>
       {(Object.keys(options) as T[]).map((key) => (
         <button

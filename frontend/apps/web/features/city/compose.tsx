@@ -2,6 +2,7 @@ import { timeCodes } from "../../i18n/messages";
 import { useLanguage } from "../../i18n/language";
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { Select } from "../select/select";
 import { interests } from "./interests";
 import type { Demo, Gathering } from "./model";
 export type Draft = { idea: string; interest: string };
@@ -42,29 +43,29 @@ export function Compose({
             placeholder={t.example}
           />
         </label>
-        <label>
-          {t.interest}
-          <select value={tag} onChange={(e) => setTag(e.target.value)}>
-            {!interests.some((item) => item.code === draft.interest) && (
-              <option>{draft.interest}</option>
-            )}
-            {interests.map((i) => (
-              <option key={i.code} value={i.code}>
-                {translate(i.code)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          {t.when}
-          <select value={when} onChange={(e) => setWhen(e.target.value)}>
-            {timeCodes.map((s) => (
-              <option key={s} value={s}>
-                {translate(s)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label={t.interest}
+          options={[
+            ...(interests.some((item) => item.code === draft.interest)
+              ? []
+              : [{ value: draft.interest, label: draft.interest }]),
+            ...interests.map(({ code }) => ({
+              value: code,
+              label: translate(code),
+            })),
+          ]}
+          value={tag}
+          onChange={setTag}
+        />
+        <Select
+          label={t.when}
+          options={timeCodes.map((code) => ({
+            value: code,
+            label: translate(code),
+          }))}
+          value={when}
+          onChange={setWhen}
+        />
         {title.length > 70 && <p role="alert">{t.shorten}</p>}
         <p>{t.privateDemo}</p>
         <button

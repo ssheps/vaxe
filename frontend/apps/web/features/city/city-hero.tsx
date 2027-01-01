@@ -1,7 +1,7 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Play } from "lucide-react";
 import { useLanguage } from "../../i18n/language";
-import { debugMinutes, debugSun, useDebug } from "../debug/debug";
+import { debugMinutes, useDebug } from "../debug/debug";
 import { useLocalState } from "../use-local-state";
 import { DaylightStrip, useCityMinutes } from "./daylight";
 import { SceneEvents, useCrowded } from "../events/city-events";
@@ -82,7 +82,7 @@ export function Hero({
 const hasPromenade = (city: City) => !city.asset && city.template === "A01";
 
 export function CityHero({
-  city: known,
+  city,
   opened,
   waiting,
 }: {
@@ -91,10 +91,8 @@ export function CityHero({
   waiting: boolean;
 }) {
   const { t } = useLanguage();
-  const debug = useDebug();
-  const city = { ...known, sun: debugSun(debug, known.sun) };
   const minutes = debugMinutes(
-    debug,
+    useDebug(),
     city.sun,
     useCityMinutes(city.timeZone, opened),
   );

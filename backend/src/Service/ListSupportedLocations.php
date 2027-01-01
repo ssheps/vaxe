@@ -16,7 +16,7 @@ final readonly class ListSupportedLocations
     public function __invoke(string $locale): SupportedLocations
     {
         $rows = $this->directory->visible($locale);
-        if (count($rows) > 100) {
+        if (count($rows) > LocationDirectory::LIMIT) {
             throw new LocationError('location_unavailable', 503);
         }
         $countries = [];

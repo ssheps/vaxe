@@ -11,6 +11,7 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { pick } from "../tests/pick.mjs";
 import { check, told } from "./anatomy.mjs";
 
 export const SCENES = {
@@ -70,9 +71,7 @@ export async function visit(browser, scene, width = 1280) {
   const now = `2026-12-23T${SCENES[scene].hour}:00+07:00`;
   await page.clock.setFixedTime(new Date(now));
   await page.goto(ORIGIN);
-  await page
-    .locator(".picker select")
-    .selectOption({ label: CITIES[city].label });
+  await pick(page, page.locator(".picker .select-field"), CITIES[city].label);
   await page
     .locator(`.living.${CITIES[city].look(name)}[data-ready]`)
     .waitFor();

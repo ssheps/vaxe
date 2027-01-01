@@ -1,24 +1,21 @@
 import { createContext, useContext } from "react";
 import { daylight, type Phase, type SunDay } from "../city/sun-model.ts";
+import type { Spot } from "./world.ts";
 
-/** What the debug panel replaces on the screen. It never reaches the server. */
+/** What the debug panel replaces on the screen. */
 export type Debug = {
   /** A part of the day, an exact minute, or the real clock. */
   clock: Phase | number | null;
-  sun: "real" | "none" | "polar_day" | "polar_night";
-  feed: "real" | "loading" | "empty" | "error";
+  /** Goes to the server instead of the reading of the browser. */
+  spot: Spot | null;
+  /** Whether the guest has already been in a supported city. */
+  returning: boolean;
 };
-export const real: Debug = { clock: null, sun: "real", feed: "real" };
+export const real: Debug = { clock: null, spot: null, returning: false };
 
 /** Without the panel everybody gets the real state. */
 export const DebugContext = createContext(real);
 export const useDebug = () => useContext(DebugContext);
-
-export function debugSun(debug: Debug, sun: SunDay | null): SunDay | null {
-  if (debug.sun === "real") return sun;
-  if (debug.sun === "none") return null;
-  return { status: debug.sun, date: sun?.date ?? "2026-01-01" };
-}
 
 /** The middle of the chosen part of the day under the sun of this city. */
 export function debugMinutes(

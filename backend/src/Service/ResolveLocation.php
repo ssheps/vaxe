@@ -11,6 +11,9 @@ use Symfony\Component\Clock\ClockInterface;
 
 final readonly class ResolveLocation
 {
+    /** As many buttons as a guest reads at a glance. */
+    private const int OFFERED = 3;
+
     public function __construct(private LocationDirectory $directory, private ClockInterface $clock, private SunTimes $sun)
     {
     }
@@ -28,7 +31,13 @@ final readonly class ResolveLocation
         }
         $rows = $this->directory->visible($locale, $input);
         if (!$rows) {
-            return LocationDecision::decline($input->source, $input->cityId ? 'city_unavailable' : 'outside_coverage');
+            return $input->cityId !== null
+                ? LocationDecision::decline($input->source, 'city_unavailable')
+                : LocationDecision::decline(
+                    $input->source,
+                    'outside_coverage',
+                    $this->directory->nearest($input, self::OFFERED),
+                );
         }
         if (count($rows) > 1 || $rows[0]->ambiguous) {
             return LocationDecision::decline($input->source, 'ambiguous_location');

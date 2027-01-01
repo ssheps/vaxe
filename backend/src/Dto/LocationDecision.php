@@ -9,6 +9,7 @@ final readonly class LocationDecision implements ApiResult
     /**
      * @param array{code:string,name:string}|null $country
      * @param array{id:int,slug:string,name:string,timeZone:string,cover:array{template:string,assetPath:?string},sun:?Sun}|null $city
+     * @param list<int> $nearest ids of the cities to offer instead
      */
     private function __construct(
         public string $decision,
@@ -16,12 +17,14 @@ final readonly class LocationDecision implements ApiResult
         public string $source,
         public ?array $country,
         public ?array $city,
+        public array $nearest = [],
     ) {
     }
 
-    public static function decline(string $source, string $reason): self
+    /** @param list<int> $nearest */
+    public static function decline(string $source, string $reason, array $nearest = []): self
     {
-        return new self('decline', $reason, $source, null, null);
+        return new self('decline', $reason, $source, null, null, $nearest);
     }
 
     public static function approve(string $source, LocationMatch $match, ?Sun $sun = null): self

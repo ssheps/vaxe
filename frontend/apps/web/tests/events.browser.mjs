@@ -5,6 +5,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { pick } from "./pick.mjs";
 import { chromium } from "playwright";
 
 const require = createRequire(import.meta.url);
@@ -51,9 +52,11 @@ async function person(t, width, path = "", city = "Дананг") {
   );
   await page.goto(origin + path);
   if (!path) {
-    await page
-      .locator(".picker select")
-      .selectOption({ label: city + " · Вьетнам" });
+    await pick(
+      page,
+      page.locator(".picker .select-field"),
+      city + " · Вьетнам",
+    );
     await page.locator(".geo-plan h1 ~ *").first().waitFor();
   }
   return page;

@@ -10,6 +10,7 @@ use App\Exception\LocationError;
 use App\Service\LocationDirectory;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
+use Doctrine\DBAL\ParameterType;
 
 final readonly class PostgresLocationDirectory implements LocationDirectory
 {
@@ -41,7 +42,7 @@ final readonly class PostgresLocationDirectory implements LocationDirectory
                 )
                 SQL;
         }
-        $limit = $query ? 2 : 101;
+        $limit = $query ? 2 : self::LIMIT + 1;
         $point = $query ? ', ST_Y(p.point) AS latitude, ST_X(p.point) AS longitude' : '';
         $inside = $query ? 'LEFT JOIN LATERAL (SELECT ST_PointOnSurface(a.shape) AS point) p ON true' : '';
         $sql = <<<SQL
@@ -71,5 +72,29 @@ final readonly class PostgresLocationDirectory implements LocationDirectory
         }
 
         return $result;
+    }
+
+    public function nearest(LocationQuery $query, int $count): array
+    {
+        $sql = <<<'SQL'
+            SELECT l.id
+            FROM locality_areas a
+            JOIN localities l ON l.id=a.locality_id
+            JOIN countries c ON c.code=l.country_code
+            WHERE a.active AND l.is_supported AND c.is_supported AND l.is_listed
+            ORDER BY a.shape::geography <-> ST_SetSRID(ST_MakePoint(:x,:y),4326)::geography, l.id
+            LIMIT :count
+            SQL;
+        try {
+            $ids = $this->connection->fetchFirstColumn(
+                $sql,
+                ['x' => $query->longitude, 'y' => $query->latitude, 'count' => $count],
+                ['count' => ParameterType::INTEGER],
+            );
+        } catch (Exception) {
+            throw new LocationError('location_unavailable', 503);
+        }
+
+        return array_map(intval(...), $ids);
     }
 }

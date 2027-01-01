@@ -1,0 +1,106 @@
+.city-preview {
+  .geo-plan.far {
+    min-height: clamp(480px, 42vw, 560px);
+    background: linear-gradient(100deg, #fdefc6, #fbf0d0 55%, #d8ece5);
+  }
+  .far .intro {
+    width: 50%;
+  }
+  .far h1 {
+    text-wrap: balance;
+  }
+  .far .intro p {
+    max-width: 440px;
+    text-wrap: pretty;
+  }
+  .far-cities {
+    display: grid;
+    gap: 10px;
+  }
+  .far .far-cities h2 {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .far-again {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .far-again:disabled {
+    opacity: 0.5;
+  }
+  .far [role="status"]:empty {
+    display: none;
+  }
+  .far-road {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 70%;
+    mask-image: linear-gradient(to right, transparent, #000 30%);
+  }
+  .far-road svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .far-road img {
+    position: absolute;
+    right: 13%;
+    bottom: 9%;
+    width: clamp(150px, 29%, 240px);
+    height: auto;
+  }
+  .far-top {
+    padding-top: 16px;
+  }
+  .far-note {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    padding: 10px 18px;
+    font-size: 15px;
+    line-height: 1.4;
+    background: #fdefc6;
+    border-radius: 22px;
+  }
+  @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
+    .geo-plan.far {
+      min-height: 0;
+      padding-bottom: clamp(230px, 58vw, 420px);
+      background: linear-gradient(#fdefc6, #fbf0d0 60%, #d8ece5);
+    }
+    .far .intro {
+      width: 100%;
+    }
+    .far-road {
+      inset: auto 0 0;
+      width: 100%;
+      height: clamp(230px, 58vw, 420px);
+      mask-image: linear-gradient(to bottom, transparent, #000 22%);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .far-road img {
+      animation: far-ride 0.9s ease-in-out infinite alternate;
+    }
+    .far-way {
+      animation: far-way 1.4s linear infinite;
+    }
+  }
+}
+@keyframes far-ride {
+  from {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  to {
+    transform: translateY(-3px) rotate(0.8deg);
+  }
+}
+/* One dash and one gap: the loop has no seam. */
+@keyframes far-way {
+  to {
+    stroke-dashoffset: -17;
+  }
+}

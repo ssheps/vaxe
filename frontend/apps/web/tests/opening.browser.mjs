@@ -1,9 +1,10 @@
-/* global window, document */
+/* global window, document, navigator */
 // The first seconds: the place comes with the page, people come later. Every
 // scene is also opened in the three engines, because they draw differently.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { connect, createServer } from "node:net";
+import { pick } from "./pick.mjs";
 import { chromium, firefox, webkit } from "playwright";
 
 const engines = { chromium, webkit, firefox };
@@ -70,7 +71,7 @@ const at = (page, time) =>
   page.clock.setFixedTime(new Date(`2026-12-20T${time}:00+07:00`));
 async function choose(page, label = "Дананг · Вьетнам") {
   await page.goto(origin);
-  await page.locator(".picker select").selectOption({ label });
+  await pick(page, page.locator(".picker .select-field"), label);
   await page.locator(".idea").first().waitFor();
 }
 
@@ -121,23 +122,96 @@ test("a city that is no longer offered is forgotten", async (t) => {
     await route.fulfill({ json: { ...all, countries } });
   });
   await page.reload();
-  await page.locator(".picker select").waitFor();
+  await page.locator(".picker .select-field").waitFor();
   assert.ok(
     !(await page.context().cookies()).some((c) => c.name === "vaxe-city"),
   );
 });
 
-test("a place found by the browser is not kept", async (t) => {
+const NHA_TRANG = { latitude: 12.24507, longitude: 109.19432, accuracy: 25 };
+const DA_NANG = { latitude: 16.06778, longitude: 108.22083, accuracy: 25 };
+const BEIJING = { latitude: 39.904, longitude: 116.407, accuracy: 25 };
+const from = (geolocation) => ({ permissions: ["geolocation"], geolocation });
+const cityIs = (page, name) =>
+  page.locator(".location").getByText(name).waitFor();
+const kept = async (page) =>
+  (await page.context().cookies()).find((c) => c.name === "vaxe-city");
+
+test("an allowed place opens its city, and only the city is kept", async (t) => {
+  const page = await visit(t, "chromium", from(NHA_TRANG));
+  await page.goto(origin);
+  await cityIs(page, "Нячанг");
+  await page.locator(".idea").first().waitFor();
+  const value = decodeURIComponent((await kept(page)).value);
+  assert.match(value, /nha-trang/);
+  assert.doesNotMatch(value, /12\.24|109\.19|latitude/);
+});
+
+test("on opening nobody is asked for the place", async (t) => {
+  const page = await visit(t);
+  await page.addInitScript(() => {
+    navigator.geolocation.getCurrentPosition = () => (window.asked = true);
+  });
+  await page.goto(origin);
+  await page.locator(".picker .select-field:not(:disabled)").waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.asked), undefined);
+});
+
+test("a newcomer outside sees where vaxe is already open", async (t) => {
+  const page = await visit(t, "chromium", from(BEIJING));
+  await page.goto(origin);
+  await page.getByRole("heading", { name: "Сюда мы ещё не доехали" }).waitFor();
+  assert.equal(await kept(page), undefined);
+  await page.getByRole("button", { name: "Дананг" }).click();
+  await cityIs(page, "Дананг");
+  // A city chosen by hand is not taken away by the real place.
+  await page.context().setGeolocation(NHA_TRANG);
+  await page.reload();
+  await page.locator(".idea").first().waitFor();
+  await page.waitForTimeout(1500);
+  await cityIs(page, "Дананг");
+});
+
+test("a hurried guest outside still gets the cities", async (t) => {
   const page = await visit(t, "chromium", {
-    permissions: ["geolocation"],
-    geolocation: { latitude: 12.24507, longitude: 109.19432, accuracy: 25 },
+    ...from(BEIJING),
+    permissions: [],
+  });
+  await page.addInitScript(() => {
+    navigator.permissions.query = async () => ({ state: "prompt" });
+  });
+  await page.context().grantPermissions(["geolocation"]);
+  let asked = 0;
+  await page.route("**/locations/supported", async (route) => {
+    // The first list never comes: the button is pressed before it.
+    if (asked++) await route.fallback();
   });
   await page.goto(origin);
   await page.getByRole("button", { name: "Определить город" }).click();
+  await page.getByRole("button", { name: "Дананг" }).waitFor();
+  await page.getByRole("heading", { name: "Сюда мы ещё не доехали" }).waitFor();
+});
+
+test("a trip or a VPN keeps the last city, a supported place replaces it", async (t) => {
+  const page = await visit(t, "chromium", from(NHA_TRANG));
+  await page.goto(origin);
+  await cityIs(page, "Нячанг");
   await page.locator(".idea").first().waitFor();
-  assert.ok(
-    !(await page.context().cookies()).some((c) => c.name === "vaxe-city"),
+  await page.context().setGeolocation(BEIJING);
+  const refused = page.waitForResponse(async (r) =>
+    (await r.text().catch(() => "")).includes("outside_coverage"),
   );
+  await page.reload();
+  await refused;
+  await cityIs(page, "Нячанг");
+  // Asked directly, the page explains why the city is still the same.
+  await page.locator(".location").click();
+  await page.getByRole("button", { name: "Определить город" }).click();
+  await page.getByText("Показываем последний город: Нячанг").waitFor();
+  await page.context().setGeolocation(DA_NANG);
+  await page.reload();
+  await cityIs(page, "Дананг");
 });
 
 test("while the picture is on its way the guest sees its blur and no people", async (t) => {
@@ -183,12 +257,10 @@ test("while the picture is on its way the guest sees its blur and no people", as
 test("the place stays without people when the code of the scene does not come", async (t) => {
   const page = await visit(t);
   await page.goto(origin);
-  await page.locator(".picker select:not(:disabled)").waitFor();
+  await page.locator(".picker .select-field:not(:disabled)").waitFor();
   let lost = 0;
   await page.route("**/*.js*", (route) => (lost++, route.abort()));
-  await page
-    .locator(".picker select")
-    .selectOption({ label: "Дананг · Вьетнам" });
+  await pick(page, page.locator(".picker .select-field"), "Дананг · Вьетнам");
   await page.locator(".backdrop[data-ready]").waitFor();
   await page.locator(".idea").first().waitFor();
   await page.waitForTimeout(1000);

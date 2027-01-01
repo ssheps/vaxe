@@ -241,6 +241,15 @@ export const web = {
             "zoomOut": "Отдалить"
         },
         "example": "Идеи для прогулки",
+        "far": {
+            "again": "Проверить место ещё раз",
+            "last": "Там, где ты сейчас, нас пока нет. Показываем последний город: {city}.",
+            "near": "Ближайшие к тебе города, где мы уже есть",
+            "open": "А пока загляни туда, где мы уже есть",
+            "other": "Найти другой город",
+            "promise": "Но обязательно появимся в новых городах. Открываем их по одному, чтобы в каждом было с кем выпить кофе.",
+            "title": "Сюда мы ещё не доехали"
+        },
         "first": "Создать первый сбор",
         "firstPlan": "Первый сбор",
         "founder": "Основатель района",
@@ -298,9 +307,11 @@ export const web = {
             "decline": "Город пока недоступен. Выбери другой из списка.",
             "empty": "Доступных городов пока нет.",
             "failure": "Не удалось загрузить города.",
+            "find": "Найти город",
             "heading": "Чем заняться сегодня?",
             "loading": "Загрузка…",
             "locate": "Определить город",
+            "none": "Такого города у нас пока нет",
             "skip": "Продолжить без города",
             "unavailable": "Не удалось определить город. Выбери его вручную."
         },
@@ -620,6 +631,15 @@ export const web = {
             "zoomOut": "Zoom out"
         },
         "example": "Walk ideas",
+        "far": {
+            "again": "Check my location again",
+            "last": "We’re not where you are yet. Showing your last city: {city}.",
+            "near": "The closest cities where we already are",
+            "open": "Meanwhile, drop by where we already are",
+            "other": "Find another city",
+            "promise": "But we’ll definitely turn up in new cities. We open them one at a time, so that each has someone to grab a coffee with.",
+            "title": "We haven’t made it here yet"
+        },
         "first": "Start the first meetup",
         "firstPlan": "First meetup",
         "founder": "Neighborhood founder",
@@ -677,9 +697,11 @@ export const web = {
             "decline": "Unavailable here. Choose a different city.",
             "empty": "No cities available yet.",
             "failure": "Could not load cities.",
+            "find": "Find a city",
             "heading": "What shall we do today?",
             "loading": "Loading…",
             "locate": "Use my location",
+            "none": "We’re not in this city yet",
             "skip": "Continue without a city",
             "unavailable": "Location unavailable. Choose a city manually."
         },
@@ -999,6 +1021,15 @@ export const web = {
             "zoomOut": "Thu nhỏ"
         },
         "example": "Gợi ý đi bộ",
+        "far": {
+            "again": "Kiểm tra lại vị trí",
+            "last": "Nơi bạn đang ở chưa có chúng mình. Đang hiển thị thành phố gần nhất bạn đã xem: {city}.",
+            "near": "Những thành phố gần bạn nhất đã có chúng mình",
+            "open": "Trong lúc chờ, ghé thăm nơi đã có chúng mình nhé",
+            "other": "Tìm thành phố khác",
+            "promise": "Nhưng chắc chắn chúng mình sẽ có mặt ở những thành phố mới. Chúng mình mở từng nơi một, để nơi nào cũng có người cùng đi cà phê.",
+            "title": "Chúng mình chưa đến được đây"
+        },
         "first": "Tạo cuộc hẹn đầu tiên",
         "firstPlan": "Cuộc hẹn đầu tiên",
         "founder": "Người khởi xướng",
@@ -1056,9 +1087,11 @@ export const web = {
             "decline": "Chưa hỗ trợ ở đây. Hãy chọn thành phố khác.",
             "empty": "Chưa có thành phố nào.",
             "failure": "Không tải được thành phố.",
+            "find": "Tìm thành phố",
             "heading": "Hôm nay làm gì?",
             "loading": "Đang tải…",
             "locate": "Dùng vị trí của tôi",
+            "none": "Chúng mình chưa có ở thành phố này",
             "skip": "Tiếp tục không chọn thành phố",
             "unavailable": "Không tìm được vị trí. Hãy chọn thành phố."
         },

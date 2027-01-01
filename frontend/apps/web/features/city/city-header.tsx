@@ -3,6 +3,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { languages, isLocale } from "../../i18n/messages";
 import { useLanguage } from "../../i18n/language";
 import Link from "next/link";
+import { Select } from "../select/select";
 import { useLogoIntro } from "./use-logo-intro";
 import {
   Bookmark,
@@ -17,24 +18,21 @@ import type { Demo, Filters } from "./model";
 export function LanguagePicker() {
   const { t, locale, change } = useLanguage();
   return (
-    <label className="language">
-      <span aria-hidden="true">{locale.toUpperCase()}</span>
-      <ChevronDown aria-hidden="true" />
-      <select
-        aria-label={t.language}
-        value={locale}
-        onChange={(e) => {
-          const next = e.currentTarget.value;
-          if (isLocale(next)) change(next);
-        }}
-      >
-        {Object.entries(languages).map(([code, name]) => (
-          <option key={code} value={code} lang={code}>
-            {name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      className="language"
+      label={t.language}
+      bare
+      shown={locale.toUpperCase()}
+      options={Object.entries(languages).map(([code, name]) => ({
+        value: code,
+        label: name,
+        lang: code,
+      }))}
+      value={locale}
+      onChange={(next) => {
+        if (isLocale(next)) change(next);
+      }}
+    />
   );
 }
 

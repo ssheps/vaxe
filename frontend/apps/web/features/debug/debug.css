@@ -29,9 +29,6 @@
   background: #ffcd57;
   border-color: #ffcd57;
 }
-.debug button:disabled {
-  opacity: 0.45;
-}
 .debug .debug-toggle {
   width: 40px;
   height: 40px;
@@ -54,7 +51,7 @@
   background: #171a1c;
   border-radius: 14px;
 }
-.debug :is(fieldset, .debug-end) {
+.debug fieldset {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -71,7 +68,7 @@
 .debug label {
   font-weight: 700;
 }
-.debug input {
+.debug input[type="range"] {
   display: block;
   width: 100%;
   margin: 6px 0 0;
@@ -82,4 +79,40 @@
 }
 .debug small {
   color: #c3cad0;
+}
+.debug .debug-spot {
+  display: grid;
+  gap: 8px;
+}
+.debug-spot legend {
+  margin-bottom: 8px;
+}
+.debug .select {
+  --select-ink: #f4f6f7;
+  --select-quiet: #c3cad0;
+  --select-paper: #343b42;
+  --select-line: #6b757e;
+  --select-height: 40px;
+  --select-round: 10px;
+  --select-weight: 600;
+  --select-list: #262c32;
+  --select-active: #434c55;
+  --select-mark: #ffcd57;
+}
+.debug .select .select-panel {
+  box-shadow:
+    0 0 0 1px #6b757e,
+    0 16px 44px #0008;
+}
+.debug-spot label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.debug-spot input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #ffcd57;
 }

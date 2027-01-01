@@ -12,13 +12,14 @@ import { CityPreview } from "./city-preview";
 import type { City } from "./locations";
 import { keep, type Opening } from "./kept-city";
 import { useLocation } from "./use-location";
-import { useDebug } from "../debug/debug";
+import { CityPicker } from "./city-picker";
+import { FarAway } from "./far-away";
 import { CityHero, Hero } from "./city-hero";
 import { EventsBelow, EventsProvider } from "../events/city-events";
 import { AccountButton } from "../events/account";
 import { FirstNote } from "./first-note";
 import { CityRequest } from "./city-request";
-import { debugFeed, useNotes } from "./use-notes";
+import { useNotes } from "./use-notes";
 
 export function LocationEntry({ opening }: { opening: Opening | null }) {
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
@@ -38,50 +39,75 @@ export function LocationEntry({ opening }: { opening: Opening | null }) {
 }
 function LocationBody({ opening }: { opening: Opening | null }) {
   const { t } = useLanguage();
-  const { city, byHand, reset, state, options, choose, locate, retry } =
-    useLocation(opening);
+  const {
+    city,
+    outside,
+    pretended,
+    reset,
+    drop,
+    state,
+    options,
+    choose,
+    locate,
+    retry,
+  } = useLocation(opening);
   const pending = state === "loading" || state === "busy";
   if (city)
     return (
       <CityContext.Provider value={{ city, reset }}>
+        {outside && (
+          <div className="wrap far-top">
+            <p className="far-note" role="status">
+              {t.far.last.replace("{city}", city.name)}
+            </p>
+          </div>
+        )}
         <ActiveCity
           key={city.id}
           city={city}
-          byHand={byHand}
+          pretended={pretended}
           opening={opening?.city.id === city.id ? opening : null}
           reset={reset}
+          drop={drop}
         />
       </CityContext.Provider>
     );
+  const picker = (
+    <HeaderControls>
+      <LanguagePicker />
+    </HeaderControls>
+  );
+  if (outside)
+    return (
+      <>
+        {picker}
+        <main className="wrap geo-entry">
+          <FarAway
+            options={options}
+            nearest={outside}
+            busy={state === "busy"}
+            failed={
+              state === "failure" ||
+              state === "unavailable" ||
+              state === "decline"
+                ? t.place[state]
+                : ""
+            }
+            choose={choose}
+            locate={locate}
+          />
+        </main>
+      </>
+    );
   return (
     <>
-      <HeaderControls>
-        <LanguagePicker />
-      </HeaderControls>
+      {picker}
       <main className="wrap geo-entry">
         <Hero>
           <div className="place-choice">
             <h1>{t.place.choose}</h1>
             <div className="geo-actions">
-              <label className="picker" aria-busy={pending}>
-                <MapPin />
-                <select
-                  aria-label={t.place.choose}
-                  value=""
-                  disabled={!options.length}
-                  onChange={(e) => choose(Number(e.target.value))}
-                >
-                  <option value="" disabled>
-                    {t.place.choose}
-                  </option>
-                  {options.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} · {c.country}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
+              <CityPicker options={options} busy={pending} choose={choose} />
               <button
                 className="primary"
                 onClick={locate}
@@ -115,22 +141,23 @@ function LocationBody({ opening }: { opening: Opening | null }) {
 
 function ActiveCity({
   city,
-  byHand,
+  pretended,
   opening,
   reset,
+  drop,
 }: {
   city: City;
-  byHand: boolean;
+  pretended: boolean;
   opening: Opening | null;
   reset: () => void;
+  drop: () => void;
 }) {
   const { t, locale } = useLanguage();
-  const notes = useNotes(locale, city.slug, reset, opening?.quiet);
-  const feed = debugFeed(useDebug().feed, notes);
-  const kept = JSON.stringify({ city, quiet: notes.content === "empty" });
+  const feed = useNotes(locale, city.slug, drop, opening?.quiet);
+  const kept = JSON.stringify({ city, quiet: feed.content === "empty" });
   useEffect(() => {
-    keep(byHand ? JSON.parse(kept) : null);
-  }, [byHand, kept]);
+    if (!pretended) keep(JSON.parse(kept));
+  }, [pretended, kept]);
   const waiting = feed.content === "unknown";
   // Kept in memory only.
   const [email, register] = useState("");
@@ -138,7 +165,7 @@ function ActiveCity({
   // Google and Apple send the person back to a new page, which must know the city.
   const leaving = () => keep(JSON.parse(kept));
   return (
-    <EventsProvider city={city} unavailable={reset} leaving={leaving}>
+    <EventsProvider city={city} unavailable={drop} leaving={leaving}>
       <HeaderControls>
         <button className="location" onClick={reset}>
           <MapPin />

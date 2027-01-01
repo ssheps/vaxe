@@ -71,13 +71,41 @@ export function parseDirectory(raw: unknown) {
       cities.push(city);
     }
   }
-  if (cities.length > 100) throw new TypeError("Oversized directory");
+  if (cities.length > 500) throw new TypeError("Oversized directory");
   return cities;
+}
+/** The cities to offer to a guest outside. The page can do without them. */
+export function parseNearest(raw: unknown) {
+  const { nearest } = object(raw);
+  return Array.isArray(nearest)
+    ? nearest.filter((id) => Number.isSafeInteger(id)).slice(0, 3)
+    : [];
+}
+/** More buttons than this are harder to read than a list. */
+const few = 3;
+
+/** A short list is shown whole, of a long one only the cities close to the guest. */
+export function offer(options: Option[], nearest: number[]) {
+  const close = nearest.flatMap((id) => options.find((c) => c.id === id) ?? []);
+  if (options.length > few) return { cities: close, more: true };
+  const rest = options.filter((city) => !close.includes(city));
+  return { cities: [...close, ...rest], more: false };
+}
+/** There is no vaxe at this point, or the server cannot tell the city. */
+export type Decline = "outside" | "unsure";
+
+/**
+ * A supported place always wins. Outside of them, on a trip or behind a VPN, the
+ * guest stays in the last supported city, and only a newcomer is told that
+ * there is no vaxe here yet.
+ */
+export function cityFor(found: City | Decline, last: City | null) {
+  return found === "outside" ? (last ?? found) : found;
 }
 export function parseDecision(
   raw: unknown,
   source: "manual" | "browser",
-): City | null {
+): City | Decline {
   const v = object(raw);
   if (v.source !== source) throw new TypeError("Wrong source");
   if (
@@ -86,7 +114,7 @@ export function parseDecision(
     v.country === null &&
     typeof v.reason === "string"
   )
-    return null;
+    return v.reason === "outside_coverage" ? "outside" : "unsure";
   if (
     v.decision !== "approve" ||
     v.reason !== null ||
