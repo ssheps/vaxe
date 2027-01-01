@@ -1,0 +1,176 @@
+@import "./late-motion.css";
+
+.geo-plan .nha-trang-late {
+  --dark: #4a4560;
+  --foam: #fff8ea;
+  --trousers: #2f4f7c;
+}
+.nha-trang-late .match,
+.nha-trang-late .match > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.nha-trang-late .match > svg {
+  overflow: visible;
+}
+/* Who is behind the net is seen through it; the ball flies over from side to side. */
+.nha-trang-late .mate {
+  z-index: 1;
+}
+.nha-trang-late .girl {
+  z-index: 2;
+  --trousers: #b23a62;
+}
+.nha-trang-late .net {
+  z-index: 4;
+}
+.nha-trang-late .lone {
+  z-index: 5;
+  --trousers: #35305c;
+}
+.nha-trang-late .hero {
+  z-index: 6;
+}
+.nha-trang-late .judging {
+  z-index: 9;
+}
+.nha-trang-late .tape {
+  stroke: #2f78ad;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+.nha-trang-late .pole {
+  stroke: #9a5d38;
+  stroke-linecap: round;
+}
+.nha-trang-late .mesh {
+  fill: #fff8e6;
+  opacity: 0.2;
+}
+.nha-trang-late .cords {
+  stroke: #fff8e6;
+  stroke-width: 0.8;
+}
+.nha-trang-late .edge {
+  stroke: #ef6a3c;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.nha-trang-late .white {
+  fill: #fff6df;
+}
+.nha-trang-late .gold {
+  fill: #f4b62f;
+}
+.nha-trang-late .blue {
+  fill: #2c6fb5;
+}
+.nha-trang-late .under-ball {
+  fill: var(--dark);
+  opacity: 0.32;
+}
+.nha-trang-late .burst {
+  stroke: #c9975c;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.nha-trang-late .fore {
+  stroke: var(--skin);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+}
+.nha-trang-late .mouth {
+  fill: #5b2a2c;
+}
+.nha-trang-late .brows {
+  stroke: #33241d;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+/* The sun is on the right, over the city. */
+.nha-trang-late .lit {
+  fill: #ffdf9c;
+  opacity: 0.45;
+  transform: scaleX(-1);
+}
+.nha-trang-late :is(.torso, .falls) {
+  transform-origin: 0 -41px;
+}
+.nha-trang-late .nods {
+  transform-origin: 0 -82px;
+}
+.nha-trang-late .judge .lamplit {
+  fill: #ffe0a6;
+}
+.nha-trang-late .judge .left .claw {
+  transform: rotate(-14deg);
+}
+.nha-trang-late .judge .right .claw {
+  transform: rotate(14deg);
+}
+.nha-trang-late .cord {
+  stroke: #2f4f7c;
+  stroke-width: 0.9;
+}
+.nha-trang-late .whistle {
+  fill: #f7c52f;
+}
+.nha-trang-late .pea {
+  fill: #8a5a10;
+}
+.nha-trang-late .calls {
+  stroke: #2b6f78;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.nha-trang-late .grip {
+  stroke: #8a5330;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.nha-trang-late .wood {
+  fill: #8a5330;
+  stroke: #8a5330;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.nha-trang-late .sheets {
+  fill: #fff6df;
+}
+.nha-trang-late .rings {
+  stroke: #d9b98c;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.nha-trang-late .board text {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  text-anchor: middle;
+}
+.nha-trang-late .cool {
+  fill: #2b6f78;
+}
+.nha-trang-late .warm {
+  fill: #d9481e;
+}
+.nha-trang-late :is(.old, .new) {
+  transform-origin: 10px -50px;
+}
+/* The still picture: the judge shows the score, everybody looks at it. */
+.nha-trang-late :is(.to-left, .to-right, .ahead, .glee, .worn, .burst, .old) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The hands have to meet the ball: nobody sways on the spot. */
+  .nha-trang-late .company .friend {
+    animation: none;
+  }
+  .nha-trang-late .company {
+    --step: 0.5s;
+  }
+}

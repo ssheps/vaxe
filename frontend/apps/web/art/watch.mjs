@@ -33,6 +33,12 @@ export const SCENES = {
   bathing: { city: "nha-trang", hour: "06:10", name: "sunrise" },
   mermaid: { city: "nha-trang", hour: "10:00", name: "day" },
   crossfit: { city: "nha-trang", hour: "02:00", name: "night" },
+  volley: {
+    city: "nha-trang",
+    hour: "16:00",
+    name: "late",
+    runs: ["girl", "mate", "lone", "hero"],
+  },
   castle: { city: "nha-trang", hour: "17:03", name: "golden" },
   castle2: { city: "nha-trang", hour: "17:13", name: "golden", part: 1 },
   castle3: { city: "nha-trang", hour: "17:23", name: "golden", part: 2 },
@@ -128,6 +134,7 @@ export async function sample(browser, scene) {
     loop,
     works: SCENES[scene].works,
     runs: SCENES[scene].runs,
+    plays: path.plays,
   };
 }
 

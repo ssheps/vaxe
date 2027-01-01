@@ -245,7 +245,8 @@ for (const engine of Object.keys(engines))
       await page
         .locator(`.geo-plan[data-light="${phase}"] .backdrop[data-ready]`)
         .waitFor();
-      if (!["night", "sunrise", "day", "golden"].includes(phase)) continue;
+      if (!["night", "sunrise", "day", "late", "golden"].includes(phase))
+        continue;
       const scene = page.locator(`.nha-trang-${phase}[data-ready]`);
       await scene.waitFor();
       const moves = await scene.evaluate(

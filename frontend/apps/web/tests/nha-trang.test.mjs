@@ -9,7 +9,10 @@ import { motion as crossfitMotion } from "../art/crossfit-motion.mjs";
 import { CLICKS, REST, trains } from "../art/crossfit.mjs";
 import { motion as mermaidMotion } from "../art/mermaid-motion.mjs";
 import * as mermaid from "../art/mermaid.mjs";
+import { motion as volleyMotion } from "../art/volley-motion.mjs";
+import * as volley from "../art/volley.mjs";
 import * as day from "../features/city/nha-trang/day-path.ts";
+import * as late from "../features/city/nha-trang/late-path.ts";
 import * as night from "../features/city/nha-trang/night-path.ts";
 import { RUNS } from "../features/city/nha-trang/night-runs.ts";
 import * as sunrise from "../features/city/nha-trang/sunrise-path.ts";
@@ -32,6 +35,7 @@ const written = {
   golden: motion,
   sunrise: bathingMotion,
   day: mermaidMotion,
+  late: volleyMotion,
   night: crossfitMotion,
 };
 for (const [name, write] of Object.entries(written)) {
@@ -47,8 +51,12 @@ for (const [name, write] of Object.entries(written)) {
       /@keyframes ([\w-]+) \{\n([^@]*?)\n\}/g,
     )) {
       made.push(one);
-      const moments = [...body.matchAll(/^ {2}([\d.]+)%/gm)].map((m) => +m[1]);
+      const moments = [...body.matchAll(/^ {2}(-?[\d.]+)%/gm)].map(
+        (m) => +m[1],
+      );
       assert.ok(moments.length > 1, one);
+      // Without both ends a browser takes them from the still picture.
+      assert.deepEqual([moments[0], moments.at(-1)], [0, 100], one);
       moments.forEach((now, i) =>
         assert.ok(!i || now > moments[i - 1], `${one} ${now}%`),
       );
@@ -425,4 +433,103 @@ test("the coach shows, the others repeat, the little one gets into step at last"
     }
   }
   assert.ok(CLICKS.coach.every((t) => t > night.CALLS && t < night.COMES));
+});
+
+test("before sunset the game has a beginning, a last point and joy, in this order", () => {
+  const { MISS, CALLS, COMES, BARE, FIVE, TAKES, SERVE, SPIKE, LANDS } = late;
+  const { CRAB, JOY, CALMS, GOES, BACK, SHOD, LEAVES, GONE, LOOP } = late;
+  const turns = Object.values(late.TURNS);
+  const moments = [
+    ...[late.START, MISS.t, CALLS, COMES, BARE, FIVE, TAKES, SERVE, SPIKE],
+    ...[LANDS.t, CRAB.comes, CRAB.there, CRAB.whistles, Math.min(...turns)],
+    ...[Math.max(...turns), CRAB.flips, JOY, CALMS, GOES, BACK, SHOD, LEAVES],
+    ...[GONE, LOOP],
+  ];
+  moments.forEach((t, i) =>
+    assert.ok(!i || t > moments[i - 1], `${i}: ${moments[i - 1]} ${t}`),
+  );
+  assert.ok(CRAB.away < LOOP);
+  late.touches.forEach(({ t }, i) =>
+    assert.ok(!i || t - late.touches[i - 1].t > 1, `${t}`),
+  );
+});
+
+test("the ball goes over the net, falls inside the court and never jumps", () => {
+  const { NET, COURT, LANDS, MISS, SIDE, LOOP } = late;
+  let crossed = 0;
+  for (let t = 0; t < LOOP; t += 0.005) {
+    const [a, b] = [volley.ball(t), volley.ball((t + 0.005) % LOOP)];
+    const way = Math.hypot(a.x - b.x, a.z - b.z, a.h - b.h);
+    assert.ok(way < 9, `${t}: ${way}`);
+    assert.ok(a.h > volley.BALL - 0.1, `${t} under the sand`);
+    if (a.x < NET.x === b.x < NET.x) continue;
+    // She carries it home on her own side; only a flying ball crosses.
+    crossed++;
+    assert.ok(a.h - volley.BALL > NET.high, `${t}: ${a.h}`);
+    assert.ok(a.z > NET.near && a.z < NET.far, `${t}: ${a.z}`);
+  }
+  assert.equal(crossed, 8);
+  for (const { x, z } of [LANDS, MISS])
+    assert.ok(
+      x > COURT.west && x < COURT.east && z > COURT.near && z < COURT.far,
+    );
+  // Nobody steps over to the other side while they play.
+  for (const who of late.names)
+    for (let t = 0; t < LANDS.t; t += 0.1)
+      assert.ok((late.place(who, t).x - NET.x) * SIDE[who] < 0, `${who} ${t}`);
+});
+
+test("a team touches the ball three times at most, and never the same player twice", () => {
+  for (const rally of late.rallies) {
+    let row = 0;
+    rally.forEach(({ who }, i) => {
+      const before = rally[i - 1]?.who;
+      assert.notEqual(who, before);
+      row = before && late.SIDE[before] === late.SIDE[who] ? row + 1 : 1;
+      assert.ok(row <= 3, `${who} ${i}`);
+    });
+  }
+});
+
+test("the players meet the ball with their hands", () => {
+  for (const { t, who, how } of late.touches) {
+    const b = volley.ball(t);
+    const far = [-1, 1].map((k) => {
+      const p = volley.palm(who, k, t);
+      return Math.hypot(p.x - b.x, p.h - b.h, p.z - b.z) / volley.BALL;
+    });
+    // The palm is on the ball, give or take its own thickness.
+    assert.ok(Math.min(...far) < 1.5, `${how} ${who} ${t}: ${far}`);
+    assert.ok(late.stands(who, t), `${how} ${who} ${t} is still on the way`);
+  }
+  for (const who of late.names)
+    for (const k of [-1, 1])
+      for (const [t, { missed }] of volley.hands(who, k))
+        assert.ok(missed < 3, `${who} ${k} ${t}: ${missed}`);
+});
+
+test("the players stay on the sand and leave each other room", () => {
+  for (let t = 0; t < late.LOOP; t += 0.1) {
+    const all = late.names.map((who) => late.place(who, t));
+    all.forEach((p, i) => {
+      const who = late.names[i];
+      // She dives along the very edge: wet sand, not water.
+      assert.ok(p.x > shore(p.z) + 8, `${who} ${t.toFixed(1)} the water`);
+      for (const other of all.slice(0, i))
+        assert.ok(gap(p, other) > 48, `${who} ${t.toFixed(1)}`);
+    });
+  }
+});
+
+test("the newcomer comes from behind the edge and goes back there", () => {
+  const { place, LOOP, names, GONE } = late;
+  for (const who of names)
+    assert.ok(gap(place(who, 0), place(who, LOOP)) < 0.01, who);
+  for (const t of [0, late.ENTERS, GONE]) {
+    const { x, size } = onPicture(place("hero", t), 0, 0);
+    assert.ok(x - 12 * size > 868, `${t}: ${x}`);
+  }
+  // Barefoot only between the two moments at his sandals.
+  for (const t of [late.BARE, late.BACK])
+    assert.ok(gap(place("hero", t), late.SANDALS) < 1, `${t}`);
 });

@@ -7,6 +7,7 @@ export const nhaTrang: Place = {
   blurs,
   scenes: {
     sunrise: later(() => import("./sunrise")),
+    late: later(() => import("./late")),
     day: later(() => import("./day")),
     night: later(() => import("./night")),
     golden: later(() => import("./golden")),

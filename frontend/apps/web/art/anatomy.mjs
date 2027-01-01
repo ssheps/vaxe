@@ -28,6 +28,9 @@ export const LIMITS = {
   step: 0.9, // metres at most
   run: { walk: 3.4, step: 1.3 }, // the same for someone who jogs
   mince: 0.34, // metres at least, of a grown-up who is on the way
+  // The same for those who play volleyball: estimates, see the document. They stand
+  // sideways, so what is forward for them is across the body in the picture.
+  play: { elbowSpeed: 900, shoulderSpeed: 900, palmSpeed: 11, across: 125 },
   works: 0.25, // the same for someone who works and steps a little at a time
   paws: [4, 40], // from step to step of a pet, units of its figure; a leg is 18
   sit: 1.2, // seconds to sit down or to stand up, at least
@@ -46,6 +49,8 @@ function folded({ fore, bones }) {
   const deep = Math.sqrt((1 - a * a) * (1 - b * b));
   return (Math.acos(Math.min(1, flat + deep)) * 180) / Math.PI;
 }
+
+const within = (spans = [], t) => spans.some(([a, b]) => t >= a && t <= b);
 
 /** Everything of one kind close in time is one finding, with its worst moment. */
 class Findings {
@@ -66,7 +71,7 @@ class Findings {
   }
 }
 
-function arms(found, { names, rows, step }) {
+function arms(found, { names, rows, step, plays }) {
   names.arms.forEach(({ who, side }, i) => {
     let last;
     for (const { t, arms, lit } of rows) {
@@ -82,8 +87,9 @@ function arms(found, { names, rows, step }) {
       if (fold > LIMITS.elbow) say("elbow folds too far", fold, LIMITS.elbow);
       if (now.shoulder > LIMITS.shoulder)
         say("arm leaves the body", now.shoulder, LIMITS.shoulder);
-      if (-side * upper < -LIMITS.across && Math.abs(upper) < 120)
-        say("upper arm goes through the chest", upper, LIMITS.across);
+      const most = within(plays, t) ? { ...LIMITS, ...LIMITS.play } : LIMITS;
+      if (-side * upper < -most.across && Math.abs(upper) < 120)
+        say("upper arm goes through the chest", upper, most.across);
       if (length > LIMITS.stretch)
         say("bone gets longer", length, LIMITS.stretch);
       if (now.cup && shown(now.cup.seen) && Math.abs(now.cup.tilt) > LIMITS.cup)
@@ -109,7 +115,7 @@ function arms(found, { names, rows, step }) {
           ],
         ];
         for (const [what, value, limit] of fast)
-          if (value > LIMITS[limit]) say(what, value, LIMITS[limit]);
+          if (value > most[limit]) say(what, value, most[limit]);
       }
       last = now;
     }
@@ -122,7 +128,8 @@ export function ground({ size, shift }) {
   return { x: LANE + (shift * WIDTH * z) / FOCUS / 100, z };
 }
 
-function walkers(found, { names, rows, step, works = [], runs = [] }) {
+function walkers(found, samples) {
+  const { names, rows, step, works = [], runs = [], plays } = samples;
   names.companies.forEach((company, i) => {
     const legs = names.legs.flatMap((leg, j) =>
       leg.company === company ? [j] : [],
@@ -155,7 +162,9 @@ function walkers(found, { names, rows, step, works = [], runs = [] }) {
       for (let n = a + 1; n <= b; n++) long += way(n - 1, n) / 4;
       // After a stop the steps are counted anew.
       const least = works.includes(company) ? LIMITS.works : LIMITS.mince;
-      if (rows[b].t - rows[a].t < 4 && long < least)
+      // In a game feet shift a little all the time.
+      const shifts = within(plays, rows[a].t) || within(plays, rows[b].t);
+      if (rows[b].t - rows[a].t < 4 && long < least && !shifts)
         found.add(company, "minces", rows[b].t, long, least);
     }
     // The feet may not wait while the body goes.

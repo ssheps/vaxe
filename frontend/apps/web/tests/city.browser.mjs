@@ -866,6 +866,36 @@ test("by day in Nha Trang the still picture shows a whole mermaid", async (t) =>
   assert.ok(buried.x > 40 && hero.x + hero.width < 380);
 });
 
+test("before sunset in Nha Trang the still picture shows the score and the joy", async (t) => {
+  const page = await open(t, 390);
+  await page.unroute(endpoint);
+  await page.clock.setFixedTime(new Date("2026-12-23T16:00:00+07:00"));
+  await openNhaTrang(page);
+  const scene = page.locator(".nha-trang-late[data-ready]");
+  await scene.waitFor();
+  assert.equal(await scene.locator(".company").count(), 4);
+  const shown = await scene.evaluate((el) =>
+    [".old", ".new", ".calls"].map(
+      (one) => window.getComputedStyle(el.querySelector(one)).opacity,
+    ),
+  );
+  assert.deepEqual(shown, ["0", "1", "1"]);
+  const box = (name) => scene.locator(name).first().boundingBox();
+  const [crab, board, ball, card, text] = [
+    await box(".puffs"),
+    await box(".board .wood"),
+    await box(".ball .white"),
+    await page.locator(".geo-plan").boundingBox(),
+    await page.locator(".geo-plan h1").boundingBox(),
+  ];
+  // The judge is whole: above the sheet with the text, out of the bush.
+  assert.ok(crab.y + crab.height < text.y, `${crab.y + crab.height}`);
+  const bush = await box(".bush");
+  assert.ok(crab.x + crab.width < bush.x + bush.width / 2);
+  assert.ok(board.y + board.height < crab.y + crab.height / 2);
+  assert.ok(board.width > 50 && ball.x > card.x);
+});
+
 test("at night in Nha Trang the still picture shows the training", async (t) => {
   const page = await open(t, 390);
   await page.unroute(endpoint);

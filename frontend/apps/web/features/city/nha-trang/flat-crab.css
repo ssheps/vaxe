@@ -1,0 +1,50 @@
+.flat-crab {
+  --shell: #d9603f;
+  --leg: #a8443a;
+}
+/* No outlines and no gloss: flat pieces of one colour, as the people have. */
+.flat-crab .body {
+  fill: color-mix(in srgb, var(--shell) calc(var(--light) * 100%), var(--dark));
+}
+.flat-crab .limb {
+  fill: color-mix(in srgb, var(--leg) calc(var(--light) * 100%), var(--dark));
+}
+.flat-crab .under {
+  fill: var(--dark);
+  opacity: 0.26;
+}
+.flat-crab .lamplit {
+  fill: #ffd99a;
+  opacity: calc(var(--light) * 0.4);
+}
+/* The grain of the picture, coarser: it moves together with the crab. */
+.flat-crab .specks {
+  stroke: #ffdcae;
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  opacity: calc(var(--light) * 0.36);
+}
+.flat-crab .pupil {
+  stroke: #1f1a33;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+.flat-crab .runs {
+  visibility: hidden;
+}
+@keyframes nha-trang-scuttle {
+  from {
+    transform: translateX(-1.6px) skewX(14deg);
+  }
+  to {
+    transform: translateX(1.6px) skewX(-14deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flat-crab .step {
+    animation: nha-trang-scuttle 0.16s steps(2, jump-none) infinite alternate;
+  }
+  .flat-crab .step.b {
+    animation-direction: alternate-reverse;
+  }
+}
