@@ -122,6 +122,9 @@ function arms(found, { names, rows, step, plays }) {
   });
 }
 
+/** From here on a leg is no longer than a finger nail: nobody counts the steps. */
+const AWAY = 2400;
+
 /** Where the layer of a walker puts the feet on the ground. */
 export function ground({ size, shift }) {
   const z = (FOCUS * UNIT) / size;
@@ -135,9 +138,9 @@ function walkers(found, samples) {
       leg.company === company ? [j] : [],
     );
     /** Far in the dark or behind the edge nobody sees how they walk. */
-    const sees = ({ lit, companies }) =>
-      (lit[company] ?? 1) > 0.2 && companies[i].shift < 15;
     const at = rows.map(({ companies }) => ground(companies[i]));
+    const sees = ({ lit, companies }, n) =>
+      (lit[company] ?? 1) > 0.2 && companies[i].shift < 15 && at[n].z < AWAY;
     const way = (a, b) =>
       Math.hypot(at[b].x - at[a].x, at[b].z - at[a].z) / METRE;
     const lifted = (row, j) => {
@@ -148,7 +151,7 @@ function walkers(found, samples) {
     /** Moments when a foot leaves the ground. */
     const steps = [];
     for (let n = 1; n < rows.length; n++) {
-      if (!sees(rows[n]) || !sees(rows[n - 1])) continue;
+      if (!sees(rows[n], n) || !sees(rows[n - 1], n - 1)) continue;
       const { t } = rows[n];
       const speed = way(n - 1, n) / step;
       if (speed > most.walk)
@@ -170,14 +173,14 @@ function walkers(found, samples) {
     // The feet may not wait while the body goes.
     let slid = 0;
     for (let n = 1; n < rows.length; n++) {
-      if (steps.includes(n) || !sees(rows[n])) slid = 0;
+      if (steps.includes(n) || !sees(rows[n], n)) slid = 0;
       else slid += way(n - 1, n);
       if (slid > most.step && legs.length)
         found.add(company, "slides without a step", rows[n].t, slid, most.step);
     }
     // While a foot is up, the body goes; otherwise the step is out of time.
     const ups = rows.flatMap((row, n) =>
-      n && sees(row) && legs.some((j) => lifted(row, j)) ? [n] : [],
+      n && sees(row, n) && legs.some((j) => lifted(row, j)) ? [n] : [],
     );
     const goes = ups.filter((n) => way(n - 1, n) / step > 0.12).length;
     const share = ups.length ? goes / ups.length : 1;

@@ -85,3 +85,44 @@ export function BareArm({
     </g>
   );
 }
+
+/** In the palm, and upright however the arm turns. */
+export function Held({ children }: { children: ReactNode }) {
+  return (
+    <g transform="translate(0 16.5)">
+      <g className="evens">{children}</g>
+    </g>
+  );
+}
+
+/** From behind it is dark; the screen has the sun over the water. */
+export function Phone() {
+  return (
+    <g className="phone-held">
+      <g className="phone">
+        <rect
+          className="case"
+          x="-4.3"
+          y="-12"
+          width="8.6"
+          height="14.4"
+          rx="1.8"
+        />
+        <g className="screen">
+          <circle className="glow" cy="-6" r="15" />
+          <rect
+            className="case"
+            x="-5.6"
+            y="-15"
+            width="11.2"
+            height="18.6"
+            rx="2.2"
+          />
+          <path className="air" d="M-4.3 -13.6H4.3V-4.6H-4.3Z" />
+          <path className="disc" d="M-3.2 -4.6A3.2 3.2 0 0 1 3.2 -4.6Z" />
+          <path className="water" d="M-4.3 -4.6H4.3V2.2H-4.3Z" />
+        </g>
+      </g>
+    </g>
+  );
+}

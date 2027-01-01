@@ -32,6 +32,15 @@
 .flat-crab .runs {
   visibility: hidden;
 }
+/* The shadow is the crab itself, laid on the sand. */
+.flat-crab .crab-cast {
+  --shell: var(--dark);
+  --leg: var(--dark);
+  opacity: 0.24;
+}
+.flat-crab .crab-cast :is(.specks, .pupil, .lamplit, .under) {
+  display: none;
+}
 @keyframes nha-trang-scuttle {
   from {
     transform: translateX(-1.6px) skewX(14deg);

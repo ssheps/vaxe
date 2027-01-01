@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { EYE, FAR, UNIT, near, type Spot } from "../scene/camera.ts";
 import { Coat, Fade, Nape, Person, Profile, Shadow } from "../scene/people";
-import { BareArm, BareLeg, Startled } from "./figures";
-import { Front } from "./flat-crab";
+import { BareArm, BareLeg, Held, Phone, Startled } from "./figures";
+import { Cast, Front } from "./flat-crab";
 import { BOX, FLASK, MAT, actors, names, type Who } from "./golden-path.ts";
 import { Company, Layer, Stage } from "./stage";
 import "./golden.css";
@@ -59,12 +59,9 @@ export default function Golden() {
         </Layer>
         <Layer className="guests">
           <g className="crab-there flat-crab">
-            <g className="crab-cast">
-              <g transform="matrix(1 0 1.5 -.2 0 1)">
-                <ShellUp />
-                <Front />
-              </g>
-            </g>
+            <Cast>
+              <ShellUp />
+            </Cast>
             <ShellUp />
             <Front />
           </g>
@@ -244,15 +241,6 @@ function Member({ who }: { who: Who }) {
   );
 }
 
-/** In the palm, and upright however the arm turns. */
-function Held({ children }: { children: ReactNode }) {
-  return (
-    <g transform="translate(0 16.5)">
-      <g className="evens">{children}</g>
-    </g>
-  );
-}
-
 /** The mat on the way: on the sand its end turns to the viewer. */
 function Carried() {
   return (
@@ -267,38 +255,6 @@ function Carried() {
       <g className="lid">
         <circle className="cut" r="5.4" />
         <path className="spiral" d={SPIRAL} />
-      </g>
-    </g>
-  );
-}
-
-/** From behind it is dark; the screen has the sun over the water. */
-function Phone() {
-  return (
-    <g className="phone-held">
-      <g className="phone">
-        <rect
-          className="case"
-          x="-4.3"
-          y="-12"
-          width="8.6"
-          height="14.4"
-          rx="1.8"
-        />
-        <g className="screen">
-          <circle className="glow" cy="-6" r="15" />
-          <rect
-            className="case"
-            x="-5.6"
-            y="-15"
-            width="11.2"
-            height="18.6"
-            rx="2.2"
-          />
-          <path className="air" d="M-4.3 -13.6H4.3V-4.6H-4.3Z" />
-          <path className="disc" d="M-3.2 -4.6A3.2 3.2 0 0 1 3.2 -4.6Z" />
-          <path className="water" d="M-4.3 -4.6H4.3V2.2H-4.3Z" />
-        </g>
       </g>
     </g>
   );

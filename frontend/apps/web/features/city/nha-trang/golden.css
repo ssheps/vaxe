@@ -60,22 +60,6 @@
   stroke-width: 1.2;
   stroke-linecap: round;
 }
-.nha-trang-golden .case {
-  fill: #26304a;
-}
-.nha-trang-golden .glow {
-  fill: #fff3c4;
-  opacity: 0.5;
-}
-.nha-trang-golden .air {
-  fill: #fff1c9;
-}
-.nha-trang-golden .disc {
-  fill: #f2663b;
-}
-.nha-trang-golden .water {
-  fill: #2aa5a0;
-}
 .nha-trang-golden .steel {
   fill: #d83f3f;
 }
@@ -130,17 +114,11 @@
 .nha-trang-golden .crab-there .lamplit {
   fill: #ffe0a6;
 }
-/* The shadow is the crab itself, laid on the sand. */
-.nha-trang-golden .crab-cast {
-  --shell: var(--dark);
-  --leg: var(--dark);
-  opacity: 0.24;
-}
-.nha-trang-golden .crab-cast :is(.specks, .pupil, .lamplit, .ribs, .under) {
-  display: none;
-}
 .nha-trang-golden .crab-cast .fan {
   fill: var(--dark);
+}
+.nha-trang-golden .crab-cast .ribs {
+  display: none;
 }
 @keyframes nha-trang-steam {
   from {

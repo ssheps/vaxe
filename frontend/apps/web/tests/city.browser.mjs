@@ -357,7 +357,8 @@ test("Nha Trang starts empty: its own light, its own beach, no old card", async 
   for (const [width, time, phase, scenes] of [
     [390, "02:00", "night", 1],
     [390, "10:00", "day", 1],
-    [1440, "19:30", "evening", 0],
+    [1440, "19:30", "evening", 1],
+    [1440, "05:45", "predawn", 0],
   ]) {
     const page = await open(t, width);
     await page.unroute(endpoint);
@@ -1028,6 +1029,68 @@ test("at sunset in Nha Trang the still picture shows four on one mat", async (t)
     assert.ok(middle > mat.x && middle < mat.x + mat.width, who);
     assert.ok(coat.y + coat.height < mat.y + mat.height, who);
   }
+});
+
+test("in the evening in Nha Trang the still picture shows the game and the lights", async (t) => {
+  const page = await open(t, 390);
+  await page.unroute(endpoint);
+  await page.clock.setFixedTime(new Date("2026-12-23T19:30:00+07:00"));
+  await openNhaTrang(page);
+  const scene = page.locator(".nha-trang-evening[data-ready]");
+  await scene.waitFor();
+  const shown = await scene.evaluate((el) => {
+    const seen = (one) => {
+      let o = 1;
+      for (let e = one; e && e !== el; e = e.parentElement)
+        o *= +window.getComputedStyle(e).opacity;
+      return o > 0.5;
+    };
+    const count = (name) => [...el.querySelectorAll(name)].filter(seen).length;
+    return {
+      people: count(".company"),
+      sitting: count(".sitting"),
+      standing: count(".standing"),
+      plaids: count(".plaid"),
+      lanterns: count(".at-lantern .flame, .lantern .flame"),
+      bundles: count(".bundle"),
+      phones: count(".phone-held"),
+      lights: count(".bulbs.on"),
+      open: count(".open .awning"),
+      inside: count(".inside"),
+      words: count(".says"),
+    };
+  });
+  assert.deepEqual(shown, {
+    people: 5,
+    sitting: 4,
+    standing: 1,
+    plaids: 1,
+    lanterns: 1,
+    bundles: 0,
+    phones: 0,
+    lights: 4,
+    open: 1,
+    inside: 0,
+    words: 0,
+  });
+  const box = (name) => scene.locator(name).first().boundingBox();
+  const [plaid, lights, text] = [
+    await box(".plaid .wool"),
+    await box(".open .awning"),
+    await page.locator(".geo-plan h1").boundingBox(),
+  ];
+  assert.ok(plaid.y + plaid.height < text.y);
+  // The lights are far away and seen on a phone as well.
+  assert.ok(lights.y + lights.height < plaid.y);
+  assert.ok(lights.x + lights.width < 390);
+  for (const who of [".tea", ".hero", ".she", ".he"]) {
+    const coat = await box(`${who} .coat`);
+    const middle = coat.x + coat.width / 2;
+    assert.ok(middle > plaid.x && middle < plaid.x + plaid.width, who);
+  }
+  const five = await box(".five .coat");
+  assert.ok(five.x + five.width < plaid.x + 6);
+  await scan(page);
 });
 
 // The empty promenade moves its things on a phone; it must not move a head.

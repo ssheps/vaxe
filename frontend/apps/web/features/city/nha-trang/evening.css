@@ -1,0 +1,186 @@
+@import "./evening-motion.css";
+
+.geo-plan .nha-trang-evening {
+  --dark: #2d2858;
+  --foam: #e8cfc4;
+  --trousers: #2f4f7c;
+}
+.nha-trang-evening .charades,
+.nha-trang-evening .charades > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.nha-trang-evening .charades > svg {
+  overflow: visible;
+}
+.nha-trang-evening .he {
+  z-index: 1;
+  --trousers: #35305c;
+}
+.nha-trang-evening .she {
+  z-index: 2;
+  --trousers: #d6457a;
+}
+.nha-trang-evening .tea {
+  z-index: 3;
+  --trousers: #c8466f;
+}
+.nha-trang-evening .hero {
+  z-index: 4;
+}
+.nha-trang-evening .five {
+  z-index: 5;
+  --trousers: #2c7a68;
+}
+.nha-trang-evening .things {
+  z-index: 6;
+}
+.nha-trang-evening .guests {
+  z-index: 9;
+}
+/* The lamps are on the right. */
+.nha-trang-evening .lit {
+  transform: scaleX(-1);
+}
+.nha-trang-evening .halo {
+  fill: url("#nha-trang-halo");
+}
+.nha-trang-evening .at-lantern .halo {
+  opacity: 0.7;
+}
+.nha-trang-evening .wool {
+  fill: #bd4468;
+}
+.nha-trang-evening .checks {
+  fill: #f0b070;
+  opacity: 0.42;
+}
+.nha-trang-evening .rim {
+  fill: #7d2b50;
+}
+.nha-trang-evening .iron {
+  stroke: #2f2a55;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.nha-trang-evening .tin {
+  fill: #2f2a55;
+}
+.nha-trang-evening .flame {
+  fill: #ffeab0;
+}
+.nha-trang-evening .sack {
+  fill: color-mix(in srgb, #b5533a calc(var(--light) * 100%), var(--dark));
+}
+.nha-trang-evening .pocket {
+  fill: color-mix(in srgb, #8a3f2c calc(var(--light) * 100%), var(--dark));
+}
+.nha-trang-evening .straps {
+  stroke: #8a3f2c;
+  stroke-width: 2.6;
+}
+.nha-trang-evening .fingers {
+  stroke: var(--skin);
+  stroke-width: 2.9;
+  stroke-linecap: round;
+}
+.nha-trang-evening .doubt {
+  stroke: #33241d;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.nha-trang-evening :is(.idea, .rays) {
+  stroke: #ffdf94;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+/* A terrace over the road: nothing but a dark roof until it opens. */
+.nha-trang-evening .wall {
+  fill: #352f67;
+}
+.nha-trang-evening .roof {
+  fill: #403972;
+}
+.nha-trang-evening .wire {
+  stroke: #2a2558;
+  stroke-width: 0.8;
+}
+.nha-trang-evening .bulbs {
+  stroke: #554e86;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nha-trang-evening .bulbs.on {
+  stroke: #fff0b0;
+  stroke-width: 3.5;
+}
+.nha-trang-evening .warm {
+  fill: #ffcf70;
+}
+.nha-trang-evening .awning {
+  fill: #e2557a;
+}
+.nha-trang-evening .stripe {
+  fill: #ffe9c0;
+}
+.nha-trang-evening .counter {
+  fill: #a8553a;
+}
+.nha-trang-evening .lamps {
+  stroke: #fff6d8;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.nha-trang-evening .inside {
+  stroke: #4a2f5c;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.nha-trang-evening .gleams {
+  stroke: #ffc978;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+.nha-trang-evening .guest {
+  --light: 0.86;
+}
+.nha-trang-evening .third {
+  --shell: #d99a55;
+  --leg: #ab6f41;
+}
+.nha-trang-evening .guest .crab-cast {
+  opacity: 0.34;
+}
+.nha-trang-evening .paper {
+  fill: #fff6df;
+}
+.nha-trang-evening .sign {
+  stroke: #b8462f;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes nha-trang-pinch {
+  from {
+    transform: scaleX(0.35);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* They sit close and pass things: nobody sways on the spot. */
+  .nha-trang-evening .company .friend {
+    animation: none;
+  }
+  .nha-trang-evening .company {
+    --step: 0.5s;
+  }
+  .nha-trang-evening .fingers {
+    animation: nha-trang-pinch 0.3s ease-in-out infinite alternate;
+  }
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import "./flat-crab.css";
 
 /**
@@ -165,5 +166,17 @@ export function Side({ band = false }) {
         <Claw side="left" x={-5.4} y={-9} flip />
       </g>
     </>
+  );
+}
+
+/** The shadow: the crab itself and what it holds, laid on the sand. */
+export function Cast({ children }: { children?: ReactNode }) {
+  return (
+    <g className="crab-cast">
+      <g transform="matrix(1 0 1.5 -.2 0 1)">
+        {children}
+        <Front />
+      </g>
+    </g>
   );
 }

@@ -6,96 +6,26 @@
 import { pathToFileURL } from "node:url";
 import * as camera from "../features/city/scene/camera.ts";
 import * as path from "../features/city/nha-trang/golden-path.ts";
-import {
-  casts,
-  faded,
-  follow,
-  fore,
-  frames,
-  moved,
-  placed,
-  round,
-  spansOf,
-  still,
-  stillCast,
-  stood,
-  switched,
-  unwound,
-  upper,
-} from "./keyframes.mjs";
+import { acting } from "./acting.mjs";
+import { follow, frames, moved, round, spansOf } from "./keyframes.mjs";
 import * as meeting from "./meeting.mjs";
-import { EASE, hands, limb, posing, writer } from "./writer.mjs";
+import { EASE, hands, writer } from "./writer.mjs";
 
-const { LOOP, START, SIT, RISE, LAID, PUSH, PUSHES, FLAT, ROLLS } = path;
+const { LOOP, START, LAID, PUSH, PUSHES, FLAT, ROLLS } = path;
 const { ROLLED, LIFTS, PUTS, TAKES, POURS, CHEERS, CRAB, MAT } = path;
-const { names, place, moves, shadow, low, climbs, unrolled } = path;
+const { names, unrolled } = path;
 const { SCENE, play, write } = writer("nha-trang", "golden");
 /** The still picture: four on one mat, the cups are up. */
 const STILL = CHEERS + 1.6;
 
-/** Seen only in these windows; without movement it is as in the still picture. */
-function shown(selector, name, windows) {
-  const rows = [[0, +windows.some(([a]) => a <= 0)]];
-  for (const [a, b] of windows) {
-    if (a > 0) rows.push([a, 0], [a + 0.01, 1]);
-    if (b < LOOP) rows.push([b, 1], [b + 0.01, 0]);
-  }
-  rows.push([LOOP, rows.at(-1)[1]]);
-  play(selector, name, LOOP);
-  const now = windows.some(([a, b]) => a <= STILL && STILL <= b);
-  return [
-    ...(now ? [] : [`${SCENE} ${selector} { opacity: 0; }`]),
-    frames(name, LOOP, rows, faded),
-  ];
-}
-const lowered = (sink, text) =>
-  text.replace("transform:", `transform: translateY(${round(sink, 1)}px)`);
-const leaned = (sink, lean) =>
-  moved(`translateY(${round(sink, 1)}px) rotate(${round(lean, 1)}deg)`);
-
-function legs(who) {
-  const cuts = meeting.stance(who).map(([t]) => t);
-  return [
-    ["a", -1],
-    ["b", 1],
-  ].flatMap(([side, k]) => {
-    const row = (t) => {
-      const { angles, sink } = meeting.leg(who, k, t);
-      return [...angles, sink];
-    };
-    const rows = unwound(
-      follow(spansOf(LOOP, cuts), row, [2.2, 0.03, 3, 0.03, 0.35], 0.08),
-    );
-    const of = (part) => `.${who} .${side} .${part}`;
-    play(of("thigh"), `${who}-thigh-${side}`, LOOP);
-    play(of("shin"), `${who}-shin-${side}`, LOOP);
-    const [u, a, f, b, sink] = row(STILL);
-    return [
-      `${SCENE} ${of("thigh")} { ${lowered(sink, upper(u, a))} }`,
-      `${SCENE} ${of("shin")} { ${fore(a, f, b)} }`,
-      frames(
-        `${who}-thigh-${side}`,
-        LOOP,
-        rows,
-        (u, a, _f, _b, sink) => lowered(sink, upper(u, a)),
-        2,
-      ),
-      frames(
-        `${who}-shin-${side}`,
-        LOOP,
-        rows,
-        (_, a, f, b) => fore(a, f, b),
-        2,
-      ),
-    ];
-  });
-}
-
-/** What is in the hand keeps upright, however the arm turns and shortens. */
-const evened = ([u, , f, b], lean, tilt) =>
-  moved(
-    `scaleY(${round(1 / b, 2)}) rotate(${round(tilt - u - f - lean, 1)}deg)`,
-  );
+const { shown, person } = acting({
+  scene: { SCENE, play },
+  city: ".nha-trang",
+  path,
+  play: meeting,
+  STILL,
+  full,
+});
 
 /** When something is in this hand. An empty one has nothing to keep upright. */
 function full(who, k) {
@@ -117,112 +47,11 @@ function full(who, k) {
   return spans;
 }
 
-function arms(who) {
-  return hands.flatMap(([hand, k]) => {
-    const keys = meeting.hands(who, k);
-    const one = `.${who} .${hand}`;
-    play(one, `${who}-${hand}`, LOOP, EASE);
-    play(`${one} .hand`, `${who}-${hand}-end`, LOOP, EASE);
-    play(`${one} .evens`, `${who}-${hand}-evens`, LOOP, EASE);
-    const now = meeting.arm(who, k, STILL);
-    const lean = (t) => meeting.body(who, t)[1];
-    return [
-      ...posing(`${SCENE} ${one}`, now),
-      `${SCENE} ${one} .evens { ${evened(now.angles, 0, 0)} }`,
-      ...limb(`${who}-${hand}`, LOOP, keys),
-      frames(
-        `${who}-${hand}-evens`,
-        LOOP,
-        keys
-          .filter(([t], i) => {
-            const [a, b] = [keys[i - 1]?.[0] ?? 0, keys[i + 1]?.[0] ?? LOOP];
-            const needed = ([from, to]) => from < b && to > a;
-            return t === 0 || t === LOOP || full(who, k).some(needed);
-          })
-          .map(([t, { angles }, tilt]) => [t, angles, lean(t), tilt]),
-        evened,
-        2,
-      ),
-    ];
-  });
-}
-
-function head(who) {
-  const looks = meeting.looks[who];
-  const classes = { left: "to-left", right: "to-right" };
-  const nods = [
-    [0, 0],
-    ...meeting.bows[who],
-    ...meeting.laughs(who),
-    [LOOP, 0],
-  ].sort(([a], [b]) => a - b);
-  const now = meeting.look(who, STILL);
-  play(`.${who} .nods`, `${who}-nods`, LOOP, EASE);
-  const sides = ["left", "right", "ahead", "front"].flatMap((look) => {
-    const name = classes[look] ?? look;
-    play(`.${who} .${name}`, `${who}-${name}`, LOOP);
-    return [
-      ...(look === now ? [] : [`${SCENE} .${who} .${name} { opacity: 0; }`]),
-      switched(`${who}-${name}`, LOOP, looks, look),
-    ];
-  });
-  return [
-    ...sides,
-    frames(`${who}-nods`, LOOP, nods, (a) => moved(`rotate(${a}deg)`)),
-    ...(who === "hero"
-      ? []
-      : shown(`.${who} .wow`, `${who}-wow`, [meeting.wonders(who)])),
-    ...shown(`.${who} .glee`, `${who}-glee`, [
-      [meeting.rejoices(who), path.HIDES + 1],
-    ]),
-    ...shown(`.${who} .calm`, `${who}-calm`, [
-      [0, who === "hero" ? meeting.rejoices(who) : meeting.wonders(who)[0]],
-    ]),
-  ];
-}
-
-function person(who) {
-  const at = (t) => place(who, t);
-  const spans = spansOf(LOOP, moves(who).flat());
-  const sits = [SIT[who], SIT[who] + 1.6, RISE[who], RISE[who] + 1.6];
-  const shade = (t) => shadow(at(t), low(who, t));
-  // A squat on the way down is a moment of the legs, not a stop of the body.
-  const torso = meeting
-    .stance(who)
-    .filter(([t]) => !(t > sits[0] && t < sits[1]))
-    .filter(([t]) => !(t > sits[2] && t < sits[3]));
-  play(`.${who}`, who, LOOP);
-  play(`.${who} .casts`, `dark-${who}`, LOOP);
-  play(`.${who} .cast`, `cast-${who}`, LOOP);
-  play(`.${who} .torso`, `${who}-torso`, LOOP, EASE);
-  const [sink, lean] = meeting.body(who, STILL);
+/** With the back to the viewer the arms are behind the body. */
+function member(who) {
   const away = meeting.turnsAway(who);
   return [
-    still(`.nha-trang${SCENE} .${who}`, camera.pose(at(STILL)), 1),
-    stillCast(`${SCENE} .${who} .casts`, shade(STILL)),
-    `${SCENE} .${who} .torso { ${leaned(sink, lean)} }`,
-    frames(
-      who,
-      LOOP,
-      follow(
-        spans,
-        (t) => stood(at(t), climbs(at(t))),
-        [0.09, 0.12, 0.003],
-        0.05,
-      ),
-      placed,
-    ),
-    ...casts(
-      who,
-      LOOP,
-      spansOf(LOOP, [...moves(who).flat(), ...sits]),
-      shade,
-      3,
-    ),
-    frames(`${who}-torso`, LOOP, torso, leaned),
-    ...legs(who),
-    ...arms(who),
-    ...head(who),
+    ...person(who),
     ...shown(`.${who} :is(.under, .lap)`, `${who}-under`, [away]),
     ...shown(`.${who} .over`, `${who}-over`, [
       [0, away[0]],
@@ -460,7 +289,7 @@ function crab() {
 
 export const motion = () =>
   write("meeting-motion.mjs", LOOP, START, () => [
-    ...names.flatMap(person),
+    ...names.flatMap(member),
     ...things(),
     ...mat(),
     ...crab(),

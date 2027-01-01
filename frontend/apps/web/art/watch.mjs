@@ -45,6 +45,13 @@ export const SCENES = {
     name: "golden",
     works: ["hero"],
   },
+  charades: {
+    city: "nha-trang",
+    hour: "19:30",
+    name: "evening",
+    works: ["hero", "she"],
+    runs: ["tea", "hero", "she", "he", "five"],
+  },
   // What the hands may not let go of.
   night: {
     hour: "02:00",

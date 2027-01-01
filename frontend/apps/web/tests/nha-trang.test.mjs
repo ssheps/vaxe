@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { motion as charadesMotion } from "../art/charades-motion.mjs";
+import * as charades from "../art/charades.mjs";
 import { motion as meetingMotion } from "../art/meeting-motion.mjs";
 import * as meeting from "../art/meeting.mjs";
 import * as squat from "../art/squat.mjs";
@@ -13,6 +15,7 @@ import * as mermaid from "../art/mermaid.mjs";
 import { motion as volleyMotion } from "../art/volley-motion.mjs";
 import * as volley from "../art/volley.mjs";
 import * as day from "../features/city/nha-trang/day-path.ts";
+import * as evening from "../features/city/nha-trang/evening-path.ts";
 import * as late from "../features/city/nha-trang/late-path.ts";
 import * as night from "../features/city/nha-trang/night-path.ts";
 import { RUNS } from "../features/city/nha-trang/night-runs.ts";
@@ -28,6 +31,7 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 const written = {
   golden: meetingMotion,
+  evening: charadesMotion,
   sunrise: bathingMotion,
   day: mermaidMotion,
   late: volleyMotion,
@@ -124,10 +128,11 @@ test("everybody stays out of the water and leaves the others room", () => {
   }
 });
 
-test("hands and feet of those who meet reach their places without a jerk", () => {
-  for (const who of names)
+/** Arms and legs are long enough, and no hand flies faster than a hand can. */
+function reaches(bodies, all, loop) {
+  for (const who of all)
     for (const k of [-1, 1]) {
-      meeting.hands(who, k).forEach(([t, { end, missed }], i, keys) => {
+      bodies.hands(who, k).forEach(([t, { end, missed }], i, keys) => {
         assert.ok(missed < 1.7, `${who} ${k} ${t}: ${missed}`);
         if (!i) return;
         const [before, { end: from }] = keys[i - 1];
@@ -135,12 +140,14 @@ test("hands and feet of those who meet reach their places without a jerk", () =>
         const speed = way && (1.5 * way) / (t - before) / 58.2;
         assert.ok(speed < 2.6, `${who} ${k} ${t}: ${speed}`);
       });
-      for (let t = 0; t < LOOP; t += 0.1) {
-        const { missed } = meeting.leg(who, k, t);
+      for (let t = 0; t < loop; t += 0.1) {
+        const { missed } = bodies.leg(who, k, t);
         assert.ok(missed < 0.6, `${who} ${k} ${t}: ${missed}`);
       }
     }
-});
+}
+test("hands and feet of those who meet reach their places without a jerk", () =>
+  reaches(meeting, names, LOOP));
 
 test("a cup goes from a hand into a hand, and in the end all four have one", () => {
   const { PASSES, BACK, palm, cups } = meeting;
@@ -187,6 +194,115 @@ test("the mat unrolls to the end and is rolled up again", () => {
   assert.ok(unrolled(ROLLED) < 1e-9);
   for (let t = LAID; t < FLAT; t += 0.05)
     assert.ok(unrolled(t + 0.05) >= unrolled(t), `${t}`);
+});
+
+test("the evening is a story of its own, in this order", () => {
+  const { START, COMES, ASKS, STARS, LAUGHS, HIDES, MOVES, TRIES } = evening;
+  const { SHRUGS, OFFERS, MIMES, PEEKS, GUESSED, SUN, SINKS, DOWN } = evening;
+  const { LIGHTS, NOTICED, TURNS, LIFTS, GATHERS, FOLDED, ARRIVE } = evening;
+  const { CRABS, DARK, THROWS, SPREAD, LOOP: loop, SEATED } = evening;
+  const story = [
+    START,
+    COMES,
+    ASKS,
+    STARS,
+    LAUGHS,
+    HIDES,
+    MOVES.tea,
+    TRIES,
+    SHRUGS,
+    OFFERS,
+    MIMES,
+    PEEKS,
+    GUESSED,
+    SUN,
+    SINKS,
+    NOTICED,
+    TURNS,
+    LIFTS,
+    GATHERS,
+    FOLDED,
+    CRABS.come,
+    CRABS.sit,
+    Math.max(...Object.values(ARRIVE)),
+    DARK,
+    CRABS.scatter,
+    CRABS.away,
+    THROWS,
+    SPREAD,
+    loop,
+  ];
+  story.forEach((t, i) => assert.ok(!i || t > story[i - 1], `${i}: ${t}`));
+  // The game is short: the lights go on before the second riddle is solved.
+  assert.ok(LIGHTS > SINKS && LIGHTS < DOWN && LIGHTS < NOTICED);
+  // Who shows gives his place away: the two never sit at the same time.
+  for (let t = 0; t < loop; t += 0.1)
+    assert.ok(evening.low("hero", t) * evening.low("five", t) === 0, `${t}`);
+  // The plaid lies as long as somebody sits on it.
+  for (const all of Object.values(SEATED))
+    for (const [down, up] of all) {
+      if (up < loop) assert.ok(up + 1.6 < GATHERS);
+      if (down > 0 && up > loop) assert.ok(down > SPREAD);
+    }
+});
+
+test("five run to the lights, grow small there and nobody sees them return", () => {
+  const { ARRIVE, LEAVES, seen } = evening;
+  for (const who of evening.names) {
+    const at = (t) => onPicture(evening.place(who, t), 0, 0);
+    // Their size changes evenly, without a jump where the far way begins.
+    for (let t = LEAVES[who] - 2; t < ARRIVE[who] - 0.2; t += 0.1) {
+      const [a, b] = [at(t), at(t + 0.1)];
+      assert.ok(b.size < a.size && a.size - b.size < 0.02, `${who} ${t}`);
+      assert.ok(Math.abs(a.x - b.x) < 2, `${who} ${t}`);
+    }
+    const door = at(ARRIVE[who]);
+    assert.ok(door.x > 740 && door.x < 800, who);
+    assert.ok(door.size * 96 < 13, `${who}: ${door.size * 96}`);
+    assert.equal(seen(who, ARRIVE[who]), 0);
+    // The next evening everybody comes from behind the edge.
+    const { x, size } = at(70.1);
+    assert.ok(x - 20 * size > 880, `${who}: ${x}`);
+    assert.ok(
+      gap(evening.place(who, 0), evening.place(who, evening.LOOP)) < 0.01,
+    );
+  }
+});
+
+test("in the evening everybody stays out of the water and leaves the others room", () => {
+  for (let t = 0; t < evening.LOOP; t += 0.1) {
+    // Too far or behind the edge they are not counted.
+    const near = evening.names
+      .map((who) => [who, evening.place(who, t)])
+      .filter(([, p]) => p.z < 2400 && p.x < 138);
+    near.forEach(([who, p], i) => {
+      assert.ok(p.x > shore(p.z) + 14, `${who} ${t}`);
+      for (const [other, q] of near.slice(i + 1))
+        assert.ok(gap(p, q) > 32.5, `${who} ${other} ${t}: ${gap(p, q)}`);
+    });
+  }
+});
+
+test("hands and feet of those who play charades reach their places", () =>
+  reaches(charades, evening.names, evening.LOOP));
+
+test("the lantern and the plaid stay where the hands leave them", () => {
+  const { LANTERN, LIFTS, PUTS, PLAID, FOLDED, THROWS, spread } = evening;
+  const { palm, TALL } = charades;
+  for (const t of [LIFTS, PUTS]) {
+    const { x, h } = palm("he", -1, t);
+    const far = Math.hypot(x - LANTERN.x, h - TALL * UNIT);
+    assert.ok(far < 2.2, `the lantern ${t}: ${far}`);
+  }
+  // The hand holds the folded plaid at its end.
+  for (const t of [FOLDED, THROWS - 0.1]) {
+    const { x, h } = palm("tea", 1, t);
+    assert.ok(x > PLAID.left && x < PLAID.left + 25, `${t}: ${x}`);
+    assert.ok(h < 15, `${t}: ${h}`);
+  }
+  assert.equal(spread(0), 1);
+  assert.ok(spread(FOLDED) < 0.11 && spread(THROWS - 0.1) < 0.11);
+  assert.ok(spread(evening.SPREAD) > 0.999);
 });
 
 test("a squat keeps the feet where they are", () => {

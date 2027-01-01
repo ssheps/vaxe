@@ -6,24 +6,30 @@
  */
 import { SITS, UNIT } from "../features/city/scene/camera.ts";
 import * as path from "../features/city/nha-trang/golden-path.ts";
-import { bend, between, keyed, poses, reach } from "./limbs.mjs";
+import {
+  CALM,
+  LOW,
+  POCKET,
+  READ,
+  REST,
+  UP,
+  apart,
+  aside,
+  at,
+  bent,
+  phone,
+  troupe,
+} from "./troupe.mjs";
 
 const { LOOP, SIGN, SAME, LAUGHS, HIDES, LAID, PUSH, PUSHES, POURS } = path;
 const { SIT, PUTS, CHEERS, RISE, TAKES, ROLLS, LIFTS } = path;
-const { FLASK, BOX, MAT, MIDDLE, place, unrolled, walks } = path;
+const { FLASK, BOX, MAT, MIDDLE, unrolled } = path;
 
 // ————— The body: how low, how far it leans, where the feet and the knees are.
-const FLOOR = -2.6;
-const apart = (w) => [-w, FLOOR, 0, w, FLOOR, 0];
-const CALM = [0, 0, ...apart(4.2)];
-/** Down to the sand on the side `s`. */
-const bent = (s, deep = 25, lean = 64) => [deep, lean * s, ...apart(9)];
-const aside = (s) => [s * 0.9 - 0.15, -0.3, 0.5, s * 0.9 + 0.15, -0.3, 0.5];
 /** With the back to the viewer the knees go away from him and aside. */
 const SQUAT = [24, 0, ...apart(4.4)];
 const AWAY = [-0.5, -0.15, -1, 0.5, -0.15, -1];
 /** On the mat: the legs are crossed in front of the body. */
-export const LOW = 36;
 const CROSSED = [LOW, 0, 1, -2.4, -13, -1, -2.4, -13];
 const WIDE = [-0.75, -0.25, -0.6, 0.75, -0.25, -0.6];
 
@@ -62,51 +68,6 @@ export function stance(who) {
   stances.set(who, all);
   return all;
 }
-/** Down and up in one go: a squat on the way is not a stop. */
-export function body(who, t) {
-  const now = keyed(stance(who), t);
-  const passes = (from, mid) => {
-    const k = (t - from) / SITS;
-    if (k <= 0 || k >= 1) return;
-    const s = k * k * (3 - 2 * k);
-    now[0] = LOW * (mid < 0.5 ? 1 - s : s);
-  };
-  passes(SIT[who], 0.55);
-  passes(RISE[who], 0.45);
-  return now;
-}
-export const SHINS = [18, 20.4];
-export function leg(who, k, t) {
-  const now = body(who, t);
-  const n = k < 0 ? 0 : 3;
-  const foot = now.slice(2 + n, 5 + n);
-  const knee = now.slice(8 + n, 11 + n);
-  const hip = [k * 4.2, -41 + now[0], 0];
-  return { ...bend(hip, foot, knee, SHINS), sink: now[0] };
-}
-
-const rad = Math.PI / 180;
-/** From a point of the sand to a point of the upper body, as it leans now. */
-export function onBody(who, t, { x, h, z }) {
-  const at = place(who, t);
-  const [sink, lean] = body(who, t);
-  const [dx, dy] = [(x - at.x) / UNIT, -h / UNIT - sink + 41];
-  const [c, s] = [Math.cos(-lean * rad), Math.sin(-lean * rad)];
-  return [dx * c - dy * s, dx * s + dy * c - 41, (at.z - z) / UNIT];
-}
-/** And back: where a point of the body is over the sand. */
-export function onSand(who, t, [x, y, f]) {
-  const at = place(who, t);
-  const [sink, lean] = body(who, t);
-  const [c, s] = [Math.cos(lean * rad), Math.sin(lean * rad)];
-  const dy = y + 41;
-  return {
-    x: at.x + (x * c - dy * s) * UNIT,
-    h: -(x * s + dy * c - 41 + sink) * UNIT,
-    z: at.z - f * UNIT,
-  };
-}
-
 // ————— Things. Heights are from the middle of a thing to the sand, in units.
 export const ROLL = { r: 5.4, long: 34 };
 export const STANDS = { flask: 13, box: 6.4 };
@@ -118,16 +79,12 @@ export const rollAt = (t) => ({
 });
 
 // ————— Hands.
-const REST = (k) => [k * 12.5, -44.5, 3];
 const LAP = (k) => [k * 7.5, -48, -12];
 /** In front of the body: nobody sees it from behind. */
 const INSIDE = (k) => [k * 3.4, -57, -13];
 /** From neighbour to neighbour, over the shoulders. */
 const GIVE = (k) => [k * 14.4, -79, -13];
 const HOLD = (k) => [k * 13.8, -53, -5];
-const READ = [8, -60, 11];
-const UP = [15.5, -97, 5];
-const POCKET = [11.6, -44.5, 4];
 const CARRY = [-13, -51, 5];
 const BEARS = [13, -51, 5];
 /** On the own knee, bent to the side `s`. */
@@ -160,7 +117,6 @@ export const UNCAPS = POURS - 0.8;
 const SWAPS = 0.85;
 const STAYS = 0.12;
 
-const at = (t, v, tilt = 0) => [t, v, tilt];
 /** The hand goes to a neighbour's one and leaves it. */
 const meets = (k, t) => [
   at(t - 0.75, INSIDE(k)),
@@ -267,13 +223,6 @@ function sitting(who, k) {
     at(ends + SITS, REST(1)),
   ];
 }
-/** A phone: out of the pocket, read, shown and back. */
-const phone = (out, shown) => [
-  at(out, POCKET),
-  at(out + 0.8, READ, -14),
-  at(shown - 0.75, READ, -14),
-  at(shown + 0.1, UP, 5),
-];
 /** The sign goes from side to side, so that it is seen. */
 const waves = (from, to) => {
   const beats = 2 * Math.round((to - from) / 1.3);
@@ -410,57 +359,11 @@ const doing = {
     at(LOOP, BEAR(k)),
   ],
 };
-/** A free hand swings with the steps. */
-const STEP = 0.56;
-function swings(who, k, keys) {
-  const calm = (v) =>
-    v === undefined || (v[0] === REST(k)[0] && v[1] === -44.5);
-  return walks(who).flatMap(({ from, to, side }) => {
-    if (to - from < 1.2) return [];
-    const before = keys.filter(([t]) => t <= from + 0.01).at(-1)?.[1];
-    const after = keys.find(([t]) => t >= to - 0.01)?.[1];
-    const busy = keys.some(([t]) => t > from + 0.01 && t < to - 0.01);
-    if (busy || !calm(before) || !calm(after)) return [];
-    const count = Math.max(2, Math.round((to - from) / STEP));
-    return Array.from({ length: count + 1 }, (_, i) => {
-      const edge = i === 0 || i === count;
-      const way = edge ? 0 : (i % 2 ? 1 : -1) * side * 5.5 * (k * side);
-      return at(from + ((to - from) * i) / count, [
-        k * 11.6 + way,
-        -44.9 - Math.abs(way) * 0.12,
-        3,
-      ]);
-    });
-  });
-}
-
-const made = new Map();
-/** [second, arm, tilt of what is in the hand] */
-export function hands(who, k) {
-  const key = who + k;
-  if (made.has(key)) return made.get(key);
-  const mine = doing[who](k).sort((a, b) => a[0] - b[0]);
-  const keys = [];
-  for (const one of [...mine, ...swings(who, k, mine)].sort(
-    (a, b) => a[0] - b[0],
-  )) {
-    const [t, v, tilt] = one;
-    const to = Array.isArray(v) ? v : onBody(who, t, v);
-    if (keys.length && t - keys.at(-1)[0] < 0.03) keys.pop();
-    keys.push([t, to, tilt]);
-  }
-  if (keys[0][0] > 0) keys.unshift([0, ...keys.at(-1).slice(1)]);
-  if (keys.at(-1)[0] < LOOP) keys.push([LOOP, ...keys[0].slice(1)]);
-  const all = poses(keys.map(([t, to]) => [t, reach(k, to)])).map(
-    ([t, pose], i) => [t, pose, keys[i][2]],
-  );
-  made.set(key, all);
-  return all;
-}
-export const arm = (who, k, t) =>
-  between(hands(who, k), [k * 9.6, -71, 0], [12, 16.5], t);
-/** Where a palm is over the sand. */
-export const palm = (who, k, t) => onSand(who, t, arm(who, k, t).end);
+export const { body, leg, onBody, onSand, hands, arm, palm } = troupe({
+  path,
+  stance,
+  doing,
+});
 
 // ————— Who has a cup in which hand, from when till when.
 export function cups(who, k) {
@@ -682,3 +585,9 @@ export const laughs = (who) => {
 export const wonders = (who) => [SAME[who] - 0.5, SAME[who] + 0.3];
 export const rejoices = (who) =>
   who === "hero" ? LAUGHS - 0.3 : SAME[who] + 0.3;
+/** [part of the face, when it is seen] */
+export const faces = (who) => [
+  ...(who === "hero" ? [] : [["wow", [wonders(who)]]]),
+  ["glee", [[rejoices(who), HIDES + 1]]],
+  ["calm", [[0, who === "hero" ? rejoices(who) : wonders(who)[0]]]],
+];

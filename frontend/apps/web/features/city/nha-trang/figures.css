@@ -17,3 +17,19 @@
 .nha-trang .nods {
   transform-origin: 0 -82px;
 }
+.nha-trang .phone-held .case {
+  fill: #26304a;
+}
+.nha-trang .phone-held .glow {
+  fill: #fff3c4;
+  opacity: 0.5;
+}
+.nha-trang .phone-held .air {
+  fill: #fff1c9;
+}
+.nha-trang .phone-held .disc {
+  fill: #f2663b;
+}
+.nha-trang .phone-held .water {
+  fill: #2aa5a0;
+}
