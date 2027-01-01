@@ -3,78 +3,167 @@
 .geo-plan .nha-trang-golden {
   --dark: #6b4258;
   --foam: #ffedd2;
-  --trousers: #3f3f72;
+  --trousers: #2f4f7c;
 }
-.nha-trang-golden .tower {
-  position: absolute;
-  inset: 0;
-}
-.nha-trang-golden .tower svg {
+.nha-trang-golden .meeting,
+.nha-trang-golden .meeting > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
 }
+.nha-trang-golden .meeting > svg {
+  overflow: visible;
+}
+.nha-trang-golden .he {
+  z-index: 1;
+  --trousers: #35305c;
+}
+.nha-trang-golden .she {
+  z-index: 2;
+  --trousers: #d6457a;
+}
+.nha-trang-golden .tea {
+  z-index: 3;
+  --trousers: #c8466f;
+}
+.nha-trang-golden .things {
+  z-index: 4;
+}
+.nha-trang-golden .hero {
+  z-index: 5;
+}
+.nha-trang-golden .guests {
+  z-index: 9;
+}
 /* The sun is low on the right. */
 .nha-trang-golden .lit {
   fill: #ffcf73;
-  opacity: 0.55;
+  opacity: 0.42;
   transform: scaleX(-1);
 }
-.nha-trang-golden .hero {
-  --trousers: #2f4f7c;
-}
-.nha-trang-golden .first {
-  --trousers: #7c4a63;
-}
-.nha-trang-golden .aunt {
-  --trousers: #2f6f7c;
-}
-.nha-trang-golden .last {
-  --trousers: #35305c;
-}
-.nha-trang-golden .hat {
-  fill: #ffe2a4;
-}
-.nha-trang-golden .hat-shade {
-  fill: #e2a765;
-}
-.nha-trang-golden .ribbon {
-  stroke: #c2455a;
-  stroke-width: 1.4;
-}
-.nha-trang-golden :is(.sand, .grain) {
-  fill: #ffdca4;
-  stroke: #c48766;
-  stroke-width: 0.9;
-  stroke-linejoin: round;
-}
-.nha-trang-golden .sand.dim {
-  fill: #b9775f;
-}
-.nha-trang-golden .grain {
-  fill: #d99f76;
+.nha-trang-golden .cloth {
+  fill: #7d5bd0;
 }
 .nha-trang-golden .cut {
-  stroke: #96584f;
+  fill: #a98bea;
+}
+.nha-trang-golden .stripes {
+  fill: #f7c52f;
+}
+.nha-trang-golden .rim {
+  fill: #5a3fa6;
+}
+.nha-trang-golden .spiral {
+  stroke: #5a3fa6;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.nha-trang-golden .case {
+  fill: #26304a;
+}
+.nha-trang-golden .glow {
+  fill: #fff3c4;
+  opacity: 0.5;
+}
+.nha-trang-golden .air {
+  fill: #fff1c9;
+}
+.nha-trang-golden .disc {
+  fill: #f2663b;
+}
+.nha-trang-golden .water {
+  fill: #2aa5a0;
+}
+.nha-trang-golden .steel {
+  fill: #d83f3f;
+}
+.nha-trang-golden .ring {
+  fill: #fff1c9;
+}
+.nha-trang-golden .neck {
+  fill: #8d98a8;
+}
+.nha-trang-golden :is(.cap, .mug) {
+  fill: #fff3dc;
+}
+/* On the sand it stands open: the cap is a cup now. */
+.nha-trang-golden .at-flask .cap {
+  opacity: 0;
+}
+.nha-trang-golden .wisp {
+  stroke: #fffaf0;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.nha-trang-golden .stream {
+  stroke: #b8622a;
+  stroke-width: 1.5;
+}
+.nha-trang-golden .lidded {
+  fill: #f7c52f;
+}
+.nha-trang-golden .edge {
+  fill: #e09b1c;
+}
+.nha-trang-golden .die {
+  fill: #fff6df;
+}
+.nha-trang-golden .dots {
+  stroke: #33241d;
   stroke-width: 1.5;
   stroke-linecap: round;
 }
-.nha-trang-golden .door {
-  fill: #743f52;
+.nha-trang-golden .pawn {
+  fill: #d83f3f;
 }
-.nha-trang-golden .ground {
+.nha-trang-golden .fan {
+  fill: #ffe9c6;
+}
+.nha-trang-golden .ribs {
+  stroke: #e08a5c;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.nha-trang-golden .crab-there .lamplit {
+  fill: #ffe0a6;
+}
+/* The shadow is the crab itself, laid on the sand. */
+.nha-trang-golden .crab-cast {
+  --shell: var(--dark);
+  --leg: var(--dark);
+  opacity: 0.24;
+}
+.nha-trang-golden .crab-cast :is(.specks, .pupil, .lamplit, .ribs, .under) {
+  display: none;
+}
+.nha-trang-golden .crab-cast .fan {
   fill: var(--dark);
-  opacity: 0.26;
 }
-/* The still picture: the one who came works with the others. */
-.nha-trang-golden .walks,
-.nha-trang-golden .grain {
-  opacity: 0;
+@keyframes nha-trang-steam {
+  from {
+    opacity: 0;
+    transform: translateY(2.4px);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .nha-trang-golden .stays .friend {
+  /* Cups go from hand to hand: nobody sways on the spot. */
+  .nha-trang-golden .company .friend {
     animation: none;
+  }
+  .nha-trang-golden .wisp {
+    animation: nha-trang-steam 2.2s ease-in-out infinite;
+  }
+  .nha-trang-golden .wisp.late {
+    animation-delay: -1.1s;
   }
 }

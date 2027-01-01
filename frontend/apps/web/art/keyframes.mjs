@@ -1,7 +1,7 @@
 /**
  * Turns counted movement into keyframes. What moves is counted elsewhere:
- * art/motion.mjs writes the scenes of Da Nang, art/castle-motion.mjs the sand
- * tower in Nha Trang.
+ * art/motion.mjs writes the scenes of Da Nang, the files next to it those of Nha
+ * Trang.
  */
 import * as camera from "../features/city/scene/camera.ts";
 import * as lamplight from "../features/city/da-nang/lamplight.ts";
@@ -197,3 +197,37 @@ export const fore = (a, f, b) =>
   moved(
     `scaleY(${round(1 / round(a, 2), 2)}) rotate(${round(f, 1)}deg) scaleY(${round(b, 2)})`,
   );
+
+/** The whole loop cut at these moments. */
+export const spansOf = (loop, cuts) => {
+  const all = [...new Set([0, ...cuts, loop])].sort((a, b) => a - b);
+  return all
+    .slice(1)
+    .map((t, i) => [all[i], t])
+    .filter(([a, b]) => b - a > 0.02);
+};
+export const placed = (shift, rise, size) =>
+  `transform: translate(${round(shift, 2)}%, ${round(-rise, 2)}%) scale(${round(size, 4)});`;
+/** One of several looks at a time; the loop ends with the look it begins with. */
+export const switched = (name, loop, looks, look) => {
+  const is = (i) => +(looks[i][1] === look);
+  const rows = looks.flatMap(([t], i) =>
+    i
+      ? [
+          [t, is(i - 1)],
+          [t + 0.01, is(i)],
+        ]
+      : [[0, is(0)]],
+  );
+  return frames(name, loop, [...rows, [loop, is(looks.length - 1)]], faded);
+};
+
+/** Somebody on the ground that is this much higher than the sand. */
+export const stood = (p, climbs) => {
+  const { shift, size } = camera.pose(p);
+  return [
+    shift,
+    (100 * climbs * camera.near(p.z)) / camera.WIDTH / (384 / 880),
+    size,
+  ];
+};

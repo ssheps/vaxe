@@ -78,30 +78,14 @@
   stroke-width: 2.2;
   stroke-linecap: round;
 }
-.nha-trang-late .fore {
-  stroke: var(--skin);
-  stroke-width: 4.4;
-  stroke-linecap: round;
-}
-.nha-trang-late .mouth {
-  fill: #5b2a2c;
-}
-.nha-trang-late .brows {
-  stroke: #33241d;
-  stroke-width: 1;
-  stroke-linecap: round;
-}
 /* The sun is on the right, over the city. */
 .nha-trang-late .lit {
   fill: #ffdf9c;
   opacity: 0.45;
   transform: scaleX(-1);
 }
-.nha-trang-late :is(.torso, .falls) {
+.nha-trang-late .falls {
   transform-origin: 0 -41px;
-}
-.nha-trang-late .nods {
-  transform-origin: 0 -82px;
 }
 .nha-trang-late .judge .lamplit {
   fill: #ffe0a6;

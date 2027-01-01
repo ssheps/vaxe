@@ -975,41 +975,64 @@ test("an upright tablet has the scene on top, a lying one beside the text", asyn
   await scan(page);
 });
 
-test("the closer the sunset in Nha Trang, the more builders and the higher the tower", async (t) => {
-  const page = await open(t, 1440);
-  // With notes it is not an empty city.
+test("at sunset in Nha Trang the still picture shows four on one mat", async (t) => {
+  const page = await open(t, 390);
   await page.unroute(endpoint);
-  await sunOf(page, {
-    date: "2026-12-23",
-    status: "normal",
-    dawn: "2026-12-23T05:36:58+07:00",
-    sunrise: "2026-12-23T05:59:54+07:00",
-    sunset: "2026-12-23T17:24:23+07:00",
-    dusk: "2026-12-23T17:47:19+07:00",
+  await page.clock.setFixedTime(new Date("2026-12-23T17:10:00+07:00"));
+  await openNhaTrang(page);
+  const scene = page.locator(".nha-trang-golden[data-ready]");
+  await scene.waitFor();
+  const shown = await scene.evaluate((el) => {
+    const seen = (one) => {
+      let o = 1;
+      for (let e = one; e && e !== el; e = e.parentElement)
+        o *= +window.getComputedStyle(e).opacity;
+      return o > 0.5;
+    };
+    const count = (name) => [...el.querySelectorAll(name)].filter(seen).length;
+    return {
+      people: count(".company"),
+      cups: count(".cup"),
+      faces: count(".front"),
+      phones: count(".phone-held"),
+      flasks: count(".flask"),
+      boxes: count(".box"),
+      rolls: count(".carried") + count(".roll"),
+    };
   });
-  const found = [];
-  for (const time of ["17:01", "17:11", "17:21"]) {
-    await page.clock.setFixedTime(new Date(`2026-12-23T${time}:00+07:00`));
-    if (found.length) await page.reload();
-    else await openNhaTrang(page);
-    await page.locator(".nha-trang-golden[data-ready]").waitFor();
-    found.push({
-      people: await page.locator(".nha-trang-golden .company").count(),
-      top: await page
-        .locator(".tower:has(.crab)")
-        .evaluate((el) => +el.style.getPropertyValue("--top")),
-    });
+  assert.deepEqual(shown, {
+    people: 4,
+    cups: 4,
+    faces: 0,
+    phones: 0,
+    flasks: 1,
+    boxes: 1,
+    rolls: 0,
+  });
+  const box = (name) => scene.locator(name).first().boundingBox();
+  const [mat, flask, game, crab, text] = [
+    await box(".mat .cloth"),
+    await box(".at-flask .steel"),
+    await box(".at-box .lidded"),
+    await box(".crab-there > .lifts-shell"),
+    await page.locator(".geo-plan h1").boundingBox(),
+  ];
+  // The flask is at one end of the mat, the box at the other, then the crab.
+  assert.ok(flask.x + flask.width < mat.x + 8);
+  assert.ok(game.x > mat.x + mat.width - 2);
+  assert.ok(crab.x > game.x + game.width - 2);
+  assert.ok(mat.y + mat.height < text.y);
+  for (const who of [".tea", ".hero", ".she", ".he"]) {
+    const coat = await box(`${who} .coat`);
+    const middle = coat.x + coat.width / 2;
+    assert.ok(middle > mat.x && middle < mat.x + mat.width, who);
+    assert.ok(coat.y + coat.height < mat.y + mat.height, who);
   }
-  assert.deepEqual(
-    found.map(({ people }) => people),
-    [2, 3, 5],
-  );
-  assert.ok(found[0].top < found[1].top && found[1].top < found[2].top);
 });
 
 // The empty promenade moves its things on a phone; it must not move a head.
 for (const [city, scene, time] of [
-  ["Нячанг · Вьетнам", ".nha-trang-golden", "17:11"],
+  ["Нячанг · Вьетнам", ".nha-trang-day", "10:00"],
   ["Дананг · Вьетнам", ".golden", "16:57"],
   ["Дананг · Вьетнам", ".day", "10:00"],
 ])

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { motion } from "../art/castle-motion.mjs";
-import * as castle from "../art/castle.mjs";
+import { motion as meetingMotion } from "../art/meeting-motion.mjs";
+import * as meeting from "../art/meeting.mjs";
+import * as squat from "../art/squat.mjs";
 import { motion as bathingMotion } from "../art/bathing-motion.mjs";
 import * as bathing from "../art/bathing.mjs";
 import { motion as crossfitMotion } from "../art/crossfit-motion.mjs";
@@ -18,21 +19,15 @@ import { RUNS } from "../features/city/nha-trang/night-runs.ts";
 import * as sunrise from "../features/city/nha-trang/sunrise-path.ts";
 import * as golden from "../features/city/nha-trang/golden-path.ts";
 import { shore } from "../features/city/nha-trang/shore.ts";
-import {
-  EYE,
-  UNIT,
-  near,
-  onPicture,
-  pose,
-} from "../features/city/scene/camera.ts";
+import { EYE, UNIT, near, onPicture } from "../features/city/scene/camera.ts";
 
 const folder = `${import.meta.dirname}/../features/city/nha-trang`;
 const bare = (css) => css.replaceAll(/\s+/g, "");
-const { crowds, spots, names, place, gone, enters, LOOP, CASTLE } = golden;
+const { names, place, LOOP } = golden;
 const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 const written = {
-  golden: motion,
+  golden: meetingMotion,
   sunrise: bathingMotion,
   day: mermaidMotion,
   late: volleyMotion,
@@ -70,101 +65,144 @@ for (const [name, write] of Object.entries(written)) {
   });
 }
 
-test("the closer the sunset, the more builders and the higher the tower", () => {
-  let last = 0;
-  for (let left = 30; left >= 0; left--) {
-    const top = golden.FLOORS[golden.crowd(left)] * golden.grown(left);
-    assert.ok(top >= last, `${left}: ${top}`);
-    last = top;
-  }
-  const people = crowds.map(({ stay }) => stay.length + 1);
-  assert.deepEqual(people, [2, 3, 5]);
-  // Who has come stays for the next part.
-  crowds.slice(1).forEach(({ stay }, i) => {
-    assert.ok(stay.includes(crowds[i].comes));
-  });
+test("before the sunset four strangers find each other, in this order", () => {
+  const { START, LOST, MEETS, SIGN, SAME, LAUGHS, HIDES } = golden;
+  const { LAID, FLAT, SIT, CHEERS, RISE, ROLLS, ROLLED, LIFTS } = golden;
+  const sits = Object.values(SIT);
+  const rises = Object.values(RISE);
+  const story = [
+    START,
+    LOST,
+    MEETS,
+    SIGN,
+    Math.min(...Object.values(SAME)),
+    LAUGHS,
+    HIDES,
+    LAID,
+    FLAT,
+    Math.min(...sits),
+    Math.max(...sits) + 1.6,
+    CHEERS,
+    Math.min(...rises),
+    Math.max(...rises) + 1.6,
+    ROLLS,
+    ROLLED,
+    LIFTS,
+    LOOP,
+  ];
+  story.forEach((t, i) => assert.ok(!i || t > story[i - 1], `${i}: ${t}`));
+  // It is funny to be lost, but not for long.
+  assert.ok(SIGN - LOST < 12);
+  // They sit together for a good while.
+  for (let t = Math.max(...sits) + 1.6; t < Math.min(...rises); t += 0.5)
+    for (const who of names) assert.equal(golden.low(who, t), 1, `${who} ${t}`);
+  assert.ok(Math.min(...rises) - Math.max(...sits) > 20);
 });
 
-test("who comes up is hidden at both ends and walks round everybody", () => {
-  for (const { stay, comes } of crowds) {
-    assert.ok(enters(comes) >= 0 && gone(comes) < LOOP, comes);
-    for (const t of [0, gone(comes)]) {
-      const p = place(comes, t);
-      const { x, size } = onPicture(p, 0, 0);
-      assert.ok(x - 12 * size > 868, `${comes} ${t}: ${x}`);
+test("all four come from behind the edge and go back there", () => {
+  for (const who of names) {
+    for (const t of [0, LOOP - 1.05]) {
+      const { x, size } = onPicture(place(who, t), 0, 0);
+      assert.ok(x - 22 * size > 880, `${who} ${t}: ${x}`);
     }
-    for (let t = enters(comes); t < gone(comes); t += 0.1) {
-      const p = place(comes, t);
-      assert.ok(gap(p, CASTLE) > 60, `${comes} ${t} the tower`);
-      for (const who of stay)
-        assert.ok(gap(p, spots[who]) > 52, `${comes} ${who} ${t}`);
-    }
+    assert.ok(gap(place(who, 0), place(who, LOOP)) < 0.01, who);
   }
 });
 
-test("everybody stays on the sand and out of the water", () => {
+test("everybody stays out of the water and leaves the others room", () => {
+  for (let t = 0; t < LOOP; t += 0.1) {
+    const all = names.map((who) => place(who, t));
+    all.forEach((p, i) => {
+      assert.ok(p.x > shore(p.z) + 14, `${names[i]} ${t}`);
+      // Behind the edge nobody sees them.
+      if (p.x > 138) return;
+      all.slice(i + 1).forEach((q, n) => {
+        const far = gap(p, q);
+        assert.ok(far > 33, `${names[i]} ${names[i + 1 + n]} ${t}: ${far}`);
+      });
+    });
+  }
+});
+
+test("hands and feet of those who meet reach their places without a jerk", () => {
   for (const who of names)
-    for (let t = 0; t < LOOP; t += 0.2) {
-      const { x, z } = place(who, t);
-      assert.ok(x > shore(z) + 14, `${who} ${t}`);
+    for (const k of [-1, 1]) {
+      meeting.hands(who, k).forEach(([t, { end, missed }], i, keys) => {
+        assert.ok(missed < 1.7, `${who} ${k} ${t}: ${missed}`);
+        if (!i) return;
+        const [before, { end: from }] = keys[i - 1];
+        const way = Math.hypot(...end.map((v, n) => v - from[n]));
+        const speed = way && (1.5 * way) / (t - before) / 58.2;
+        assert.ok(speed < 2.6, `${who} ${k} ${t}: ${speed}`);
+      });
+      for (let t = 0; t < LOOP; t += 0.1) {
+        const { missed } = meeting.leg(who, k, t);
+        assert.ok(missed < 0.6, `${who} ${k} ${t}: ${missed}`);
+      }
     }
-  // And in front of the bush nobody works.
-  for (const who of names) assert.ok(pose(spots[who]).shift < 9, who);
+});
+
+test("a cup goes from a hand into a hand, and in the end all four have one", () => {
+  const { PASSES, BACK, palm, cups } = meeting;
+  for (const [list, k] of [
+    [PASSES, 1],
+    [BACK, -1],
+  ])
+    for (const [t, a, b] of list) {
+      const [from, to] = [palm(a, k, t), palm(b, -k, t)];
+      const far = Math.hypot(from.x - to.x, from.h - to.h, from.z - to.z);
+      assert.ok(far < 1, `${a} ${b} ${t}: ${far}`);
+    }
+  const has = (who, t) =>
+    [-1, 1].flatMap((k) => cups(who, k).filter(([a, b]) => a < t && t < b));
+  for (const who of names) {
+    for (let t = 0; t < LOOP; t += 0.05)
+      assert.ok(has(who, t).length < 3, `${who} ${t}`);
+    assert.equal(has(who, golden.CHEERS + 1).length, 1, who);
+    // She takes all of them home as the cap of the flask.
+    assert.equal(has(who, golden.LIFTS).length, 0, who);
+  }
+});
+
+test("the mat, the flask and the box lie where the hands leave them", () => {
+  const { palm, rollAt, DOWN, TAKEN, STANDS } = meeting;
+  const { LAID, LIFTS, PUTS, TAKES, FLASK, BOX } = golden;
+  const close = (p, to, name) => {
+    const far = Math.hypot(p.x - to.x, p.h - to.h);
+    assert.ok(far < 2.2, `${name}: ${far}`);
+  };
+  close(palm("hero", -1, LAID), rollAt(LAID), "the roll");
+  close(palm("hero", 1, LIFTS), rollAt(LIFTS), "the roll again");
+  const flask = { ...FLASK, h: STANDS.flask * UNIT };
+  for (const t of [...DOWN, ...TAKEN])
+    close(palm("tea", -1, t + 0.03), flask, `the flask ${t}`);
+  const side = { x: BOX.x + 10.5 * UNIT, h: STANDS.box * UNIT };
+  for (const t of [PUTS, TAKES]) close(palm("he", 1, t), side, `the box ${t}`);
+});
+
+test("the mat unrolls to the end and is rolled up again", () => {
+  const { unrolled, LAID, FLAT, ROLLS, ROLLED } = golden;
+  assert.equal(unrolled(LAID), 0);
+  assert.ok(unrolled(FLAT) > 0.999 && unrolled(ROLLS) > 0.999);
+  assert.ok(unrolled(ROLLED) < 1e-9);
+  for (let t = LAID; t < FLAT; t += 0.05)
+    assert.ok(unrolled(t + 0.05) >= unrolled(t), `${t}`);
 });
 
 test("a squat keeps the feet where they are", () => {
-  const { DOWN, leg, sunk } = castle;
-  assert.ok(Math.abs(sunk(golden.JOIN + 5) - DOWN) < 0.01);
-  assert.equal(sunk(golden.JOIN), 0);
-  assert.equal(sunk(golden.LEAVE), 0);
+  const { DOWN, leg } = squat;
   for (let y = 0; y <= DOWN; y++)
     for (const s of [-1, 1]) assert.ok(leg(s, y).missed < 0.2, `${s} ${y}`);
 });
 
-test("hands of the builders reach their places without a jerk", () => {
-  for (const who of names)
-    for (const s of [-1, 1])
-      for (const keys of [castle.tours(who, s), castle.visit(who, s)])
-        keys.forEach(([t, { end, missed }], i) => {
-          assert.ok(missed < 0.3, `${who} ${s} ${t}: ${missed}`);
-          if (!i) return;
-          const [before, { end: from }] = keys[i - 1];
-          const way = Math.hypot(...end.map((v, n) => v - from[n]));
-          // Slowly at both ends: the middle is half as fast again.
-          const speed = way && (1.5 * way) / (t - before) / 58.2;
-          assert.ok(speed < 2.6, `${who} ${s} ${t}: ${speed}`);
-        });
-});
-
-test("a tour begins and ends in the same pose", () => {
-  for (const who of names)
+test("a tour over the sand begins and ends in the same pose", () => {
+  for (const kind of ["builds", "heaps"])
     for (const s of [-1, 1]) {
-      const keys = castle.tours(who, s);
+      const keys = squat.posed(s, squat.work(kind, 1, s));
       keys[0][1].angles.forEach((v, i) =>
         assert.ok(Math.abs(v - keys.at(-1)[1].angles[i]) < 0.01),
       );
     }
-});
-
-test("the crab never jumps and ends where it began", () => {
-  const step = 0.05;
-  for (let t = 0; t < LOOP; t += step) {
-    const [a, b] = [castle.crab(t), castle.crab((t + step) % LOOP)];
-    const way = Math.hypot(a.x - b.x, (a.up - b.up) * 97, a.down - b.down);
-    assert.ok(way / step < 62, `${t}: ${way / step}`);
-  }
-  const { x, up } = castle.crab(castle.CRAB.top + 2);
-  assert.ok(x === 0 && up > 0.9);
-  // At home it is between the tower and the one who builds on that side.
-  assert.ok(castle.crab(0).x * UNIT < spots.hero.x - CASTLE.x);
-});
-
-test("a little tower grows with the work and is gone before the next coming", () => {
-  const keys = castle.heap();
-  const { JOIN, LEAVE } = golden;
-  for (const [t, v] of keys) if (t < JOIN) assert.equal(v, 0);
-  assert.equal(keys.find(([t]) => t > LEAVE)[1], 1);
-  assert.equal(keys.at(-1)[1], 0);
 });
 
 test("at sunrise the story closes: he comes and goes behind the edge", () => {

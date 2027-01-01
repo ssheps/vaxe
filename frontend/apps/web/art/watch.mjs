@@ -29,7 +29,7 @@ export const SCENES = {
   golden: { hour: "16:57" },
   golden2: { hour: "17:07", name: "golden", part: 1 },
   golden3: { hour: "17:17", name: "golden", part: 2 },
-  // Nha Trang. Before sunset: 25, 15 and 5 minutes.
+  // Nha Trang.
   bathing: { city: "nha-trang", hour: "06:10", name: "sunrise" },
   mermaid: { city: "nha-trang", hour: "10:00", name: "day" },
   crossfit: { city: "nha-trang", hour: "02:00", name: "night" },
@@ -39,9 +39,12 @@ export const SCENES = {
     name: "late",
     runs: ["girl", "mate", "lone", "hero"],
   },
-  castle: { city: "nha-trang", hour: "17:03", name: "golden" },
-  castle2: { city: "nha-trang", hour: "17:13", name: "golden", part: 1 },
-  castle3: { city: "nha-trang", hour: "17:23", name: "golden", part: 2 },
+  meeting: {
+    city: "nha-trang",
+    hour: "17:10",
+    name: "golden",
+    works: ["hero"],
+  },
   // What the hands may not let go of.
   night: {
     hour: "02:00",

@@ -1,6 +1,6 @@
 /**
  * The arms of those who make a mermaid of sand, counted before
- * art/mermaid-motion.mjs writes them down. They squat as at sunset: art/castle.mjs.
+ * art/mermaid-motion.mjs writes them down. How they squat is in art/squat.mjs.
  */
 import {
   CALL,
@@ -16,7 +16,7 @@ import {
   WORKS,
 } from "../features/city/nha-trang/day-path.ts";
 import { SITS, smooth } from "../features/city/scene/camera.ts";
-import { DOWN, HANGS, KNEES, posed, work } from "./castle.mjs";
+import { DOWN, HANGS, KNEES, posed, work } from "./squat.mjs";
 import { poses, reach } from "./limbs.mjs";
 
 /** What the hands do on the ground, over a squatting body. */

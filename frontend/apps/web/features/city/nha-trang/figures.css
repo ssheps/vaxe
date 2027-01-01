@@ -1,0 +1,19 @@
+.nha-trang .fore {
+  stroke: var(--skin);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+}
+.nha-trang .mouth {
+  fill: #5b2a2c;
+}
+.nha-trang .brows {
+  stroke: #33241d;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.nha-trang .torso {
+  transform-origin: 0 -41px;
+}
+.nha-trang .nods {
+  transform-origin: 0 -82px;
+}

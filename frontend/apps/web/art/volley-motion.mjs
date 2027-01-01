@@ -13,10 +13,14 @@ import {
   fore,
   frames,
   moved,
+  placed,
   round,
   seen,
+  spansOf,
   still,
   stillCast,
+  stood,
+  switched,
   upper,
 } from "./keyframes.mjs";
 import * as volley from "./volley.mjs";
@@ -28,43 +32,14 @@ const { SCENE, play, write } = writer("nha-trang", "late");
 /** The still picture: the score is up and everybody has turned round. */
 const STILL = CRAB.flips + 1.2;
 
-/** The whole loop cut at these moments. */
-const spansOf = (cuts) => {
-  const all = [...new Set([0, ...cuts, LOOP])].sort((a, b) => a - b);
-  return all
-    .slice(1)
-    .map((t, i) => [all[i], t])
-    .filter(([a, b]) => b - a > 0.02);
-};
 const low = (y) => moved(`translateY(${round(y, 1)}px)`);
-const placed = (shift, rise, size) =>
-  `transform: translate(${round(shift, 2)}%, ${round(-rise, 2)}%) scale(${round(size, 4)});`;
 const where = (who, t) => {
   const p = place(who, t);
-  const { shift, size } = camera.pose(p);
-  return [
-    shift,
-    (100 * path.climbs(p) * camera.near(p.z)) / camera.WIDTH / (384 / 880),
-    size,
-  ];
-};
-
-/** One of several looks at a time; the loop ends with the look it begins with. */
-const switched = (name, looks, look) => {
-  const is = (i) => +(looks[i][1] === look);
-  const rows = looks.flatMap(([t], i) =>
-    i
-      ? [
-          [t, is(i - 1)],
-          [t + 0.01, is(i)],
-        ]
-      : [[0, is(0)]],
-  );
-  return frames(name, LOOP, [...rows, [LOOP, is(looks.length - 1)]], faded);
+  return stood(p, path.climbs(p));
 };
 
 function player(who) {
-  const spans = spansOf(moves(who).flat());
+  const spans = spansOf(LOOP, moves(who).flat());
   // Up slower and slower, down faster and faster: two halves of a parabola.
   const jumps = [
     [0, 0, 1],
@@ -118,7 +93,10 @@ function player(who) {
       `${who}-nods`,
       LOOP,
       follow(
-        spansOf(volley.pieces().map(({ to }) => to)),
+        spansOf(
+          LOOP,
+          volley.pieces().map(({ to }) => to),
+        ),
         (t) => [volley.nods(who, t)],
         [4],
         0.1,
@@ -128,7 +106,7 @@ function player(who) {
     ...heads.flatMap((look) => {
       const name = classes[look] ?? look;
       play(one(name), `${who}-${name}`, LOOP);
-      return [switched(`${who}-${name}`, looks, look)];
+      return [switched(`${who}-${name}`, LOOP, looks, look)];
     }),
     ...["a", "b"].flatMap((side, i) => {
       const keys = volley.legs(who, i ? 1 : -1);
