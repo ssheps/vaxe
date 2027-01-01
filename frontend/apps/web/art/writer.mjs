@@ -44,6 +44,24 @@ export function crabSteps(loop, far) {
   );
 }
 
+/**
+ * Poses that come again and again are written once, with all their moments: a
+ * training is half as heavy this way.
+ */
+const gathered = (css) =>
+  css.replace(
+    /(@keyframes [\w-]+ \{\n)([^@]*?)(\n\})/g,
+    (_, open, body, close) => {
+      const poses = new Map();
+      for (const [, moment, pose] of body.matchAll(/^ {2}(\S+%) (\{.*\})$/gm))
+        poses.set(pose, [...(poses.get(pose) ?? []), moment]);
+      const rows = [...poses].map(
+        ([pose, all]) => `  ${all.join(", ")} ${pose}`,
+      );
+      return open + rows.join("\n") + close;
+    },
+  );
+
 export function writer(city, name) {
   const SCENE = `.${city}-${name}`;
   const plays = [];
@@ -56,9 +74,9 @@ export function writer(city, name) {
       );
     },
     /** Takes the parts as a function: they say what plays while they are made. */
-    write(source, loop, start, parts) {
+    write(source, loop, start, parts, { gathers = false } = {}) {
       plays.length = 0;
-      const body = parts();
+      const body = gathers ? parts().map(gathered) : parts();
       return [
         `/* Made by art/${source}. Change the numbers there, not here. */`,
         `.${city}${SCENE} { --loop: ${loop}s; --from: ${round(-start, 1)}s; }`,

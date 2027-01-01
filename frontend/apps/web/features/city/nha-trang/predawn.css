@@ -1,0 +1,68 @@
+@import "./predawn-motion.css";
+
+.geo-plan .nha-trang-predawn {
+  --dark: #2f2f61;
+  --foam: #b9b6dc;
+  --trousers: #2f4f7c;
+}
+.nha-trang-predawn .warmup,
+.nha-trang-predawn .warmup > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.nha-trang-predawn .warmup > svg {
+  overflow: visible;
+}
+.nha-trang-predawn .she {
+  z-index: 1;
+  --trousers: #d6457a;
+}
+.nha-trang-predawn .five {
+  z-index: 2;
+  --trousers: #2c7a68;
+}
+.nha-trang-predawn .hero {
+  z-index: 3;
+}
+.nha-trang-predawn .tea {
+  z-index: 4;
+  --trousers: #c8466f;
+}
+.nha-trang-predawn .guests {
+  z-index: 9;
+}
+/* The lamps are on the right. */
+.nha-trang-predawn .lit {
+  transform: scaleX(-1);
+}
+.nha-trang-predawn .headband {
+  stroke: color-mix(in srgb, #fff3dc calc(var(--light) * 100%), var(--dark));
+  stroke-width: 2.5;
+}
+.nha-trang-predawn .idea {
+  stroke: #ffdf94;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+.nha-trang-predawn .guest {
+  --light: 0.9;
+}
+.nha-trang-predawn .little {
+  --shell: #d99a55;
+  --leg: #ab6f41;
+}
+.nha-trang-predawn .guest .crab-cast {
+  opacity: 0.3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* They are busy with both arms: nobody sways on the spot. */
+  .nha-trang-predawn .company .friend {
+    animation: none;
+  }
+  .nha-trang-predawn .company {
+    --step: 0.46s;
+  }
+}

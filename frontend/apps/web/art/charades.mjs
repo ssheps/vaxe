@@ -16,8 +16,10 @@ import {
   apart,
   aside,
   at,
+  beats,
   bent,
   phone,
+  pumps,
   troupe,
 } from "./troupe.mjs";
 
@@ -137,24 +139,10 @@ const CARRY = [-13.4, -46, 4];
 /** The plaid hangs over the right arm. */
 const BUNDLE = (k) => (k > 0 ? [15, -56, 8] : REST(-1));
 
-const beats = (from, to, step, pose) => {
-  const count = Math.max(1, Math.round((to - from) / step));
-  return Array.from({ length: count + 1 }, (_, i) =>
-    at(from + ((to - from) * i) / count, pose(i)),
-  );
-};
 const claps = (k, from, to) => [
   at(from - 0.5, LAP(k)),
   ...beats(from, to, 0.3, (i) => CLAP(k, i % 2 === 0)),
   at(to + 0.6, LAP(k)),
-];
-/** Running away the arms work from the elbows. */
-const pumps = (k, [from, to]) => [
-  at(from, REST(k)),
-  ...beats(from + 0.5, to - 0.4, 0.5, (i) =>
-    (i + (k > 0)) % 2 ? [k * 12.6, -60, 9] : [k * 13.6, -49, -3],
-  ),
-  at(to + 0.2, REST(k)),
 ];
 const away = (who) => path.moves(who).find(([from]) => from > 47.2);
 /** Sits down and stands up: where the free hands are. */

@@ -170,13 +170,10 @@ export function Side({ band = false }) {
 }
 
 /** The shadow: the crab itself and what it holds, laid on the sand. */
-export function Cast({ children }: { children?: ReactNode }) {
+export function Cast({ children }: { children: ReactNode }) {
   return (
     <g className="crab-cast">
-      <g transform="matrix(1 0 1.5 -.2 0 1)">
-        {children}
-        <Front />
-      </g>
+      <g transform="matrix(1 0 1.5 -.2 0 1)">{children}</g>
     </g>
   );
 }

@@ -354,11 +354,11 @@ test("unknown cookie defaults to Russian and retry uses selected language", asyn
 });
 
 test("Nha Trang starts empty: its own light, its own beach, no old card", async (t) => {
-  for (const [width, time, phase, scenes] of [
-    [390, "02:00", "night", 1],
-    [390, "10:00", "day", 1],
-    [1440, "19:30", "evening", 1],
-    [1440, "05:45", "predawn", 0],
+  for (const [width, time, phase] of [
+    [390, "02:00", "night"],
+    [390, "10:00", "day"],
+    [1440, "19:30", "evening"],
+    [1440, "05:45", "predawn"],
   ]) {
     const page = await open(t, width);
     await page.unroute(endpoint);
@@ -373,11 +373,8 @@ test("Nha Trang starts empty: its own light, its own beach, no old card", async 
     assert.ok(picture.endsWith(`/nha-trang-${phase}${whole}.webp`), picture);
     await page.locator(".idea").first().waitFor();
     assert.equal(await page.locator(".story, .reward").count(), 0);
-    if (scenes) await card.locator(".promenade[data-ready]").waitFor();
-    // Without a scene nothing moves, so there is nothing to stop.
-    assert.equal(await page.locator(".promenade").count(), scenes);
-    if (!scenes)
-      assert.equal(await page.locator(".scene-pause").isVisible(), false);
+    await card.locator(".promenade[data-ready]").waitFor();
+    assert.equal(await page.locator(".promenade").count(), 1);
     assert.equal(await page.title(), "Нячанг · vaxe");
     await scan(page);
   }
@@ -394,6 +391,8 @@ test("city directory, empty city and browser coordinates", async (t) => {
     .locator(".picker select")
     .selectOption({ label: "Дананг · Вьетнам" });
   await page.locator(".geo-plan[data-light] h1").waitFor();
+  // The title can come a moment before the ideas.
+  await page.locator(".idea").first().waitFor();
   assert.equal(await page.locator(".idea").count(), 6);
   await page.locator(".location").click();
   await page.context().grantPermissions(["geolocation"], { origin });
@@ -1028,6 +1027,47 @@ test("at sunset in Nha Trang the still picture shows four on one mat", async (t)
     const middle = coat.x + coat.width / 2;
     assert.ok(middle > mat.x && middle < mat.x + mat.width, who);
     assert.ok(coat.y + coat.height < mat.y + mat.height, who);
+  }
+});
+
+test("before dawn in Nha Trang the still picture shows a squat of people and crabs", async (t) => {
+  const page = await open(t, 390);
+  await page.unroute(endpoint);
+  await page.clock.setFixedTime(new Date("2026-12-23T05:45:00+07:00"));
+  await openNhaTrang(page);
+  const scene = page.locator(".nha-trang-predawn[data-ready]");
+  await scene.waitFor();
+  const { people, bands, crabs, ideas, sitting, card } = await scene.evaluate(
+    (el) => {
+      const seen = (one) => {
+        let o = 1;
+        for (let e = one; e && e !== el; e = e.parentElement)
+          o *= +window.getComputedStyle(e).opacity;
+        return o > 0.5;
+      };
+      const all = (name) => [...el.querySelectorAll(name)].filter(seen);
+      const box = (one) => {
+        const { left, right, top, bottom } = one.getBoundingClientRect();
+        return { left, right, top, bottom };
+      };
+      return {
+        people: all(".company .coat").map(box),
+        bands: all(".headband").length,
+        crabs: all(".guest > .hops").map(box),
+        ideas: all(".idea").length,
+        sitting: all(".sitting .shin").length,
+        card: box(el.closest(".geo-plan")),
+      };
+    },
+  );
+  assert.deepEqual(
+    [people.length, bands, crabs.length, ideas, sitting],
+    [4, 4, 4, 0, 0],
+  );
+  // Crabs are in the first row and there is sand between them and the people.
+  for (const crab of crabs) {
+    assert.ok(crab.left >= card.left && crab.right <= card.right);
+    for (const one of people) assert.ok(crab.top > one.bottom + 4);
   }
 });
 

@@ -8,6 +8,7 @@ import * as path from "../features/city/nha-trang/evening-path.ts";
 import { FOCUS, above } from "../features/city/scene/camera.ts";
 import { acting } from "./acting.mjs";
 import * as charades from "./charades.mjs";
+import { crabSpot, crabWay } from "./crab-body.mjs";
 import { faded, follow, frames, moved, round, spansOf } from "./keyframes.mjs";
 import { EASE, writer } from "./writer.mjs";
 
@@ -158,28 +159,6 @@ function crab(who) {
         ]
       : [];
   const runs = [...peeks, [...comes, to], [...goes, BUSH]];
-  let last = BUSH;
-  const way = [[0, BUSH]];
-  for (const [from, till, next] of runs) {
-    way.push([from, last], [till, next]);
-    last = next;
-  }
-  way.push([LOOP, BUSH]);
-  const legs = [
-    [0, 0],
-    ...runs.flatMap(([a, b]) => [
-      [a, 0],
-      [a + 0.01, 1],
-      [b - 0.08, 1],
-      [b - 0.07, 0],
-    ]),
-    [LOOP, 0],
-  ];
-  const spot = ({ x, y, size }) =>
-    moved(
-      `translate(${round(x, 1)}px, ${round(y, 1)}px) scale(${round(size)})`,
-    );
-  const sees = (on) => `visibility: ${on ? "visible" : "hidden"};`;
   // It sits while the others talk, and gets up a little for its own word.
   const sits = [CRABS.sit + come / 4, CRABS.scatter - 0.2];
   const low = [
@@ -233,19 +212,15 @@ function crab(who) {
     [CRABS.scatter + 0.6, 0],
     [LOOP, 0],
   ].sort(([a], [b]) => a - b);
-  play(one, who, LOOP, EASE);
-  play(`${one} .runs`, `${who}-runs`, LOOP);
-  play(`${one} .rests`, `${who}-rests`, LOOP);
+  const scuttles = crabWay({ play, LOOP, EASE }, who, runs, BUSH);
   play(`${one} .dips`, `${who}-dips`, LOOP, EASE);
   play(`${one} .bends`, `${who}-bends`, LOOP, EASE);
   play(`${one} .claw`, `${who}-claws`, LOOP, EASE);
   play(`${one} .says`, `${who}-says`, LOOP);
   return [
-    `${SCENE} ${one} { ${spot(BUSH)} }`,
+    `${SCENE} ${one} { ${crabSpot(BUSH)} }`,
     `${SCENE} ${one} .says { opacity: 0; }`,
-    frames(who, LOOP, way, spot),
-    frames(`${who}-runs`, LOOP, legs, sees),
-    frames(`${who}-rests`, LOOP, legs, (on) => sees(!on)),
+    ...scuttles,
     frames(`${who}-dips`, LOOP, low, (k) =>
       moved(`translateY(${round(5 * k, 1)}px)`),
     ),

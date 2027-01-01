@@ -52,6 +52,12 @@ export const SCENES = {
     works: ["hero", "she"],
     runs: ["tea", "hero", "she", "he", "five"],
   },
+  warmup: {
+    city: "nha-trang",
+    hour: "05:45",
+    name: "predawn",
+    runs: ["tea", "she", "five", "hero"],
+  },
   // What the hands may not let go of.
   night: {
     hour: "02:00",

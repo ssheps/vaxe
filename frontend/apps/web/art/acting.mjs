@@ -22,6 +22,8 @@ import {
   upper,
 } from "./keyframes.mjs";
 import { EASE, hands, limb, posing } from "./writer.mjs";
+import { SHINS } from "./troupe.mjs";
+const { smooth } = camera;
 
 const lowered = (sink, text) =>
   text.replace("transform:", `transform: translateY(${round(sink, 1)}px)`);
@@ -35,6 +37,36 @@ const evened = ([u, , f, b], lean, tilt) =>
 
 /** How exact the legs are: two angles with their lengths and the height. */
 const FINE = [2.2, 0.03, 3, 0.03, 0.35];
+/** Where the foot is, from the hip: two angles, two lengths and the height. */
+function footOf([u, a, f, b, sink]) {
+  const [one, two] = [u, u + f].map((angle) => (angle * Math.PI) / 180);
+  return [
+    -Math.sin(one) * SHINS[0] * a - Math.sin(two) * SHINS[1] * b,
+    Math.cos(one) * SHINS[0] * a + Math.cos(two) * SHINS[1] * b + sink,
+  ];
+}
+/**
+ * From pose to pose the browser turns the legs itself. Only where a foot would
+ * wander off its place the way is written in small steps.
+ */
+function poseToPose(spans, row, fine) {
+  return spans.flatMap(([from, to], i) => {
+    const [a, b] = unwound([
+      [0, ...row(from)],
+      [1, ...row(to)],
+    ]).map((one) => one.slice(1));
+    const wanders = [0.25, 0.5, 0.75].some((k) => {
+      const s = smooth(0, 1, k);
+      const drawn = footOf(a.map((v, n) => v + (b[n] - v) * s));
+      const meant = footOf(row(from + (to - from) * k));
+      return Math.hypot(...drawn.map((v, n) => v - meant[n])) > 2.2;
+    });
+    const last = i === spans.length - 1;
+    if (!wanders) return [[from, ...a, 0], ...(last ? [[to, ...b, 0]] : [])];
+    const rows = follow([[from, to]], row, fine, 0.08);
+    return (last ? rows : rows.slice(0, -1)).map((one) => [...one, 1]);
+  });
+}
 /**
  * `play` is the module of the scene with bodies, hands and heads, STILL the moment
  * of the still picture, `full(who, k)` tells when something is in this hand.
@@ -47,6 +79,7 @@ export function acting({
   STILL,
   full,
   fine = FINE,
+  eased = false,
 }) {
   const { SCENE, play } = scene;
   const { LOOP, place, moves, seated, shadow, low, climbs, seen } = path;
@@ -77,10 +110,15 @@ export function acting({
         const { angles, sink } = bodies.leg(who, k, t);
         return [...angles, sink];
       };
-      const rows = unwound(follow(spansOf(LOOP, cuts), row, fine, 0.08));
+      const spans = spansOf(LOOP, cuts);
+      const rows = unwound(
+        eased ? poseToPose(spans, row, fine) : follow(spans, row, fine, 0.08),
+      );
+      const even = (flag) =>
+        flag ? " animation-timing-function: linear;" : "";
       const of = (part) => `.${who} .${side} .${part}`;
-      play(of("thigh"), `${who}-thigh-${side}`, LOOP);
-      play(of("shin"), `${who}-shin-${side}`, LOOP);
+      play(of("thigh"), `${who}-thigh-${side}`, LOOP, ...(eased ? [EASE] : []));
+      play(of("shin"), `${who}-shin-${side}`, LOOP, ...(eased ? [EASE] : []));
       const [u, a, f, b, sink] = row(STILL);
       return [
         `${SCENE} ${of("thigh")} { ${lowered(sink, upper(u, a))} }`,
@@ -89,14 +127,14 @@ export function acting({
           `${who}-thigh-${side}`,
           LOOP,
           rows,
-          (u, a, _f, _b, sink) => lowered(sink, upper(u, a)),
+          (u, a, _f, _b, sink, flag) => lowered(sink, upper(u, a)) + even(flag),
           2,
         ),
         frames(
           `${who}-shin-${side}`,
           LOOP,
           rows,
-          (_, a, f, b) => fore(a, f, b),
+          (_, a, f, b, _sink, flag) => fore(a, f, b) + even(flag),
           2,
         ),
       ];
@@ -156,6 +194,7 @@ export function acting({
     const now = bodies.look(who, STILL);
     play(`.${who} .nods`, `${who}-nods`, LOOP, EASE);
     const sides = ["left", "right", "ahead", "front"].flatMap((look) => {
+      if (!looks.some(([, one]) => one === look)) return [];
       const name = classes[look] ?? look;
       play(`.${who} .${name}`, `${who}-${name}`, LOOP);
       return [

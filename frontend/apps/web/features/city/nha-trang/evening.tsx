@@ -67,7 +67,9 @@ export default function Evening() {
         <Layer className="guests">
           {crabs.map((name, i) => (
             <g key={name} className={`guest flat-crab ${name}`}>
-              <Cast />
+              <Cast>
+                <Front />
+              </Cast>
               <Front />
               <Says sign={SIGNS[i] ?? ""} turned={i > 1} />
             </g>

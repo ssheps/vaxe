@@ -40,6 +40,21 @@ export const phone = (out, shown) => [
   at(shown - 0.75, READ, -14),
   at(shown + 0.1, UP, 5),
 ];
+/** The same again and again: `pose` gets the number of the time. */
+export const beats = (from, to, step, pose) => {
+  const count = Math.max(1, Math.round((to - from) / step));
+  return Array.from({ length: count + 1 }, (_, i) =>
+    at(from + ((to - from) * i) / count, pose(i)),
+  );
+};
+/** Running away the arms work from the elbows. */
+export const pumps = (k, [from, to]) => [
+  at(from, REST(k)),
+  ...beats(from + 0.5, to - 0.4, 0.5, (i) =>
+    (i + (k > 0)) % 2 ? [k * 12.6, -60, 9] : [k * 13.6, -49, -3],
+  ),
+  at(to + 0.2, REST(k)),
+];
 /** A free hand swings with the steps. */
 const STEP = 0.56;
 const rad = Math.PI / 180;

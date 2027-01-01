@@ -6,6 +6,7 @@
 import { pathToFileURL } from "node:url";
 import * as path from "../features/city/nha-trang/night-path.ts";
 import { RUNS } from "../features/city/nha-trang/night-runs.ts";
+import { crabBody } from "./crab-body.mjs";
 import { CLICKS, trains } from "./crossfit.mjs";
 import {
   faded,
@@ -23,7 +24,6 @@ const { names, spots, place, pose, layer, stands, light } = path;
 const { SCENE, play, write } = writer("nha-trang", "night");
 /** The still picture: everybody is in the line, up in the air. */
 const STILL = BURPEES.from + BURPEES.beat + 1.4;
-const ALL = [[0, LOOP]];
 
 const where = (who, t) => {
   const p = place(who, t);
@@ -119,50 +119,10 @@ function goes(who) {
 
 /** Three ways to train: the coach, everybody else and the one who is late. */
 const GROUPS = { coach: ".coach", crew: ".crew", little: ".little" };
-function exercises(group) {
-  const own = (t) => trains(group, t);
-  const parts = {
-    // The body rolls over the feet of one side, so they stay on the sand.
-    hops: [
-      (p) => [
-        p.hop + 13 * Math.sin((Math.abs(p.lean) * Math.PI) / 180),
-        p.lean,
-      ],
-      [0.15, 0.4],
-      (hop, lean) =>
-        moved(`translateY(${round(-hop, 1)}px) rotate(${round(lean, 1)}deg)`),
-    ],
-    dips: [
-      (p) => [p.dip],
-      [0.05],
-      (dip) => moved(`translateY(${round(6 * dip, 2)}px)`),
-    ],
-    bends: [
-      (p) => [p.dip],
-      [0.05],
-      (dip) =>
-        moved(`scale(${round(1 + 0.12 * dip)}, ${round(1 - 0.6 * dip)})`),
-    ],
-    "left .claw": [(p) => [p.left], [4], (v) => turned(round(v, 0))],
-    "right .claw": [(p) => [p.right], [4], (v) => turned(round(v, 0))],
-    "left .lifts": [(p) => [p.liftLeft], [1], (v) => turned(round(-v, 0))],
-    "right .lifts": [(p) => [p.liftRight], [1], (v) => turned(round(-v, 0))],
-  };
-  return Object.entries(parts).flatMap(([part, [take, slack, print]]) => {
-    const name = `${group}-${part.replace(" .", "-")}`;
-    play(`${GROUPS[group]} .${part}`, name, LOOP);
-    return [
-      `${SCENE} ${GROUPS[group]} .${part} { ${print(...take(own(STILL)))} }`,
-      frames(
-        name,
-        LOOP,
-        follow(ALL, (t) => take(own(t)), slack, 0.05),
-        print,
-        2,
-      ),
-    ];
-  });
-}
+const exercises = (group) =>
+  crabBody({ SCENE, play, LOOP, STILL }, group, GROUPS[group], (t) =>
+    trains(group, t),
+  );
 
 /** They turn: get narrow, change the look, get wide again. */
 function turns() {

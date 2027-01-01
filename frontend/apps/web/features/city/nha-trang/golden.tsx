@@ -61,6 +61,7 @@ export default function Golden() {
           <g className="crab-there flat-crab">
             <Cast>
               <ShellUp />
+              <Front />
             </Cast>
             <ShellUp />
             <Front />

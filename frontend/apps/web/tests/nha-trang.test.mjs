@@ -14,11 +14,14 @@ import { motion as mermaidMotion } from "../art/mermaid-motion.mjs";
 import * as mermaid from "../art/mermaid.mjs";
 import { motion as volleyMotion } from "../art/volley-motion.mjs";
 import * as volley from "../art/volley.mjs";
+import { motion as warmupMotion } from "../art/warmup-motion.mjs";
+import * as warmup from "../art/warmup.mjs";
 import * as day from "../features/city/nha-trang/day-path.ts";
 import * as evening from "../features/city/nha-trang/evening-path.ts";
 import * as late from "../features/city/nha-trang/late-path.ts";
 import * as night from "../features/city/nha-trang/night-path.ts";
 import { RUNS } from "../features/city/nha-trang/night-runs.ts";
+import * as predawn from "../features/city/nha-trang/predawn-path.ts";
 import * as sunrise from "../features/city/nha-trang/sunrise-path.ts";
 import * as golden from "../features/city/nha-trang/golden-path.ts";
 import { shore } from "../features/city/nha-trang/shore.ts";
@@ -36,6 +39,7 @@ const written = {
   day: mermaidMotion,
   late: volleyMotion,
   night: crossfitMotion,
+  predawn: warmupMotion,
 };
 for (const [name, write] of Object.entries(written)) {
   test(`the movement of the ${name} is the counted one`, async () => {
@@ -50,9 +54,12 @@ for (const [name, write] of Object.entries(written)) {
       /@keyframes ([\w-]+) \{\n([^@]*?)\n\}/g,
     )) {
       made.push(one);
-      const moments = [...body.matchAll(/^ {2}(-?[\d.]+)%/gm)].map(
-        (m) => +m[1],
+      const rows = [...body.matchAll(/^ {2}(-?[\d.]+%.*?) \{/gm)].map((m) =>
+        m[1].split(", ").map(parseFloat),
       );
+      const moments = rows.flat();
+      // A pose that comes again is written once, with all its moments.
+      if (rows.some((row) => row.length > 1)) moments.sort((a, b) => a - b);
       assert.ok(moments.length > 1, one);
       // Without both ends a browser takes them from the still picture.
       assert.deepEqual([moments[0], moments.at(-1)], [0, 100], one);
@@ -129,7 +136,8 @@ test("everybody stays out of the water and leaves the others room", () => {
 });
 
 /** Arms and legs are long enough, and no hand flies faster than a hand can. */
-function reaches(bodies, all, loop) {
+/** In an exercise arms are quicker than in life: `quick` says when. */
+function reaches(bodies, all, loop, quick = []) {
   for (const who of all)
     for (const k of [-1, 1]) {
       bodies.hands(who, k).forEach(([t, { end, missed }], i, keys) => {
@@ -138,7 +146,8 @@ function reaches(bodies, all, loop) {
         const [before, { end: from }] = keys[i - 1];
         const way = Math.hypot(...end.map((v, n) => v - from[n]));
         const speed = way && (1.5 * way) / (t - before) / 58.2;
-        assert.ok(speed < 2.6, `${who} ${k} ${t}: ${speed}`);
+        const trains = quick.some(([a, b]) => before >= a && t <= b);
+        assert.ok(speed < (trains ? 7 : 2.6), `${who} ${k} ${t}: ${speed}`);
       });
       for (let t = 0; t < loop; t += 0.1) {
         const { missed } = bodies.leg(who, k, t);
@@ -303,6 +312,119 @@ test("the lantern and the plaid stay where the hands leave them", () => {
   assert.equal(spread(0), 1);
   assert.ok(spread(FOLDED) < 0.11 && spread(THROWS - 0.1) < 0.11);
   assert.ok(spread(evening.SPREAD) > 0.999);
+});
+
+test("before dawn people show, crabs repeat, and then the other way round", () => {
+  const { START, SQUATS, STARS, COME, NOTICES, AGREES, SINK, RAISE } = predawn;
+  const { JUMPS, FALLS, HELPS, TURNED, SITS, WALKS, LAUGHS, RISES } = predawn;
+  const { FIVES, LEAVE, LOOP: loop, PEEKS, ends } = predawn;
+  const story = [
+    START,
+    SQUATS.from,
+    ends(SQUATS),
+    STARS.from,
+    ends(STARS),
+    COME,
+    NOTICES,
+    AGREES,
+    SINK.from,
+    ends(SINK),
+    RAISE.from,
+    ends(RAISE),
+    JUMPS.from,
+    FALLS,
+    HELPS,
+    TURNED,
+    SITS,
+    WALKS[0],
+    LAUGHS,
+    RISES,
+    FIVES,
+    LEAVE,
+    loop,
+  ];
+  story.forEach((t, i) => assert.ok(!i || t > story[i - 1], `${i}: ${t}`));
+  // The guest sees them in the leaves long before they run out.
+  for (const t of Object.values(PEEKS))
+    assert.ok(t > SQUATS.from && t < COME - 3);
+  // The little one does not lie on its back for long.
+  assert.ok(TURNED - FALLS < 6);
+});
+
+test("before dawn everybody comes from behind the edge and goes back there", () => {
+  const { names, place, LOOP: loop } = predawn;
+  for (const who of names) {
+    for (const t of [0, loop - 1]) {
+      const { x, size } = onPicture(place(who, t), 0, 0);
+      assert.ok(x - 22 * size > 880, `${who} ${t}: ${x}`);
+    }
+    assert.ok(gap(place(who, 0), place(who, loop)) < 0.01, who);
+  }
+});
+
+test("before dawn everybody stays out of the water, apart and off the crabs", () => {
+  const { names, place, PLACES, ROW, LOOP: loop } = predawn;
+  for (let t = 0; t < loop; t += 0.1) {
+    const near = names
+      .map((who) => [who, place(who, t)])
+      .filter(([, p]) => p.x < 138);
+    near.forEach(([who, p], i) => {
+      assert.ok(p.x > shore(p.z) + 14, `${who} ${t}`);
+      for (const [other, q] of near.slice(i + 1))
+        assert.ok(gap(p, q) > 32.5, `${who} ${other} ${t}: ${gap(p, q)}`);
+      // Nobody steps over the row: they stand behind it or beside it.
+      for (const x of Object.values(PLACES))
+        assert.ok(gap(p, { x, z: ROW }) > 30, `${who} ${t} ${x}`);
+    });
+  }
+  for (const x of Object.values(PLACES)) assert.ok(x > shore(ROW) + 20, `${x}`);
+});
+
+test("hands and feet of those who train before dawn reach their places", () =>
+  reaches(warmup, predawn.names, predawn.LOOP, predawn.plays));
+
+test("a palm meets a claw and the little one is turned over by hand", () => {
+  const { FIVES, HELPS, TURNED, PLACES } = predawn;
+  const { claw, copies, palm } = warmup;
+  for (const [who, crab] of [
+    ["tea", "first"],
+    ["five", "third"],
+  ]) {
+    const [hand, tip] = [palm(who, 1, FIVES + 0.05), claw(crab, -1)];
+    const far = Math.hypot(hand.x - tip.x, hand.h - tip.h);
+    assert.ok(far < 3.5, `${who}: ${far}`);
+    // The claw is up at that moment.
+    assert.ok(copies(crab, FIVES).left < 0, crab);
+  }
+  for (const t of [HELPS, HELPS + 0.3, TURNED]) {
+    const { x, h } = palm("hero", 1, t);
+    assert.ok(Math.abs(x - PLACES.little) < 20 && h < 28, `${t}: ${x} ${h}`);
+  }
+});
+
+test("crabs repeat what people do: down together, and the little one later", () => {
+  const { SINK, RAISE, crabs } = predawn;
+  const lowest = (pose, from, to) => {
+    let best = [0, -1];
+    for (let t = from; t < to; t += 0.02)
+      if (pose(t) > best[1] + 1e-6) best = [t, pose(t)];
+    return best[0];
+  };
+  for (let i = 0; i < SINK.count; i++) {
+    const from = SINK.from + i * SINK.beat;
+    const she = lowest((t) => warmup.body("tea", t)[0], from, from + 1.5);
+    for (const who of crabs) {
+      const late =
+        lowest((t) => warmup.copies(who, t).dip, from, from + SINK.beat + 0.4) -
+        she;
+      if (who === "little") assert.ok(late > 0.5 && late < 1, `${late}`);
+      else assert.ok(late >= 0 && late < 0.35, `${who} ${i}: ${late}`);
+    }
+  }
+  // A man lifts a leg, a crab all the legs of the same side.
+  const top = RAISE.from + 0.95;
+  const { liftRight, liftLeft, lean } = warmup.copies("first", top);
+  assert.ok(liftRight > 30 && liftLeft === 0 && lean < 0);
 });
 
 test("a squat keeps the feet where they are", () => {
